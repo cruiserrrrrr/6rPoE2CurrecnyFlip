@@ -1,6 +1,9 @@
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Silk } from '@/components/Silk'
+import { Cursor } from '@/components/Cursor'
+import { Navigation } from '@/components/Navigation'
+import { AnimatedHeadline } from '@/components/AnimatedHeadline'
 import './App.css'
 
 const repository = 'https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip'
@@ -10,22 +13,14 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#app">К приложению</a>
-      <header className="site-header">
-        <nav className="navigation" aria-label="Главная навигация">
-          <a className="wordmark" href="#top" aria-label="6rFlip — в начало">6rFlip<span className="brand-dot" /></a>
-          <div className="nav-links">
-            <a href="#app">Приложение</a>
-            <a href="#start">Как начать</a>
-            <a href={repository}>GitHub <ArrowUpRight aria-hidden="true" /></a>
-          </div>
-        </nav>
-      </header>
+      <Cursor />
+      <Navigation repository={repository} />
       <main>
         <section className="hero" id="top" aria-labelledby="hero-title">
           <Silk />
           <div className="hero-content">
             <p className="beta-notice"><span>Бета</span> Функциональность дорабатывается, возможны ошибки</p>
-            <h1 id="hero-title">Находи флипы<br />и цепочки обмена<br /><span>прямо в PoE2</span></h1>
+            <AnimatedHeadline />
             <p className="hero-description">Снимай стаканы. Сравнивай связки.<br />Смотри шаги обмена в оверлее поверх игры.</p>
             <Button asChild size="lg" className="download-button">
               <a href={releases}><Download data-icon="inline-start" aria-hidden="true" /> Скачать для Windows</a>
