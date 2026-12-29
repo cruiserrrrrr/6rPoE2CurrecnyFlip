@@ -151,6 +151,9 @@ public partial class MainWindow : Window
             updated.Validate();
             if (!diagnosticMode) await WorkspaceStore.WriteAsync(workspacePath, updated);
             SetDocument(updated);
+            // Complete the current step before choosing the tab after confirmation.
+            // Ranking the full historical graph finishes independently in the background.
+            UpdateActiveScan();
             await RunSearch(automatic: true);
             return true;
         }

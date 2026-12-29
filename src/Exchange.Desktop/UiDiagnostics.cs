@@ -270,11 +270,17 @@ internal static class UiDiagnostics
         main.Height = 800;
         await CaptureAsync(main, Path.Combine(directory, "overlay-scan-queue.png"));
         // A confirmed reverse-orientation screenshot completes exactly the same requested pair.
-        var completed = BookTextParser.Parse("Available Trades\n2962:1 2962\nCompeting Trades\n2988:1 1", "mirror", "divine", "Test", DateTimeOffset.UtcNow);
-        main.SetDocument(new(1, "Test", currencies, [.. books, completed]));
-        await Task.Delay(750); await Idle(main);
-        if (main.ActiveScanPanel.IsVisible || main.DiagnosticRoutes.Count == 0 || !main.NextScanButton.Content.ToString()!.Contains("завершена"))
-            throw new InvalidOperationException("Confirmed guided scan did not advance and automatically calculate routes.");
+        var editor = (BookEditor)main.ReviewHost.Content;
+        editor.Have.Text = "Mirror of Kalandra"; editor.Want.Text = "Divine Orb";
+        editor.League.Text = "Test"; editor.CapturedAt.Text = DateTimeOffset.UtcNow.ToString("O");
+        editor.BookText.Text = "Available Trades\n2962:1 2962\nCompeting Trades\n2988:1 1";
+        main.OverlayTabs.SelectedItem = main.ReviewTab;
+        editor.ConfirmButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (ReferenceEquals(main.ReviewHost.Content, editor) && DateTime.UtcNow < deadline) await Task.Delay(25);
+        await Task.Delay(250); await Idle(main);
+        if (main.ActiveScanPanel.IsVisible || !main.DiagnosticRoutes.Any(r => r.Profit == 26) || main.OverlayTabs.SelectedItem != main.RoutesTab)
+            throw new InvalidOperationException("Last guided confirmation did not show calculated routes: " + editor.ErrorLabel.Text);
         if (OverlayWindowController.GetForegroundWindow() != foreground || main.DiagnosticHistoryStarted)
             throw new InvalidOperationException("History update changed focus or enabled network diagnostics.");
         main.Height = 692;
