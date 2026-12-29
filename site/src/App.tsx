@@ -67,7 +67,7 @@ function App() {
       </main>
       <footer className="site-footer section-width">
         <a className="wordmark" href="#top">6rFlip<span className="brand-dot" /></a>
-        <div><a href={repository}>GitHub <ArrowUpRight aria-hidden="true" /></a><a href={`${repository}/issues/new`}>Сообщить об ошибке <ArrowUpRight aria-hidden="true" /></a></div>
+        <div><a href={repository}>GitHub <ArrowUpRight aria-hidden="true" /></a><a href={`${repository}/issues/new`}>Сообщить об ошибке <ArrowUpRight aria-hidden="true" /></a><a href={`${repository}/blob/main/docs/CODE-SIGNING.md`}>Code signing policy</a></div>
       </footer>
     </>
   )

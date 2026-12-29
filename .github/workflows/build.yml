@@ -6,6 +6,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Submit the Windows executables to SignPath
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,6 +36,9 @@ jobs:
           path: TestResults
 
   windows:
+    permissions:
+      contents: read
+      actions: read
     name: Windows executable
     needs: test
     runs-on: windows-latest
@@ -123,6 +131,62 @@ jobs:
           Start-Sleep -Seconds 5
           if ($app.HasExited) { throw "App exited at startup: $($app.ExitCode)" }
           Stop-Process -Id $app.Id
+      - name: Prepare signing request
+        id: signing
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.sign) || (startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED == 'true') }}
+        shell: pwsh
+        env:
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/main' -and !$env:GITHUB_REF.StartsWith('refs/tags/v')) { throw 'Signing is restricted to main and version tags' }
+          if (!$env:SIGNPATH_ORGANIZATION_ID -or !$env:SIGNPATH_PROJECT_SLUG -or !$env:SIGNPATH_API_TOKEN) { throw 'SignPath is not configured' }
+          [xml]$props = Get-Content Directory.Build.props
+          "version=$($props.Project.PropertyGroup.Version)" >> $env:GITHUB_OUTPUT
+      - name: Upload executables for SignPath
+        id: unsigned
+        if: steps.signing.outcome == 'success'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: unsigned-executables
+          if-no-files-found: error
+          path: |
+            artifacts/win-x64/6rFlip.exe
+            artifacts/win-x64/ocr-worker/6rFlip.Ocr.exe
+      - name: Request code signing
+        if: steps.signing.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: windows
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: artifacts/signed
+          parameters: |
+            version: ${{ toJSON(steps.signing.outputs.version) }}
+      - name: Verify and apply signed executables
+        if: steps.signing.outcome == 'success'
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          $files = @('6rFlip.exe', 'ocr-worker/6rFlip.Ocr.exe')
+          $thumbprint = $null
+          foreach ($name in $files) {
+            $file = Join-Path 'artifacts/signed' $name
+            $signature = Get-AuthenticodeSignature -LiteralPath $file
+            $info = (Get-Item -LiteralPath $file).VersionInfo
+            if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) { throw "Invalid or untimestamped signature: $name" }
+            if ($signature.SignerCertificate.Subject -notmatch 'SignPath Foundation') { throw "Unexpected signing publisher: $name" }
+            if ($thumbprint -and $thumbprint -ne $signature.SignerCertificate.Thumbprint) { throw 'Executables have different signers' }
+            $thumbprint = $signature.SignerCertificate.Thumbprint
+            if ($info.ProductName -ne '6rFlip' -or $info.CompanyName -ne 'cruiserrrrrr' -or $info.ProductVersion -ne [string]$props.Project.PropertyGroup.Version) { throw "Unexpected signed file metadata: $name" }
+          }
+          foreach ($name in $files) { Copy-Item -LiteralPath (Join-Path 'artifacts/signed' $name) -Destination (Join-Path 'artifacts/win-x64' $name) -Force }
       - name: Create update manifest
         shell: pwsh
         run: |
