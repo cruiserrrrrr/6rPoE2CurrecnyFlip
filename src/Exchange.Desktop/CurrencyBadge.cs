@@ -35,10 +35,11 @@ public sealed class CurrencyBadge : Grid
         var icon = Icon(CurrencyName);
         if (icon is null) grid.Children.Add(new TextBlock { Text = "◇", Foreground = (Brush)FindResource("TextMuted"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
         else grid.Children.Add(new Image { Source = icon, Stretch = Stretch.Uniform });
-        var tier = CurrencyName.StartsWith("Greater ", StringComparison.Ordinal) ? "II" : CurrencyName.StartsWith("Perfect ", StringComparison.Ordinal) ? "III" : "";
+        var orb = CurrencyName.Contains(" Orb", StringComparison.Ordinal);
+        var tier = orb && CurrencyName.StartsWith("Greater ", StringComparison.Ordinal) ? "II" : orb && CurrencyName.StartsWith("Perfect ", StringComparison.Ordinal) ? "III" : "";
         if (tier.Length > 0) grid.Children.Add(new TextBlock { Text = tier, FontSize = 9, Background = (Brush)FindResource("Panel"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom });
         Children.Add(grid);
-        var label = new TextBlock { Text = CurrencyName, TextWrapping = TextWrapping.Wrap, MaxWidth = 210, VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlock { Text = CurrencyName, TextWrapping = TextWrapping.Wrap, MaxWidth = 210, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         SetColumn(label, 1); Children.Add(label);
         System.Windows.Automation.AutomationProperties.SetName(this, CurrencyName);
     }
