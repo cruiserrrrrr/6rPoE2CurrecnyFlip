@@ -80,7 +80,7 @@ public partial class MainWindow : Window
         ResultsLabel.Text = "Маршруты обмена";
         EmptyTitle.Text = "Стаканы загружены";
         EmptyHint.Text = "Связки пересчитываются автоматически.";
-        Details.Text = "Выбери связку, чтобы увидеть шаги обмена.";
+        ResetDetails("Выбери связку, чтобы увидеть шаги обмена.");
         changingDocument = false;
         PopulateHistoryLeagues();
         changingLeague = true;
@@ -221,7 +221,7 @@ public partial class MainWindow : Window
         ExecutionVariants.ItemsSource = ResultsGrid.SelectedItem is ResultRow row
             ? row.Group.Variants.Select(r => new VariantRow(r, document!)).ToArray() : null;
         ExecutionVariants.SelectedIndex = 0;
-        if (ExecutionVariants.Items.Count == 0) Details.Text = "Выбери связку, чтобы увидеть шаги обмена.";
+        if (ExecutionVariants.Items.Count == 0) ResetDetails("Выбери связку, чтобы увидеть шаги обмена.");
     }
 
     private void SelectedVariantChanged(object sender, SelectionChangedEventArgs e)
@@ -237,6 +237,7 @@ public partial class MainWindow : Window
         if (r.Residuals.Count > 0) text.AppendLine("Остатки (в прибыль не включены): " + string.Join(", ", r.Residuals.Select(kv => $"{kv.Value} {document!.Currencies.First(c => c.Id == kv.Key).Name}")));
         var description = text.ToString();
         Details.Inlines.Clear();
+        System.Windows.Automation.AutomationProperties.SetName(Details, description);
         var names = r.Legs.SelectMany(l => new[] { Name(l.From), Name(l.To) })
             .Concat(r.Residuals.Keys.Select(Name)).Distinct().OrderByDescending(n => n.Length).ToArray();
         var pattern = "(" + string.Join("|", names.Select(System.Text.RegularExpressions.Regex.Escape)) + ")";
@@ -246,6 +247,12 @@ public partial class MainWindow : Window
                 Details.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new Image { Source = icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 3, 0) }) { BaselineAlignment = BaselineAlignment.Center });
             Details.Inlines.Add(new System.Windows.Documents.Run(part));
         }
+    }
+
+    private void ResetDetails(string text)
+    {
+        Details.Text = text;
+        System.Windows.Automation.AutomationProperties.SetName(Details, text);
     }
 
     private void Error(Exception ex) => SetOverlayStatus("Проверь", "Ошибка: " + ex.Message);

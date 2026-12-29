@@ -176,9 +176,11 @@ internal static class UiDiagnostics
         for (var index = 0; index < main.ExecutionVariants.Items.Count; index++)
         {
             main.ExecutionVariants.SelectedIndex = index;
-            if (!main.Details.Text.Contains("1. Отдать") || !main.Details.Text.Contains("2. Отдать"))
-                throw new InvalidOperationException("Execution alternative has no trade instructions.");
-            variantDetails.Add(main.Details.Text);
+            var instructions = new System.Windows.Documents.TextRange(main.Details.ContentStart, main.Details.ContentEnd).Text;
+            if (!instructions.Contains("1. Отдать") || !instructions.Contains("2. Отдать") ||
+                !System.Windows.Automation.AutomationProperties.GetName(main.Details).Contains("2. Отдать"))
+                throw new InvalidOperationException("Execution alternative has no rendered/accessible trade instructions: " + instructions);
+            variantDetails.Add(instructions);
         }
         if (variantDetails.Count != main.ExecutionVariants.Items.Count)
             throw new InvalidOperationException("Selecting execution alternatives does not change trade instructions.");

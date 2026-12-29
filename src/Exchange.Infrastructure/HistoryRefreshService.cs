@@ -64,7 +64,7 @@ public sealed class HistoryRefreshService(HistoryClient client, string directory
                 }
                 Directory.CreateDirectory(directory);
                 var path = Path.Combine(directory, $"{hour.ToUnixTimeSeconds()}.json");
-                var temporary = path + ".tmp";
+                var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
                     await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(page, Json), token);

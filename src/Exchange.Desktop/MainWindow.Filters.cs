@@ -36,7 +36,7 @@ public partial class MainWindow
         ResultsGrid.ItemsSource = null;
         EmptyTitle.Text = "Параметры изменены";
         EmptyHint.Text = "Связки пересчитываются автоматически";
-        Details.Text = "";
+        ResetDetails("");
         NoticesText.Text = "";
         if (!captureBusy) SetOverlayStatus("Считаю…", "Применяю параметры поиска");
         ScheduleCalculation();

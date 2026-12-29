@@ -51,6 +51,7 @@ public partial class MainWindow
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         historyHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        changingLeague = true; HistoryLeagueBox.SelectedItem = null; changingLeague = false;
         historyService = new(new HistoryClient(historyHttp), Path.Combine(Path.GetDirectoryName(workspacePath)!, "history"));
         historyTimer.Start(); ageTimer.Start();
         await RefreshHistoryAsync();
