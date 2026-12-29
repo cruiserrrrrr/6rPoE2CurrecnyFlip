@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Exchange.Core/Exchange.Core.csproj" />
+    <EmbeddedResource Include="Data/currency-names.json" LogicalName="currency-names.json" />
+  </ItemGroup>
+</Project>

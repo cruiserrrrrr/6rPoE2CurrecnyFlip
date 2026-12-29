@@ -1,0 +1,5 @@
+English model from https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0, Apache-2.0 (see LICENSE).
+
+eng.traineddata SHA256: 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2
+
+Used locally by Tesseract 5.2.0 for numerical OCR. No images are uploaded.

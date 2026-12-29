@@ -1,0 +1,162 @@
+using System.Diagnostics;
+using System.IO;
+using System.Net.Http;
+using System.Text.Json;
+using System.Windows;
+using Exchange.Desktop.Capture;
+using Exchange.Infrastructure.Updates;
+using Microsoft.Win32;
+
+namespace Exchange.Desktop;
+
+public partial class MainWindow
+{
+    private GitHubUpdate? availableUpdate;
+    private PreparedUpdate? preparedUpdate;
+    private bool updateBusy;
+    private bool updateRestarting;
+    private CancellationTokenSource? updateCancellation;
+    private static Version CurrentVersion => new(typeof(App).Assembly.GetName().Version!.ToString(3));
+    private string DataFolder => Path.GetDirectoryName(workspacePath)!;
+
+    private void InitializeUpdates()
+    {
+        UpdateVersion.Text = "Бета · " + CurrentVersion.ToString(3);
+        Closed += (_, _) => updateCancellation?.Cancel();
+    }
+
+    private static HttpClient UpdateHttp() => new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(10) };
+
+    private async void CheckUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (updateBusy) return;
+        await UpdateActionAsync(async token =>
+        {
+            UpdateStatus.Text = "Проверяю выпуски GitHub…";
+            using var http = UpdateHttp();
+            availableUpdate = await new GitHubUpdates(http).CheckAsync(CurrentVersion, token);
+            preparedUpdate = null;
+            InstallUpdateButton.Visibility = availableUpdate is null ? Visibility.Collapsed : Visibility.Visible;
+            InstallUpdateButton.Content = "Скачать обновление";
+            UpdateStatus.Text = availableUpdate is null ? "Установлена последняя доступная версия." :
+                $"Доступна {availableUpdate.Version.ToString(3)} · {availableUpdate.Size / 1_000_000:N0} МБ";
+        });
+    }
+
+    private async void InstallUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (updateBusy || captureBusy) return;
+        if (preparedUpdate is not null)
+        {
+            updateRestarting = true;
+            OverlayBody.IsEnabled = false;
+            try { await UpdateActionAsync(_ => RestartForUpdateAsync()); }
+            finally { updateRestarting = false; OverlayBody.IsEnabled = true; }
+            return;
+        }
+        if (availableUpdate is null) return;
+        await UpdateActionAsync(async token =>
+        {
+            var folder = NewUpdateFolder();
+            var zip = Path.Combine(folder, "release.zip");
+            using var http = UpdateHttp();
+            var update = availableUpdate;
+            await new GitHubUpdates(http).DownloadAsync(update, zip,
+                new Progress<int>(value => UpdateStatus.Text = $"Скачиваю {update.Version.ToString(3)} · {value}%"), token);
+            UpdateStatus.Text = "Проверяю файлы обновления…";
+            preparedUpdate = await UpdatePackage.ExtractAsync(zip, Path.Combine(folder, "app"), CurrentVersion, update.Sha256, update.Version, token);
+            ShowPreparedUpdate();
+        });
+    }
+
+    private async void InstallZipClick(object sender, RoutedEventArgs e)
+    {
+        if (updateBusy) return;
+        var picker = new OpenFileDialog { Filter = "Windows-пакет 6rFlip (*.zip)|*.zip" };
+        if (picker.ShowDialog(this) != true) return;
+        await UpdateActionAsync(async token =>
+        {
+            UpdateStatus.Text = "Проверяю выбранный ZIP…";
+            preparedUpdate = await UpdatePackage.ExtractAsync(picker.FileName, Path.Combine(NewUpdateFolder(), "app"), CurrentVersion, token: token);
+            availableUpdate = null;
+            ShowPreparedUpdate();
+        });
+    }
+
+    private void ShowPreparedUpdate()
+    {
+        InstallUpdateButton.Content = "Установить и перезапустить";
+        InstallUpdateButton.Visibility = Visibility.Visible;
+        UpdateStatus.Text = $"Версия {preparedUpdate!.Manifest.Version} готова. Нажми «Установить и перезапустить». Данные сохранятся.";
+    }
+
+    private string NewUpdateFolder()
+    {
+        var folder = Path.Combine(DataFolder, "updates", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(folder);
+        return folder;
+    }
+
+    private async Task RestartForUpdateAsync()
+    {
+        if (preparedUpdate is not { } update) return;
+        var target = Path.GetFullPath(AppContext.BaseDirectory).TrimEnd(Path.DirectorySeparatorChar);
+        if (target.Equals(DataFolder, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Перемести файлы программы в отдельную папку: программа и данные не должны лежать вместе.");
+        var executable = Path.Combine(target, "6rFlip.exe");
+        if (!File.Exists(executable)) throw new IOException("Обновление доступно в установленной Windows-сборке.");
+        // Fail before closing if the installation directory is not writable.
+        var probe = Path.Combine(target, ".6rflip-update-" + Guid.NewGuid().ToString("N"));
+        using (File.Create(probe)) { }
+        File.Delete(probe);
+        var folder = Path.GetDirectoryName(update.Directory)!;
+        var dataBackup = Path.Combine(folder, "previous-data");
+        Directory.CreateDirectory(dataBackup);
+        SaveOverlayPreferences();
+        foreach (var name in new[] { "workspace.json", "overlay.json", "capture-profile.json" })
+            if (File.Exists(Path.Combine(DataFolder, name))) File.Copy(Path.Combine(DataFolder, name), Path.Combine(dataBackup, name), true);
+        File.Delete(Path.Combine(folder, "ready"));
+        File.Delete(Path.Combine(folder, "started"));
+        var planFile = Path.Combine(folder, "plan.json");
+        using var current = Process.GetCurrentProcess();
+        await File.WriteAllTextAsync(planFile, JsonSerializer.Serialize(new UpdatePlan(target, current.Id, current.StartTime.ToUniversalTime().Ticks)));
+        var start = new ProcessStartInfo(Path.Combine(update.Directory, "6rFlip.exe")) { WorkingDirectory = update.Directory, UseShellExecute = false };
+        start.ArgumentList.Add("--apply-update"); start.ArgumentList.Add(planFile);
+        using var runner = Process.Start(start) ?? throw new IOException("Не удалось запустить установщик обновления.");
+        var deadline = DateTime.UtcNow.AddSeconds(40);
+        UpdateStatus.Text = "Запускаю установку…";
+        while (!File.Exists(Path.Combine(folder, "ready")) && !runner.HasExited && DateTime.UtcNow < deadline) await Task.Delay(200);
+        if (!File.Exists(Path.Combine(folder, "ready")))
+        {
+            if (!runner.HasExited) { runner.Kill(); await runner.WaitForExitAsync(); }
+            throw new IOException("Установщик не запустился. Текущая версия и данные сохранены. Подробности: папка данных → updates.");
+        }
+        RapidCaptureReader.Stop();
+        Application.Current.Shutdown();
+    }
+
+    private async Task UpdateActionAsync(Func<CancellationToken, Task> action)
+    {
+        updateBusy = true;
+        CheckUpdateButton.IsEnabled = InstallZipButton.IsEnabled = InstallUpdateButton.IsEnabled = false;
+        using var cancellation = new CancellationTokenSource();
+        updateCancellation = cancellation;
+        try { await action(cancellation.Token); }
+        catch (OperationCanceledException) { UpdateStatus.Text = "Обновление отменено. Данные сохранены."; }
+        catch (Exception ex) { UpdateStatus.Text = ex.Message; }
+        finally
+        {
+            updateCancellation = null;
+            updateBusy = false;
+            CheckUpdateButton.IsEnabled = InstallZipButton.IsEnabled = InstallUpdateButton.IsEnabled = true;
+        }
+    }
+
+    private void ReleasesClick(object sender, RoutedEventArgs e) => OpenLocation(GitHubUpdates.ReleasesPage);
+    private void DataFolderClick(object sender, RoutedEventArgs e) { Directory.CreateDirectory(DataFolder); OpenLocation(DataFolder); }
+    private void OpenLocation(string location)
+    {
+        try { Process.Start(new ProcessStartInfo(location) { UseShellExecute = true }); }
+        catch (Exception ex) { Error(ex); }
+    }
+}

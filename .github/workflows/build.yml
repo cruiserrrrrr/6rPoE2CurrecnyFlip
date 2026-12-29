@@ -1,0 +1,167 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet restore tests/Exchange.Tests --locked-mode
+      - run: dotnet test tests/Exchange.Tests -c Release --no-restore --logger trx --results-directory TestResults
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: tests-${{ matrix.os }}
+          path: TestResults
+
+  windows:
+    name: Windows executable
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build offline RapidOCR worker
+        shell: pwsh
+        run: ./scripts/build-ocr-worker.ps1
+      - name: Publish self-contained executable
+        id: publish
+        shell: pwsh
+        run: |
+          dotnet publish src/Exchange.Desktop -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false `
+            -o artifacts/win-x64
+          if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
+      - name: Verify executable publisher metadata
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          foreach ($file in @('artifacts/win-x64/6rFlip.exe', 'artifacts/win-x64/ocr-worker/6rFlip.Ocr.exe')) {
+            $info = (Get-Item $file).VersionInfo
+            if ($info.CompanyName -ne 'cruiserrrrrr' -or $info.ProductName -ne '6rFlip' -or
+                !$info.ProductVersion.StartsWith([string]$props.Project.PropertyGroup.Version)) {
+              throw "Incorrect executable metadata: $file"
+            }
+            Write-Host "$file - $($info.CompanyName) - $($info.ProductVersion)"
+          }
+          $tokens = $null; $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/sign.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+      - name: Native Windows interface check
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $folder = Join-Path $PWD 'artifacts/ui-check'
+          $app = Start-Process artifacts/win-x64/6rFlip.exe -ArgumentList "--ui-self-test $folder" -WorkingDirectory $PWD -PassThru -Wait
+          $report = Join-Path $folder 'result.json'
+          if (Test-Path $report) { Get-Content $report }
+          if (!(Test-Path $report) -or $app.ExitCode -ne 0) { throw 'Native interface check failed' }
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: windows-ui-check
+          path: artifacts/ui-check/**
+      - name: Native Windows OCR smoke check
+        shell: pwsh
+        run: |
+          $report = Join-Path $PWD 'artifacts/ocr-smoke.json'
+          $app = Start-Process artifacts/win-x64/6rFlip.exe -ArgumentList "--ocr-self-test $report" -WorkingDirectory $PWD -PassThru -Wait -RedirectStandardError artifacts/ocr-stderr.txt
+          Write-Host "Exit code: $($app.ExitCode)"
+          if (Test-Path $report) { Get-Content $report }
+          if (Test-Path artifacts/ocr-stderr.txt) { Get-Content artifacts/ocr-stderr.txt }
+          if (!(Test-Path $report)) {
+            Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in @('.NET Runtime','Application Error') } | Select-Object -First 5 -ExpandProperty Message
+            throw 'OCR process did not write a report'
+          }
+          if ($app.ExitCode -ne 0) { throw 'Native OCR smoke check failed' }
+      - name: Real Alt-tooltip OCR regression
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $report = Join-Path $PWD 'artifacts/ocr-tooltip.json'
+          $fixture = Join-Path $PWD 'tests/Fixtures/alt-order-book.png'
+          $app = Start-Process artifacts/win-x64/6rFlip.exe -ArgumentList "--ocr-self-test $report $fixture" -WorkingDirectory $PWD -PassThru -Wait
+          if (Test-Path $report) { Get-Content $report }
+          if (!(Test-Path $report) -or $app.ExitCode -ne 0) { throw 'Real tooltip OCR check failed' }
+      - name: Missing worker fallback check
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $report = Join-Path $PWD 'artifacts/ocr-fallback.json'
+          Move-Item artifacts/win-x64/ocr-worker artifacts/ocr-worker-disabled
+          try {
+            $app = Start-Process artifacts/win-x64/6rFlip.exe -ArgumentList "--ocr-self-test $report" -WorkingDirectory $PWD -PassThru -Wait
+            if (Test-Path $report) { Get-Content $report }
+            if (!(Test-Path $report) -or $app.ExitCode -ne 0) { throw 'Missing worker fallback failed' }
+          } finally { Move-Item artifacts/ocr-worker-disabled artifacts/win-x64/ocr-worker }
+      - name: Startup smoke check
+        shell: pwsh
+        run: |
+          $app = Start-Process artifacts/win-x64/6rFlip.exe -PassThru
+          Start-Sleep -Seconds 5
+          if ($app.HasExited) { throw "App exited at startup: $($app.ExitCode)" }
+          Stop-Process -Id $app.Id
+      - name: Create update manifest
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          foreach ($name in @('README.md', 'CHANGELOG.md', 'QUICKSTART.md', 'docs')) {
+            if (Test-Path (Join-Path 'artifacts/win-x64' $name)) { throw "Unexpected application documentation in package: $name" }
+          }
+          ./scripts/update-manifest.ps1 -Directory artifacts/win-x64 -Version $props.Project.PropertyGroup.Version
+      - name: Native update and data preservation check
+        shell: pwsh
+        run: ./scripts/test-update.ps1
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: windows-update-check
+          path: artifacts/update-check/result.json
+      - name: Package
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          $version = $props.Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag/version mismatch' }
+          New-Item artifacts/release -ItemType Directory -Force | Out-Null
+          $name = "6rFlip-$version-win-x64.zip"
+          Compress-Archive artifacts/win-x64/* "artifacts/release/$name"
+          $hash = (Get-FileHash "artifacts/release/$name" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name" | Set-Content artifacts/release/SHA256SUMS.txt -Encoding utf8
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: 6rFlip-win-x64
+          path: artifacts/release/*
+          retention-days: 14
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: windows-ocr-check
+          path: |
+            artifacts/ocr-*.json
+            artifacts/ocr-stderr.txt
+            artifacts/ocr-images/**
+            artifacts/ocr-matrix/**
+            artifacts/ocr-captures/**

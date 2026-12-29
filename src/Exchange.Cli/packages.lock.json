@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "exchange.core": {
+        "type": "Project"
+      },
+      "exchange.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Exchange.Core": "[0.1.0, )"
+        }
+      }
+    }
+  }
+}
