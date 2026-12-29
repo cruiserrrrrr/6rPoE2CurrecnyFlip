@@ -50,9 +50,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Build offline RapidOCR worker
-        shell: pwsh
-        run: ./scripts/build-ocr-worker.ps1
       - name: Publish self-contained executable
         id: publish
         shell: pwsh
@@ -62,6 +59,23 @@ jobs:
             -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false `
             -o artifacts/win-x64
           if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
+      - name: Native Windows interface check
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $folder = Join-Path $PWD 'artifacts/ui-check'
+          $app = Start-Process artifacts/win-x64/6rFlip.exe -ArgumentList "--ui-self-test $folder" -WorkingDirectory $PWD -PassThru -Wait
+          $report = Join-Path $folder 'result.json'
+          if (Test-Path $report) { Get-Content $report }
+          if (!(Test-Path $report) -or $app.ExitCode -ne 0) { throw 'Native interface check failed' }
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: windows-ui-check
+          path: artifacts/ui-check/**
+      - name: Build offline RapidOCR worker
+        shell: pwsh
+        run: ./scripts/build-ocr-worker.ps1
       - name: Verify executable publisher metadata
         shell: pwsh
         run: |
@@ -77,20 +91,6 @@ jobs:
           $tokens = $null; $errors = $null
           [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/sign.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
           if ($errors.Count) { throw ($errors | Out-String) }
-      - name: Native Windows interface check
-        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
-        shell: pwsh
-        run: |
-          $folder = Join-Path $PWD 'artifacts/ui-check'
-          $app = Start-Process artifacts/win-x64/6rFlip.exe -ArgumentList "--ui-self-test $folder" -WorkingDirectory $PWD -PassThru -Wait
-          $report = Join-Path $folder 'result.json'
-          if (Test-Path $report) { Get-Content $report }
-          if (!(Test-Path $report) -or $app.ExitCode -ne 0) { throw 'Native interface check failed' }
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: windows-ui-check
-          path: artifacts/ui-check/**
       - name: Native Windows OCR smoke check
         shell: pwsh
         run: |
