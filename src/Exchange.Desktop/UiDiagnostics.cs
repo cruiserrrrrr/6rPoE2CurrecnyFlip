@@ -379,12 +379,12 @@ internal static class UiDiagnostics
         if (OverlayWindowController.GetForegroundWindow() != focus || price.ShowActivated || !price.AllowsTransparency)
             throw new InvalidOperationException("Price overlay stole game focus.");
         if (price.ReadSearch().Currency is not null) throw new InvalidOperationException("Price currency is still filtering listings.");
-        var otherLeague = catalog.Leagues.First(l => l != price.ReadSearch().League);
-        price.SetLeague(otherLeague);
-        if (price.ReadSearch().League != otherLeague) throw new InvalidOperationException("Global league change was not applied.");
         AssertVisible(price.BaseProfile, price); AssertVisible(price.ExactProfile, price); AssertVisible(price.RangeProfile, price);
         if (price.BaseProfile.TranslatePoint(new Point(), price).Y < price.Listings.TranslatePoint(new Point(), price).Y)
             throw new InvalidOperationException("Search profiles are not at the bottom.");
+        var otherLeague = catalog.Leagues.First(l => l != price.ReadSearch().League);
+        price.SetLeague(otherLeague);
+        if (price.ReadSearch().League != otherLeague) throw new InvalidOperationException("Global league change was not applied.");
         var preview = Result("preview", 5).Listings[0];
         price.ShowListing(preview); await Idle(price);
         if (!price.ItemPreview.IsOpen || OverlayWindowController.GetForegroundWindow() != focus || pending.Count != 0)
