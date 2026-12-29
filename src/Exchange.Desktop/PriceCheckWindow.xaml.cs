@@ -134,9 +134,11 @@ public partial class PriceCheckWindow : Window
     private void Heading() => RowsHost.Children.Add(new Border { Height = 1, Background = (Brush)FindResource("Hairline"), Margin = new(24, 6, 152, 6) });
     private void FitContents()
     {
-        RowsHost.Measure(new Size(Math.Max(520, ActualWidth > 0 ? ActualWidth : Width), double.PositiveInfinity));
-        HeaderHost.Measure(new Size(Math.Max(392, Width - 152), double.PositiveInfinity));
-        MinHeight = Math.Max(620, RowsHost.DesiredSize.Height + HeaderHost.DesiredSize.Height + 260);
+        var width = Math.Max(MinWidth, ActualWidth > 0 ? ActualWidth : Width);
+        RowsHost.Measure(new Size(width, double.PositiveInfinity));
+        foreach (var panel in new[] { HeaderHost, PriceSummaryPanel, ActionsPanel }) panel.Measure(new Size(width - 128, double.PositiveInfinity));
+        var listingsHeight = ListingTable.Visibility == Visibility.Visible ? 112 : 0;
+        MinHeight = Math.Max(620, 36 + HeaderHost.DesiredSize.Height + RowsHost.DesiredSize.Height + PriceSummaryPanel.DesiredSize.Height + ActionsPanel.DesiredSize.Height + listingsHeight + 8);
         if (Height < MinHeight) Height = MinHeight;
         overlay?.KeepOnScreen();
     }
@@ -148,6 +150,7 @@ public partial class PriceCheckWindow : Window
         try { _ = ReadSearch(); }
         catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException) { Status.Text = ex.Message; return; }
         Status.Text = "Фильтры изменены · обновляю поиск…";
+        FitContents();
         debounce.Interval = TimeSpan.FromMilliseconds(850);
         if (!diagnostics && IsVisible) debounce.Start();
     }
@@ -183,12 +186,21 @@ public partial class PriceCheckWindow : Window
                 Estimate.Inlines.Add(price.Median is { } median ? "≈ " + Format(median) + " " : "от " + Format(price.Minimum) + " ");
                 Estimate.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new CurrencyBadge { CurrencyName = price.Currency, ShowName = false }) { BaselineAlignment = BaselineAlignment.Center });
             }
-            PriceNote.Text = found.Prices.Count == 0 ? "Отключи часть модов или расширь диапазон" : string.Join(" · ", found.Prices.Select(p => $"{Format(p.Minimum)}–{Format(p.Maximum)} · продавцов: {p.Sellers}"));
+            PriceNote.Inlines.Clear();
+            if (found.Prices.Count == 0) PriceNote.Text = "Отключи часть модов или расширь диапазон";
+            foreach (var price in found.Prices)
+            {
+                if (PriceNote.Inlines.Count > 0) PriceNote.Inlines.Add(new System.Windows.Documents.LineBreak());
+                PriceNote.Inlines.Add($"{Format(price.Minimum)}–{Format(price.Maximum)} ");
+                PriceNote.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new CurrencyBadge { CurrencyName = price.Currency, ShowName = false }) { BaselineAlignment = BaselineAlignment.Center });
+                PriceNote.Inlines.Add($" · продавцов: {price.Sellers}");
+            }
             PriceMethod.Text = found.Prices.Any(p => p.Median is not null) ? "Медиана нижней выборки · цены объявлений" : "Мало объявлений для оценки";
             PriceMethod.Visibility = found.Prices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             Status.Text = $"Показано {found.Listings.Count} из {found.Total} · {found.RetrievedAt.LocalDateTime:HH:mm:ss}";
             var excluded = FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo" && r.Matches.Count == 0 && !r.Enabled);
             if (excluded > 0) Status.Text += $" · без {excluded} модов, требующих проверки";
+            FitContents();
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested) { }
         catch (TradeRateLimitException ex)
@@ -199,7 +211,7 @@ public partial class PriceCheckWindow : Window
             if (!diagnostics && IsVisible) debounce.Start();
         }
         catch (Exception ex) { if (version == revision) Status.Text = ex.Message; }
-        finally { if (ReferenceEquals(search, current)) search = null; current.Dispose(); }
+        finally { if (ReferenceEquals(search, current)) search = null; current.Dispose(); if (version == revision) FitContents(); }
     }
     internal void ShowError(string message) { Loading(message); Present(); }
     private async void SearchClick(object sender, RoutedEventArgs e) => await SearchAsync();
@@ -239,9 +251,9 @@ public partial class PriceCheckWindow : Window
     private void DragPanel(object sender, MouseButtonEventArgs e)
     { var opacity = Opacity; Opacity = .55; try { DragMove(); } catch (InvalidOperationException) { } finally { Opacity = opacity; overlay?.KeepOnScreen(); } }
     private void ResizePanel(object sender, DragDeltaEventArgs e)
-    { Width = Math.Max(MinWidth, Width + e.HorizontalChange); Height = Math.Max(MinHeight, Height + e.VerticalChange); overlay?.KeepOnScreen(); }
+    { Width = Math.Max(MinWidth, Width + e.HorizontalChange); Height = Math.Max(MinHeight, Height + e.VerticalChange); Dispatcher.BeginInvoke(FitContents); overlay?.KeepOnScreen(); }
     private static string FlagLabel(string key) => key switch { "corrupted" => "Corrupted", "identified" => "Identified", "mirrored" => "Mirrored", "fractured_item" => "Fractured item", _ => key };
-    private static string Format(decimal? number) => number?.ToString("0.##", CultureInfo.InvariantCulture) ?? "";
+    private static string Format(decimal? number) => number?.ToString("0.########", CultureInfo.InvariantCulture) ?? "";
     private void ListingEnter(object sender, MouseEventArgs e)
     { if (sender is FrameworkElement { DataContext: ListingRow row }) ShowListing(row.Listing); }
     private void ListingLeave(object sender, MouseEventArgs e) => ItemPreview.IsOpen = false;

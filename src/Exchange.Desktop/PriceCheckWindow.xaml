@@ -22,7 +22,7 @@
   </StackPanel>
   <Grid Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Margin="4,0,4,4"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="От" FontSize="10" Foreground="{StaticResource TextSecondary}"/><TextBlock Grid.Column="1" Text="До" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="4,0,0,0"/></Grid>
   <StackPanel Name="RowsHost" Grid.Row="2" Grid.ColumnSpan="3"/>
-  <StackPanel Grid.Row="3" Margin="12,8,12,8">
+  <StackPanel Name="PriceSummaryPanel" Grid.Row="3" Margin="12,8,12,8">
    <TextBlock Name="Estimate" Text="" FontSize="18" FontWeight="SemiBold"/>
    <TextBlock Name="PriceNote" Style="{StaticResource Caption}" FontSize="11" Margin="0,2,0,0"/>
    <TextBlock Name="PriceMethod" Style="{StaticResource Caption}" FontSize="10" Visibility="Collapsed"/>
@@ -48,7 +48,7 @@
     </Grid></DataTemplate></ListBox.ItemTemplate>
    </ListBox>
   </Grid>
-  <StackPanel Grid.Row="5" Margin="12,0,12,12">
+  <StackPanel Name="ActionsPanel" Grid.Row="5" Margin="12,0,12,12">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Button Name="BaseProfile" Content="По базе" Click="BaseClick" Padding="6,4" MinHeight="28" FontSize="12" Margin="0,0,4,0"/>
     <Button Name="ExactProfile" Grid.Column="1" Content="Точно" Click="ExactClick" Padding="6,4" MinHeight="28" FontSize="12" Margin="0,0,4,0"/>

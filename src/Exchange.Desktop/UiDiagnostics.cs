@@ -360,12 +360,15 @@ internal static class UiDiagnostics
         var second = price.SearchAsync();
         var secondResponse = pending.Dequeue();
         TradeSearchResult Result(string id, decimal amount) => new(id, catalog.Leagues[0], 3,
-            Enumerable.Range(1, 3).Select(i => new TradeListing(i.ToString(), "Phoenix Grasp", "Sapphire Ring", amount, "divine", "Seller " + i, DateTimeOffset.UtcNow, 79, "105 to maximum Life")).ToArray(),
+            Enumerable.Range(1, 3).Select(i => new TradeListing(i.ToString(), "Phoenix Grasp", "Sapphire Ring", amount, "divine", "Seller " + i, DateTimeOffset.UtcNow, 79, "105 to maximum Life", new ListedItem("Phoenix Grasp", "Sapphire Ring", "Rare", 79, 54, null, null, null,
+                [new("Requires Level: 54", "requirements")], ring.Modifiers.Select(m => new ListedItemLine(m.Text, m.Family + "Mods")).ToArray(), []))).ToArray(),
             [new("divine", 3, amount, amount, amount)], DateTimeOffset.UtcNow);
         secondResponse.SetResult(Result("current", 5)); await second;
         firstResponse.SetResult(Result("stale", 999)); await first;
         if (!price.Estimate.Text.Contains("5") || price.Estimate.Text.Contains("999")) throw new InvalidOperationException("Stale price response replaced the new result.");
         price.Height = price.MinHeight; await Idle(price);
+        await File.WriteAllTextAsync(Path.Combine(directory, "price-layout-before-check.json"), JsonSerializer.Serialize(new { height=price.ActualHeight, minHeight=price.MinHeight, rows=price.RowsHost.ActualHeight, header=price.HeaderHost.ActualHeight, summary=price.PriceSummaryPanel.ActualHeight, actions=price.ActionsPanel.ActualHeight, buttonY=price.SearchButton.TranslatePoint(new Point(),price).Y, buttonHeight=price.SearchButton.ActualHeight }));
+        await CaptureAsync(price, Path.Combine(directory, "price-compact-results.png"));
         AssertVisible(price.SearchButton, price); AssertVisible(price.BrowserButton, price); AssertVisible(price.Listings, price); AssertVisible(price.PriceNote, price); AssertVisible(price.PriceMethod, price);
         var methodBottom = price.PriceMethod.TranslatePoint(new Point(0, price.PriceMethod.ActualHeight), price).Y;
         if (methodBottom > price.ListingTable.TranslatePoint(new Point(), price).Y) throw new InvalidOperationException("Price method overlaps listing controls.");
