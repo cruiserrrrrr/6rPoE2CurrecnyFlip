@@ -31,7 +31,7 @@
    <Grid.RowDefinitions><RowDefinition Height="24"/><RowDefinition/></Grid.RowDefinitions>
    <Grid Background="{StaticResource Panel}" Margin="0,0,12,0"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="80"/><ColumnDefinition Width="36"/><ColumnDefinition Width="48"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
     <TextBlock Grid.Column="1" Text="Цена" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
-    <TextBlock Grid.Column="2" Text="rLvl" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="2" Text="iLvl" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
     <TextBlock Name="MetricHeader" Grid.Column="3" Text="DPS" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
     <TextBlock Grid.Column="4" Text="Аккаунт" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
     <TextBlock Grid.Column="5" Text="Когда" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
@@ -41,7 +41,7 @@
     <ListBox.ItemTemplate><DataTemplate><Grid Height="28" MouseEnter="ListingEnter" MouseLeave="ListingLeave"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="80"/><ColumnDefinition Width="36"/><ColumnDefinition Width="48"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
      <Button Padding="3" MinHeight="20" Height="20" Width="22" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" AutomationProperties.Name="Показать предмет" Click="ListingPreviewClick"><Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Data="M2,12 C6,3 18,3 22,12 C18,21 6,21 2,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.5"/></Canvas></Viewbox></Button>
      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="{Binding PriceText}" FontSize="12" VerticalAlignment="Center"/><local:CurrencyBadge CurrencyName="{Binding Listing.Currency}" ShowName="False" Margin="4,0,0,0"/></StackPanel>
-     <TextBlock Grid.Column="2" Text="{Binding RequiredLevel}" FontSize="11" VerticalAlignment="Center"/>
+     <TextBlock Grid.Column="2" Text="{Binding ItemLevel}" FontSize="11" VerticalAlignment="Center"/>
      <TextBlock Grid.Column="3" Text="{Binding Metric}" FontSize="11" VerticalAlignment="Center"/>
      <TextBlock Grid.Column="4" Text="{Binding Listing.Seller}" ToolTip="{Binding Listing.Seller}" FontSize="11" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,0,8,0" VerticalAlignment="Center"/>
      <TextBlock Grid.Column="5" Text="{Binding Age}" FontSize="10" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>

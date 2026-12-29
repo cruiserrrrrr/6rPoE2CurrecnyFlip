@@ -268,7 +268,7 @@ public partial class PriceCheckWindow : Window
     private sealed record ListingRow(TradeListing Listing, bool Weapon)
     {
         public string PriceText => Format(Listing.Price);
-        public string RequiredLevel => Listing.Item?.RequiredLevel?.ToString(CultureInfo.InvariantCulture) ?? "—";
+        public string ItemLevel => (Listing.ItemLevel ?? Listing.Item?.ItemLevel)?.ToString(CultureInfo.InvariantCulture) ?? "—";
         public string Metric => (Weapon ? Listing.Item?.Dps : Listing.Item?.Quality) is { } number ? Format(number) : "—";
         public string Age
         {

@@ -353,7 +353,7 @@ internal static class UiDiagnostics
         if (price.ReadSearch().Stats.Any(s => s.Id == life.Id)) throw new InvalidOperationException("Disabled invalid values still filter search.");
         life.Toggle.IsChecked = true;
         try { price.ReadSearch(); throw new InvalidOperationException("Invalid values were accepted."); } catch (InvalidDataException) { }
-        life.Toggle.IsChecked = false;
+        life.Toggle.IsChecked = false; life.SetRange(105, 105);
         var first = price.SearchAsync();
         var firstResponse = pending.Dequeue();
         price.ApplyProfile(0);
@@ -370,6 +370,8 @@ internal static class UiDiagnostics
         await File.WriteAllTextAsync(Path.Combine(directory, "price-layout-before-check.json"), JsonSerializer.Serialize(new { height=price.ActualHeight, minHeight=price.MinHeight, rows=price.RowsHost.ActualHeight, header=price.HeaderHost.ActualHeight, summary=price.PriceSummaryPanel.ActualHeight, actions=price.ActionsPanel.ActualHeight, buttonY=price.SearchButton.TranslatePoint(new Point(),price).Y, buttonHeight=price.SearchButton.ActualHeight }));
         await CaptureAsync(price, Path.Combine(directory, "price-compact-results.png"));
         AssertVisible(price.SearchButton, price); AssertVisible(price.BrowserButton, price); AssertVisible(price.Listings, price); AssertVisible(price.PriceNote, price); AssertVisible(price.PriceMethod, price);
+        if (!VisualDescendants(price.Listings).OfType<TextBlock>().Any(t => t.Text == "79"))
+            throw new InvalidOperationException("Listing table does not show the actual item level.");
         var methodBottom = price.PriceMethod.TranslatePoint(new Point(0, price.PriceMethod.ActualHeight), price).Y;
         if (methodBottom > price.ListingTable.TranslatePoint(new Point(), price).Y) throw new InvalidOperationException("Price method overlaps listing controls.");
         await File.WriteAllTextAsync(Path.Combine(directory, "price-layout.json"), JsonSerializer.Serialize(new { note = price.PriceNote.Text, noteHeight = price.PriceNote.ActualHeight, noteDesired = price.PriceNote.DesiredSize.Height, height = price.ActualHeight }));
