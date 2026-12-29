@@ -32,14 +32,14 @@ public partial class MainWindow
         itemBusy = true;
         try
         {
-            Hide(); priceCheck?.Hide(); OverlayWindowController.FlushHiddenWindow();
+            HideOverlay(); priceCheck?.HidePanel(); OverlayWindowController.FlushHiddenWindow();
             var raw = await ItemClipboard.CopyHoveredAsync(itemLifetime.Token);
             var panel = PriceWindow();
             panel.Loading("Читаю предмет…"); panel.Present();
             itemCatalog ??= Task.Run(() => itemClient!.LoadCatalogAsync(Path.Combine(Path.GetDirectoryName(workspacePath)!, "trade-catalog.json"), itemLifetime.Token));
             var catalog = await itemCatalog;
             var parsed = await Task.Run(() => ItemTextParser.Parse(raw, catalog), itemLifetime.Token);
-            panel.LoadItem(parsed, catalog, document?.League ?? HistoryLeagueBox.SelectedItem as string);
+            panel.LoadItem(parsed, catalog, HistoryLeague);
         }
         catch (OperationCanceledException) when (itemLifetime.IsCancellationRequested) { }
         catch (Exception ex) { PriceWindow().ShowError(ex.Message); }
@@ -48,6 +48,6 @@ public partial class MainWindow
 
     private void PriceCheckClick(object sender, RoutedEventArgs e)
     {
-        var panel = PriceWindow(); Hide(); panel.Present();
+        var panel = PriceWindow(); HideOverlay(); panel.Present();
     }
 }

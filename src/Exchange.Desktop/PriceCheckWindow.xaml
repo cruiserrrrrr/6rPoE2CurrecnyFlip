@@ -19,12 +19,6 @@
   <StackPanel Grid.Row="1" Margin="16,0,16,10">
    <TextBlock Name="ItemName" Text="Наведи курсор на предмет" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" Foreground="{StaticResource Accent}"/>
    <TextBlock Name="ItemBase" Text="Нажми Ctrl+D в игре" TextAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,10"/>
-   <ComboBox Name="League" SelectionChanged="FilterChanged" Margin="0,0,0,8" AutomationProperties.Name="Лига предмета"/>
-   <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <Button Name="BaseProfile" Content="По базе" Click="BaseClick" Padding="6,4" MinHeight="30" Margin="0,0,4,0"/>
-    <Button Name="ExactProfile" Grid.Column="1" Content="Точно" Click="ExactClick" Padding="6,4" MinHeight="30" Margin="0,0,4,0"/>
-    <Button Name="RangeProfile" Grid.Column="2" Content="±10%" Click="RangeClick" Padding="6,4" MinHeight="30" ToolTip="Диапазон ±10% вокруг значений выбранных модов"/>
-   </Grid>
   </StackPanel>
   <Grid Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Margin="6,0,6,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="От" Style="{StaticResource Caption}"/><TextBlock Grid.Column="1" Text="До" Style="{StaticResource Caption}" Margin="6,0,0,0"/></Grid>
   <ScrollViewer Name="PropertyScroll" Grid.Row="2" Grid.ColumnSpan="4" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
@@ -34,10 +28,8 @@
    <TextBlock Name="Estimate" Text="" FontSize="18" FontWeight="SemiBold"/>
    <TextBlock Name="PriceNote" Style="{StaticResource Caption}" Margin="0,4,0,2"/>
    <TextBlock Name="PriceMethod" Style="{StaticResource Caption}" Visibility="Collapsed" Margin="0,0,0,8"/>
-   <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <ComboBox Name="TradeStatus" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="FilterChanged" Margin="0" AutomationProperties.Name="Доступность продавцов"/>
-    <ComboBox Name="PriceCurrency" Grid.Column="2" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="FilterChanged" Margin="0" AutomationProperties.Name="Валюта цены"/>
-   </Grid>
+   <TextBlock Text="Доступность лотов" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+   <ComboBox Name="TradeStatus" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="FilterChanged" Margin="0" AutomationProperties.Name="Доступность лотов"/>
   </StackPanel>
   <ListBox Name="Listings" Grid.Row="4" Margin="12,0,12,8" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Объявления трейда">
    <ListBox.ItemTemplate><DataTemplate><Grid Margin="4,5" ToolTip="{Binding Details}"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -46,6 +38,11 @@
    </Grid></DataTemplate></ListBox.ItemTemplate>
   </ListBox>
   <StackPanel Grid.Row="5" Margin="16,0,16,12">
+   <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Button Name="BaseProfile" Content="По базе" Click="BaseClick" Padding="6,4" MinHeight="30" Margin="0,0,4,0"/>
+    <Button Name="ExactProfile" Grid.Column="1" Content="Точно" Click="ExactClick" Padding="6,4" MinHeight="30" Margin="0,0,4,0"/>
+    <Button Name="RangeProfile" Grid.Column="2" Content="±10%" Click="RangeClick" Padding="6,4" MinHeight="30" ToolTip="Диапазон ±10% вокруг значений выбранных модов"/>
+   </Grid>
    <TextBlock Name="Status" Text="Окно появится поверх игры после копирования предмета." Style="{StaticResource Caption}" Margin="0,0,0,8"/>
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Button Name="SearchButton" Content="Обновить" Click="SearchClick" Style="{StaticResource PrimaryButton}"/>

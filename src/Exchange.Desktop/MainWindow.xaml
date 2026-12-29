@@ -5,7 +5,7 @@
  Style="{StaticResource {x:Type Window}}"
  Title="6rFlip · Оверлей обмена" Width="504" Height="692" MinWidth="448" MinHeight="520"
  WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
- ShowActivated="False" PreviewKeyDown="OverlayKeyDown">
+ ShowActivated="False" ShowInTaskbar="False" PreviewKeyDown="OverlayKeyDown">
  <Border Name="OverlayShell" Background="#F50A0E1A" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="16">
   <Grid>
    <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -33,7 +33,6 @@
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
        <StackPanel>
         <DockPanel><Button Name="HistoryRefreshButton" DockPanel.Dock="Right" Content="↻" Click="HistoryClick" Padding="10,4" MinHeight="30" ToolTip="Проверить обновление истории" AutomationProperties.Name="Обновить историю"/><TextBlock Name="ScanQueueLabel" Text="Что проверить" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
-        <ComboBox Name="HistoryLeagueBox" SelectionChanged="HistoryLeagueChanged" ToolTip="Лига для подсказок" AutomationProperties.Name="Лига истории" Margin="0,8,0,4"/>
        </StackPanel>
        <ScrollViewer Name="DiscoveryScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,8,4,0"><StackPanel>
        <Border Name="ActiveScanPanel" Visibility="Collapsed" Background="{StaticResource Raised}" CornerRadius="10" Padding="12" Margin="0,0,0,10">
@@ -126,6 +125,8 @@
      <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
       <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
       <StackPanel>
+       <TextBlock Text="Лига" Style="{StaticResource Caption}"/>
+        <ComboBox Name="HistoryLeagueBox" SelectionChanged="HistoryLeagueChanged" ToolTip="Лига для истории и прайсчека" AutomationProperties.Name="Лига" Margin="0,4,0,12"/>
        <TextBlock Text="Тип маршрута" Style="{StaticResource Caption}"/><ComboBox Name="KindBox" SelectedIndex="0"><ComboBoxItem Content="Все циклы (2–5 обменов)"/><ComboBoxItem Content="Спред одной пары"/><ComboBoxItem Content="Треугольник"/><ComboBoxItem Content="Цепочка 4–5 обменов"/></ComboBox>
        <TextBlock Text="Исполнение" Style="{StaticResource Caption}"/><ComboBox Name="ModeBox" SelectedIndex="2"><ComboBoxItem Content="Встречные заявки"/><ComboBoxItem Content="Свои заявки"/><ComboBoxItem Content="Все способы (включая смешанные)"/></ComboBox>
        <TextBlock Text="По умолчанию — все валюты. Объём подбирается с учётом округления; бюджет и золото не ограничивают поиск." Style="{StaticResource Caption}" Margin="0,12,0,8"/>

@@ -21,12 +21,14 @@ internal static class UiDiagnostics
         Directory.CreateDirectory(directory);
         try
         {
-            // No hotkeys, workspace reads/writes, API requests or game capture.
+            // No workspace reads/writes, API requests or game capture.
+            // Native input uses a dedicated test window and fixture clipboard only.
             // A second test window represents the game and owns input focus.
-            var game = new Window { Title = "Overlay focus test", Width = 900, Height = 720, Background = Brushes.DarkSlateGray };
+            var game = new Window { Title = "Overlay focus test", Left = 0, Top = 0, Width = SystemParameters.WorkArea.Width, Height = SystemParameters.WorkArea.Height, Background = Brushes.DarkSlateGray };
             game.Show(); game.Activate();
             await Idle(game);
             var foreground = OverlayWindowController.GetForegroundWindow();
+            OverlayWindowController.GamePredicate = w => w == new System.Windows.Interop.WindowInteropHelper(game).Handle;
             var main = new MainWindow(diagnosticMode: true) { Left = game.Left + 40, Top = game.Top + 40 };
             main.Show();
             await Idle(main);
@@ -67,7 +69,7 @@ internal static class UiDiagnostics
             if (book.Result is not null || !book.ErrorLabel.Text.Contains("I Have") || Application.Current.Windows.Count != 2)
                 throw new InvalidOperationException("Inline validation did not preserve the review pane.");
             var before = book.BookText.Text;
-            main.Left = SystemParameters.WorkArea.Right - main.Width - 8;
+            main.Left = game.Left + game.ActualWidth - main.Width - 16;
             var compactPosition = new Point(main.Left, main.Top);
             main.SetSettingsOpen(true); main.SetSettingsOpen(false);
             await Idle(main);
@@ -144,11 +146,13 @@ internal static class UiDiagnostics
             await CaptureAsync(main, Path.Combine(directory, "overlay-updates.png"));
             AssertVisible(main.CheckUpdateButton, main);
             AssertVisible(main.InstallZipButton, main);
+            await NativeInputDiagnostics.CheckAsync(main, game);
             await CheckPriceOverlay(main, game, directory);
+            await CheckGameLifecycle(main, game);
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-single-copy-chord", "price-item-fixtures" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures" }
             }));
             return 0;
         }
@@ -157,6 +161,7 @@ internal static class UiDiagnostics
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new { status = "failed", error = ex.ToString() }));
             return 1;
         }
+        finally { OverlayWindowController.GamePredicate = GameWindow.IsGame; }
     }
 
     private static async Task CheckSearchFilters(MainWindow main, string directory)
@@ -349,11 +354,45 @@ internal static class UiDiagnostics
         await CaptureAsync(price, Path.Combine(directory, "price-compact-results.png"));
         if (OverlayWindowController.GetForegroundWindow() != focus || price.ShowActivated || !price.AllowsTransparency)
             throw new InvalidOperationException("Price overlay stole game focus.");
-        var keys = ItemClipboard.CopyInputs();
-        if (keys.Length != 6 || keys.Count(k => k.Data.Keyboard.VirtualKey == 0x43 && k.Data.Keyboard.Flags == 0) != 1 ||
-            keys.Take(3).Any(k => k.Data.Keyboard.Flags != 0) || keys.Skip(3).Any(k => k.Data.Keyboard.Flags != 2))
-            throw new InvalidOperationException("Price hotkey no longer sends exactly one copy chord.");
+        if (price.ReadSearch().Currency is not null) throw new InvalidOperationException("Price currency is still filtering listings.");
+        var otherLeague = catalog.Leagues.First(l => l != price.ReadSearch().League);
+        price.SetLeague(otherLeague);
+        if (price.ReadSearch().League != otherLeague) throw new InvalidOperationException("Global league change was not applied.");
+        AssertVisible(price.BaseProfile, price); AssertVisible(price.ExactProfile, price); AssertVisible(price.RangeProfile, price);
+        if (price.BaseProfile.TranslatePoint(new Point(), price).Y < price.Listings.TranslatePoint(new Point(), price).Y)
+            throw new InvalidOperationException("Search profiles are not at the bottom.");
         price.Close();
+    }
+
+    private static async Task CheckGameLifecycle(MainWindow main, Window game)
+    {
+        main.SetSettingsOpen(false); main.SetCollapsed(false);
+        main.Show(); game.Activate(); await Task.Delay(350);
+        if (!main.IsVisible) throw new InvalidOperationException("Overlay did not appear over game.");
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(main).Handle;
+        var style = OverlayWindowController.GetWindowLongPtr(hwnd, -20).ToInt64();
+        if (main.ShowInTaskbar || (style & 0x80) == 0 || (style & 0x40000) != 0)
+            throw new InvalidOperationException("Overlay is still a taskbar/Alt+Tab application.");
+        var other = new Window { Title = "Unrelated application", Width = 300, Height = 200 };
+        other.Show(); other.Activate(); await Task.Delay(350);
+        if (main.IsVisible) throw new InvalidOperationException("Overlay remained above another app.");
+        game.Activate(); await Task.Delay(350);
+        if (!main.IsVisible) throw new InvalidOperationException("Overlay did not return to game.");
+        main.Activate(); await Task.Delay(350);
+        if (!main.IsVisible) throw new InvalidOperationException("Overlay hid while editing its fields.");
+        game.WindowState = WindowState.Minimized; await Task.Delay(350);
+        if (main.IsVisible) throw new InvalidOperationException("Overlay remained after minimizing game.");
+        game.WindowState = WindowState.Normal; game.Activate(); await Task.Delay(350);
+        if (!main.IsVisible) throw new InvalidOperationException("Overlay did not restore with game.");
+        main.HideOverlay(); other.Activate(); await Task.Delay(350); game.Activate(); await Task.Delay(350);
+        if (main.IsVisible) throw new InvalidOperationException("Explicitly hidden overlay unexpectedly reopened.");
+        using (var tray = new TrayIcon(main, () => { }, () => { }, () => { }))
+        {
+            if (!tray.Added) throw new InvalidOperationException("Tray icon was not added.");
+            tray.Dispose();
+            if (tray.Added) throw new InvalidOperationException("Tray icon was not removed.");
+        }
+        other.Close();
     }
 
     private static Task Idle(FrameworkElement element) => element.Dispatcher.InvokeAsync(() => element.UpdateLayout(), DispatcherPriority.ApplicationIdle).Task;

@@ -1,50 +1,39 @@
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
+using Exchange.Infrastructure.Items;
 
 namespace Exchange.Desktop.Capture;
 
 internal static class ItemClipboard
 {
-    // One manually invoked copy action. We watch only the sequence counter while
-    // waiting, then read the new text once. No clipboard history or restoration.
-    public static async Task<string> CopyHoveredAsync(CancellationToken token)
+    public static Task<string> CopyHoveredAsync(CancellationToken token) => ItemCopyOperation.ReadOnceAsync(new WindowsPlatform(), token);
+
+    // Only the game-window predicate is substituted by native diagnostics. Input,
+    // clipboard locking, sequence checking and the single text read stay native.
+    internal static Task<string> CopyDiagnosticAsync(nint game, CancellationToken token) =>
+        ItemCopyOperation.ReadOnceAsync(new WindowsPlatform(w => w == game), token);
+
+    private sealed class WindowsPlatform(Func<nint, bool>? game = null) : IItemCopyPlatform
     {
-        var game = GetForegroundWindow();
-        if (!GameWindow.IsGame(game)) throw new InvalidOperationException("Наведи курсор на предмет в Path of Exile 2 и нажми Ctrl+D.");
-        GetWindowThreadProcessId(game, out var process);
-        var until = DateTime.UtcNow.AddSeconds(3);
-        while (new[] { 0x11, 0x12, 0x10, 0x44, 0x5B, 0x5C }.Any(k => (GetAsyncKeyState(k) & 0x8000) != 0))
+        public nint ForegroundWindow => GetForegroundWindow();
+        public bool IsGame(nint window) => game?.Invoke(window) ?? GameWindow.IsGame(window);
+        public uint ClipboardSequence => GetClipboardSequenceNumber();
+        public bool TryOpenClipboard() => OpenClipboard(IntPtr.Zero);
+        public bool HasUnicodeText => IsClipboardFormatAvailable(13);
+        public void CloseClipboard() => ItemClipboard.CloseClipboard();
+        public void SendCopy()
         {
-            token.ThrowIfCancellationRequested();
-            if (GetForegroundWindow() != game) throw new InvalidOperationException("Копирование отменено: игра потеряла фокус.");
-            if (DateTime.UtcNow >= until) throw new InvalidOperationException("Отпусти клавиши после Ctrl+D и попробуй снова.");
-            await Task.Delay(15, token);
+            var keys = ItemCopyGesture.Create(Held(0x11), Held(0x12));
+            var sent = SendKeys(keys);
+            if (sent == keys.Count) return;
+            var error = Marshal.GetLastWin32Error();
+            var cleanup = ItemCopyGesture.ReleasePending(keys, (int)sent);
+            if (cleanup.Count > 0) _ = SendKeys(cleanup);
+            throw new Win32Exception(error, "Игра не приняла копирование предмета. Запускай игру и 6rFlip с одинаковыми правами.");
         }
-        if (GetForegroundWindow() != game) throw new InvalidOperationException("Копирование отменено: игра потеряла фокус.");
-        var sequence = GetClipboardSequenceNumber();
-        var inputs = CopyInputs();
-        if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<NativeInput>()) != inputs.Length)
+        public string ReadUnicodeText()
         {
-            // Release our modifiers on a partial native failure; never repeat the copy.
-            _ = SendInput(3, [Key(0x43, true), Key(0x12, true), Key(0x11, true)], Marshal.SizeOf<NativeInput>());
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Игра не приняла команду копирования предмета.");
-        }
-        until = DateTime.UtcNow.AddSeconds(2);
-        while (GetClipboardSequenceNumber() == sequence || !OpenClipboard(IntPtr.Zero))
-        {
-            token.ThrowIfCancellationRequested();
-            if (GetForegroundWindow() != game) throw new InvalidOperationException("Копирование отменено: игра потеряла фокус.");
-            if (DateTime.UtcNow >= until) throw new InvalidOperationException("Предмет не скопирован. Наведи курсор на предмет, а не на его подсказку, и нажми Ctrl+D.");
-            await Task.Delay(20, token);
-        }
-        try
-        {
-            token.ThrowIfCancellationRequested();
-            GetWindowThreadProcessId(GetClipboardOwner(), out var owner);
-            if (GetForegroundWindow() != game || owner != process || GetClipboardSequenceNumber() == sequence)
-                throw new InvalidOperationException("Буфер изменило другое окно. Повтори Ctrl+D над предметом в игре.");
-            if (!IsClipboardFormatAvailable(13)) throw new InvalidDataException("Игра не скопировала текст предмета.");
             var data = GetClipboardData(13);
             var length = (long)GlobalSize(data);
             if (data == IntPtr.Zero || length < 2 || length > 200_002) throw new InvalidDataException("Неверный размер текста предмета.");
@@ -59,21 +48,22 @@ internal static class ItemClipboard
             }
             finally { _ = GlobalUnlock(data); }
         }
-        finally { CloseClipboard(); }
     }
 
-    internal static NativeInput[] CopyInputs() => [Key(0x11), Key(0x12), Key(0x43), Key(0x43, true), Key(0x12, true), Key(0x11, true)];
-    private static NativeInput Key(ushort code, bool up = false) => new() { Type = 1, Data = new() { Keyboard = new() { VirtualKey = code, Flags = up ? 2u : 0u } } };
+    internal static bool Held(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
+    internal static uint SendKeys(IReadOnlyList<CopyKey> keys)
+    {
+        var native = keys.Select(k => new NativeInput { Type = 1, Data = new() { Keyboard = new() { VirtualKey = k.Code, Flags = k.Up ? 2u : 0u } } }).ToArray();
+        return SendInput((uint)native.Length, native, Marshal.SizeOf<NativeInput>());
+    }
     [StructLayout(LayoutKind.Sequential)] internal struct NativeInput { public uint Type; public InputData Data; }
     [StructLayout(LayoutKind.Explicit)] internal struct InputData { [FieldOffset(0)] public KeyboardInput Keyboard; [FieldOffset(0)] public MouseInput Mouse; }
     [StructLayout(LayoutKind.Sequential)] internal struct KeyboardInput { public ushort VirtualKey, Scan; public uint Flags, Time; public UIntPtr Extra; }
     [StructLayout(LayoutKind.Sequential)] internal struct MouseInput { public int X, Y; public uint MouseData, Flags, Time; public UIntPtr Extra; }
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
     [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint count, NativeInput[] inputs, int size);
     [DllImport("user32.dll")] private static extern uint GetClipboardSequenceNumber();
-    [DllImport("user32.dll")] private static extern IntPtr GetClipboardOwner();
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool OpenClipboard(IntPtr owner);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool CloseClipboard();
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsClipboardFormatAvailable(uint format);

@@ -10,6 +10,7 @@ internal sealed class GlobalHotKey : IDisposable
     private readonly HwndSource source;
     private readonly Action pressed;
     private readonly Action? itemPressed;
+    private readonly Func<nint, bool> isGame;
     private const int ItemId = 0x6F02;
     private bool itemRegistered;
     private const int Id = 0x6F01;
@@ -19,10 +20,11 @@ internal sealed class GlobalHotKey : IDisposable
     private bool registered;
     private bool disposed;
 
-    public GlobalHotKey(Window window, Action pressed, Action<string> warning, Action? itemPressed = null)
+    public GlobalHotKey(Window window, Action pressed, Action<string> warning, Action? itemPressed = null, Func<nint, bool>? isGame = null)
     {
         this.pressed = pressed;
         this.itemPressed = itemPressed;
+        this.isGame = isGame ?? GameWindow.IsGame;
         this.warning = warning;
         source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle)!;
         foregroundChanged = (_, _, _, _, _, _, _) => source.Dispatcher.BeginInvoke(UpdateRegistration);
@@ -35,7 +37,7 @@ internal sealed class GlobalHotKey : IDisposable
     private void UpdateRegistration()
     {
         if (disposed) return;
-        var inGame = GameWindow.IsGame(GetForegroundWindow());
+        var inGame = isGame(GetForegroundWindow());
         if (!inGame) { Unregister(); return; }
         if (itemPressed is not null && !itemRegistered)
         {
@@ -52,7 +54,7 @@ internal sealed class GlobalHotKey : IDisposable
     }
     private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == 0x0312 && wParam.ToInt32() == ItemId) { handled = true; if (GameWindow.IsGame(GetForegroundWindow())) itemPressed?.Invoke(); }
+        if (message == 0x0312 && wParam.ToInt32() == ItemId) { handled = true; if (isGame(GetForegroundWindow())) itemPressed?.Invoke(); }
         if (message == 0x0312 && wParam.ToInt32() == Id) { handled = true; pressed(); }
         return IntPtr.Zero;
     }

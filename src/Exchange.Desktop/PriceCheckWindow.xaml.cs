@@ -20,6 +20,7 @@ public partial class PriceCheckWindow : Window
     private OverlayWindowController? overlay;
     private TradeCatalog? catalog;
     private ParsedItem? item;
+    private string selectedLeague = "";
     private TradeSearchResult? result;
     private bool building;
     private long revision;
@@ -32,10 +33,15 @@ public partial class PriceCheckWindow : Window
         InitializeComponent();
         SourceInitialized += (_, _) => overlay = new(this);
         Loaded += (_, _) => overlay?.KeepOnScreen();
-        IsVisibleChanged += (_, _) => { if (!IsVisible) { debounce.Stop(); search?.Cancel(); revision++; } };
+        IsVisibleChanged += (_, _) => { if (!IsVisible) { debounce.Stop(); search?.Cancel(); revision++; } else if (item is not null && result is null) Schedule(); };
         Closed += (_, _) => { debounce.Stop(); search?.Cancel(); overlay?.Dispose(); };
         debounce.Tick += async (_, _) => { debounce.Stop(); await SearchAsync(); };
     }
+
+    internal void SetLeague(string league)
+    { if (selectedLeague == league) return; selectedLeague = league; Schedule(); }
+
+    internal void HidePanel() { if (overlay is null) Hide(); else overlay.Hide(); }
 
     internal void Present()
     { if (overlay is null) Show(); else overlay.ShowWithoutActivation(); overlay?.KeepOnScreen(); }
@@ -52,12 +58,9 @@ public partial class PriceCheckWindow : Window
     {
         Loading(""); building = true; item = value; catalog = data;
         ItemName.Text = value.Name.Length > 0 ? value.Name : value.BaseType; ItemBase.Text = value.BaseType + " · " + value.Rarity + (value.Properties.FirstOrDefault(p => p.Id == "ilvl") is { } level ? " · ilvl " + Format(level.Value) : "");
-        League.ItemsSource = data.Leagues;
-        League.SelectedItem = data.Leagues.Contains(league ?? "") ? league : data.Leagues.FirstOrDefault(l => l != "Standard" && !l.Contains("Hardcore", StringComparison.OrdinalIgnoreCase)) ?? data.Leagues.First();
+        selectedLeague = league ?? "";
         TradeStatus.ItemsSource = new[] { new TradeOption("available", "Все доступные"), new("securable", "Мгновенный выкуп"), new("online", "Онлайн"), new("any", "Любой статус") }.Where(o => data.Options["status_filters.status"].Any(s => s.Id == o.Id)).ToArray();
         TradeStatus.SelectedValue = "available";
-        PriceCurrency.ItemsSource = new[] { new TradeOption("", "Любая валюта") }.Concat(data.Options["trade_filters.price"].Where(o => o.Id.Length > 0)).ToArray();
-        PriceCurrency.SelectedValue = "";
         Add("base", "type", "", "База предмета", null, true, options: data.Items.Select(i => i.Type).Distinct().Order().Select(t => new TradeOption(t, t)).ToArray(), selected: value.BaseType);
         if (value.Rarity == "unique")
             Add("name", "name", "", "Уникальное название", null, true, options: data.Items.Where(i => i.Name is not null).Select(i => i.Name!).Distinct().Order().Select(n => new TradeOption(n, n)).ToArray(), selected: value.Name);
@@ -120,10 +123,10 @@ public partial class PriceCheckWindow : Window
             var stat = r.SelectedMatch ?? throw new InvalidDataException("Выбери вариант для включённого неоднозначного мода.");
             return new TradeStatFilter(stat.Id, stat.Value is null ? new() : r.Range(), stat.Option);
         }).ToArray();
-        var request = new ItemSearch(League.SelectedItem as string ?? "", Selected("name"), Selected("base"), Selected("rarity"), stats,
+        var request = new ItemSearch(selectedLeague, Selected("name"), Selected("base"), Selected("rarity"), stats,
             enabled.Where(r => r.Kind == "property").Select(r => new TradePropertyFilter(r.Group, r.Id, r.Range())).ToArray(),
             enabled.Where(r => r.Kind == "flag").ToDictionary(r => r.Id, r => r.Selected == "true"),
-            TradeStatus.SelectedValue as string ?? "available", PriceCurrency.SelectedValue is string { Length: > 0 } currency ? currency : null);
+            TradeStatus.SelectedValue as string ?? "available", null);
         _ = TradeQuery.Build(request, catalog);
         return request;
     }
@@ -183,14 +186,14 @@ public partial class PriceCheckWindow : Window
     {
         try
         {
-            var url = result?.Url ?? new Uri("https://www.pathofexile.com/trade2/search/poe2/" + Uri.EscapeDataString(League.SelectedItem as string ?? "Standard"));
+            var url = result?.Url ?? new Uri("https://www.pathofexile.com/trade2/search/poe2/" + Uri.EscapeDataString(selectedLeague));
             Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
         }
         catch (Exception ex) { Status.Text = ex.Message; }
     }
-    private void BackClick(object sender, RoutedEventArgs e) { Hide(); ReturnToExchange?.Invoke(); }
-    private void HideClick(object sender, RoutedEventArgs e) => Hide();
-    private void OnKeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Escape) { Hide(); e.Handled = true; } }
+    private void BackClick(object sender, RoutedEventArgs e) { HidePanel(); ReturnToExchange?.Invoke(); }
+    private void HideClick(object sender, RoutedEventArgs e) => HidePanel();
+    private void OnKeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Escape) { HidePanel(); e.Handled = true; } }
     private void DragPanel(object sender, MouseButtonEventArgs e)
     { var opacity = Opacity; Opacity = .55; try { DragMove(); } catch (InvalidOperationException) { } finally { Opacity = opacity; overlay?.KeepOnScreen(); } }
     private void ResizePanel(object sender, DragDeltaEventArgs e)

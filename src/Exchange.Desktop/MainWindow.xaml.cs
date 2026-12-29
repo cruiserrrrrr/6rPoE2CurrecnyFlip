@@ -83,9 +83,11 @@ public partial class MainWindow : Window
         ResetDetails("Выбери связку, чтобы увидеть шаги обмена.");
         changingDocument = false;
         PopulateHistoryLeagues();
-        changingLeague = true;
-        HistoryLeagueBox.SelectedItem = value.League;
-        changingLeague = false;
+        if (string.IsNullOrEmpty(preferredLeague))
+        {
+            changingLeague = true; HistoryLeagueBox.SelectedItem = value.League; changingLeague = false;
+        }
+        priceCheck?.SetLeague(HistoryLeague);
         if (activeScan is not null && activeScanLeague != value.League) activeScan = null;
         _ = RefreshScanPlanAsync();
         ScheduleCalculation();

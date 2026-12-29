@@ -12,6 +12,7 @@ namespace Exchange.Desktop;
 public partial class MainWindow
 {
     private OverlayWindowController? overlay;
+    private TrayIcon? tray;
     private BookEditor editor = null!;
     private bool diagnosticMode;
     private bool collapsed;
@@ -30,7 +31,11 @@ public partial class MainWindow
         SetEditor(new BookEditor());
         SourceInitialized += (_, _) =>
         {
-            try { overlay = new OverlayWindowController(this); }
+            try
+            {
+                overlay = new OverlayWindowController(this);
+                if (!diagnosticMode) tray = new TrayIcon(this, () => OpenFromTray(false), () => OpenFromTray(true), () => Application.Current.Shutdown());
+            }
             catch (Exception ex) { Error(ex); }
         };
         Loaded += (_, _) =>
@@ -42,7 +47,7 @@ public partial class MainWindow
         LocationChanged += (_, _) => QueuePreferences();
         SizeChanged += (_, _) => QueuePreferences();
         preferenceTimer.Tick += (_, _) => { preferenceTimer.Stop(); SaveOverlayPreferences(); };
-        Closed += (_, _) => { preferenceTimer.Stop(); SaveOverlayPreferences(); overlay?.Dispose(); };
+        Closed += (_, _) => { preferenceTimer.Stop(); SaveOverlayPreferences(); overlay?.Dispose(); tray?.Dispose(); };
     }
 
     private void SetEditor(BookEditor value)
@@ -67,9 +72,18 @@ public partial class MainWindow
         };
     }
 
+    internal void HideOverlay() { if (overlay is null) Hide(); else overlay.Hide(); }
+
+    private void OpenFromTray(bool settings)
+    {
+        SetSettingsOpen(settings);
+        if (Exchange.Desktop.Capture.GameWindow.BringToFront()) ShowOverlay();
+        else tray?.Notify("Запусти Path of Exile 2. Панель появится поверх игры.");
+    }
+
     private void ShowOverlay()
     {
-        priceCheck?.Hide();
+        priceCheck?.HidePanel();
         overlay?.ShowWithoutActivation();
         if (overlay is null) Show();
     }
@@ -78,8 +92,8 @@ public partial class MainWindow
     {
         try
         {
-            Hide();
-            priceCheck?.Hide();
+            HideOverlay();
+            priceCheck?.HidePanel();
             OverlayWindowController.FlushHiddenWindow();
             return capture();
         }

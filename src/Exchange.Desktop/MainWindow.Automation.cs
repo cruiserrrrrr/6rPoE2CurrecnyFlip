@@ -26,7 +26,7 @@ public partial class MainWindow
     private DateTimeOffset scanStarted;
     private string? preferredLeague;
     private string AutomationPath => Path.Combine(Path.GetDirectoryName(workspacePath)!, "history-league.txt");
-    private string HistoryLeague => HistoryLeagueBox.SelectedItem as string ?? document?.League ?? preferredLeague ?? "";
+    private string HistoryLeague => HistoryLeagueBox.SelectedItem as string ?? preferredLeague ?? document?.League ?? "";
 
     private void InitializeAutomation()
     {
@@ -52,6 +52,7 @@ public partial class MainWindow
         catch (UnauthorizedAccessException) { }
         historyHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         changingLeague = true; HistoryLeagueBox.SelectedItem = null; changingLeague = false;
+        PopulateHistoryLeagues();
         historyService = new(new HistoryClient(historyHttp), Path.Combine(Path.GetDirectoryName(workspacePath)!, "history"));
         historyTimer.Start(); ageTimer.Start();
         await RefreshHistoryAsync();
@@ -95,19 +96,22 @@ public partial class MainWindow
     {
         var previous = HistoryLeagueBox.SelectedItem as string;
         var available = historyHours.FirstOrDefault()?.Page.Markets.Select(m => m.League).Distinct().Order().ToList() ?? [];
+        available = available.Concat(Exchange.Infrastructure.Items.TradeCatalog.Bundled.Leagues).Distinct().Order().ToList();
         if (document is not null && !available.Contains(document.League)) available.Add(document.League);
         changingLeague = true;
         HistoryLeagueBox.ItemsSource = available;
         var wanted = previous ?? preferredLeague ?? document?.League;
         HistoryLeagueBox.SelectedItem = available.Contains(wanted ?? "") ? wanted : historyHours.FirstOrDefault()?.Page.Markets
-            .GroupBy(m => m.League).OrderByDescending(g => g.Count(m => m.Volume.Values.Any(v => v > 0))).FirstOrDefault()?.Key;
+            .GroupBy(m => m.League).OrderByDescending(g => g.Count(m => m.Volume.Values.Any(v => v > 0))).FirstOrDefault()?.Key ?? available.FirstOrDefault(l => l != "Standard" && !l.Contains("Hardcore", StringComparison.OrdinalIgnoreCase)) ?? available.FirstOrDefault();
         changingLeague = false;
+        priceCheck?.SetLeague(HistoryLeague);
     }
 
     private async void HistoryLeagueChanged(object sender, SelectionChangedEventArgs e)
     {
         if (changingLeague || HistoryLeagueBox is null) return;
         preferredLeague = HistoryLeague;
+        priceCheck?.SetLeague(HistoryLeague);
         activeScan = null; UpdateActiveScan();
         if (!diagnosticMode && !string.IsNullOrEmpty(preferredLeague))
             try
