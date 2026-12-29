@@ -152,7 +152,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal" }
             }));
             return 0;
         }
@@ -294,6 +294,14 @@ internal static class UiDiagnostics
         main.Height = 692;
     }
 
+    private static IEnumerable<DependencyObject> VisualDescendants(DependencyObject root)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root,index); yield return child;
+            foreach(var descendant in VisualDescendants(child)) yield return descendant;
+        }
+    }
     private static async Task CheckPriceOverlay(MainWindow main, Window game, string directory)
     {
         main.Hide(); game.Activate(); await Idle(game);
@@ -313,6 +321,16 @@ internal static class UiDiagnostics
             if (price.FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo") != parsed.Modifiers.Count)
                 throw new InvalidOperationException("Price card lost item modifiers: " + name);
         }
+        var rarityRow = price.FilterRows.Single(r => r.Kind == "rarity");
+        var originalRarity = price.ReadSearch().Rarity;
+        rarityRow.Toggle.IsChecked = false;
+        if (price.ReadSearch().Rarity is not null) throw new InvalidOperationException("Disabled rarity still restricts search.");
+        rarityRow.Toggle.IsChecked = true;
+        if (price.ReadSearch().Rarity != originalRarity) throw new InvalidOperationException("Rarity changed instead of being restored.");
+        if (price.ReadSearch().Status != "securable") throw new InvalidOperationException("Price check does not default to instant buyout.");
+        price.SetAvailability("online");
+        if (price.ReadSearch().Status != "online") throw new InvalidOperationException("Global listing availability is ignored.");
+        price.SetAvailability("securable");
         var ring = ItemTextParser.Parse(File.ReadAllText("tests/Fixtures/items/ring.txt"));
         price.LoadItem(ring, catalog, catalog.Leagues[0]);
         await CaptureAsync(price, Path.Combine(directory, "price-item-properties.png"));
@@ -344,13 +362,14 @@ internal static class UiDiagnostics
             [new("divine", 3, amount, amount, amount)], DateTimeOffset.UtcNow);
         secondResponse.SetResult(Result("current", 5)); await second;
         firstResponse.SetResult(Result("stale", 999)); await first;
-        if (!price.Estimate.Text.Contains("5 div") || price.Estimate.Text.Contains("999")) throw new InvalidOperationException("Stale price response replaced the new result.");
+        if (!price.Estimate.Text.Contains("5") || price.Estimate.Text.Contains("999")) throw new InvalidOperationException("Stale price response replaced the new result.");
         price.Height = price.MinHeight; await Idle(price);
         AssertVisible(price.SearchButton, price); AssertVisible(price.BrowserButton, price); AssertVisible(price.Listings, price); AssertVisible(price.PriceNote, price); AssertVisible(price.PriceMethod, price);
         var methodBottom = price.PriceMethod.TranslatePoint(new Point(0, price.PriceMethod.ActualHeight), price).Y;
-        if (methodBottom > price.TradeStatus.TranslatePoint(new Point(), price).Y) throw new InvalidOperationException("Price method overlaps listing controls.");
+        if (methodBottom > price.ListingTable.TranslatePoint(new Point(), price).Y) throw new InvalidOperationException("Price method overlaps listing controls.");
         await File.WriteAllTextAsync(Path.Combine(directory, "price-layout.json"), JsonSerializer.Serialize(new { note = price.PriceNote.Text, noteHeight = price.PriceNote.ActualHeight, noteDesired = price.PriceNote.DesiredSize.Height, height = price.ActualHeight }));
-        price.PropertyScroll.ScrollToTop();
+        if (VisualDescendants(price.RowsHost).OfType<ScrollViewer>().Any(v => v.ComputedVerticalScrollBarVisibility == Visibility.Visible) || VisualDescendants(price.Surface).OfType<ComboBox>().Any())
+            throw new InvalidOperationException("Price card still contains a selector or scrollable values rail.");
         await CaptureAsync(price, Path.Combine(directory, "price-compact-results.png"));
         if (OverlayWindowController.GetForegroundWindow() != focus || price.ShowActivated || !price.AllowsTransparency)
             throw new InvalidOperationException("Price overlay stole game focus.");
@@ -361,6 +380,20 @@ internal static class UiDiagnostics
         AssertVisible(price.BaseProfile, price); AssertVisible(price.ExactProfile, price); AssertVisible(price.RangeProfile, price);
         if (price.BaseProfile.TranslatePoint(new Point(), price).Y < price.Listings.TranslatePoint(new Point(), price).Y)
             throw new InvalidOperationException("Search profiles are not at the bottom.");
+        var preview = Result("preview", 5).Listings[0];
+        price.ShowListing(preview); await Idle(price);
+        if (!price.ItemPreview.IsOpen || OverlayWindowController.GetForegroundWindow() != focus || pending.Count != 0)
+            throw new InvalidOperationException("Listing preview requested data or stole focus.");
+        await CaptureAsync(price, Path.Combine(directory, "price-preview.png"));
+        // A click in a numerical field must keep the overlay open; a real native
+        // click on the game must dismiss it even if the game never lost focus.
+        price.HidePanel(); price.Present(); await Idle(price);
+        price.ShowListing(preview);
+        await NativeInputDiagnostics.ClickAsync(game.PointToScreen(new Point(game.ActualWidth - 30, game.ActualHeight / 2)));
+        await Task.Delay(350);
+        if (price.IsVisible || price.ItemPreview.IsOpen) throw new InvalidOperationException("Game click did not dismiss price check and preview.");
+        game.Activate(); await Task.Delay(350);
+        if (price.IsVisible) throw new InvalidOperationException("Dismissed price check reopened on game focus.");
         price.Close();
     }
 

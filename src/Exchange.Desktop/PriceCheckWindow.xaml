@@ -1,54 +1,66 @@
 <Window x:Class="Exchange.Desktop.PriceCheckWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Exchange.Desktop"
  Style="{StaticResource {x:Type Window}}" Title="6rFlip · Цена предмета"
- Width="680" Height="820" MinWidth="620" MinHeight="620"
+ Width="560" Height="880" MinWidth="520" MinHeight="620"
  WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
  ShowActivated="False" ShowInTaskbar="False" PreviewKeyDown="OnKeyDown">
  <Grid Name="Surface">
-  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition Width="144"/><ColumnDefinition Width="17"/></Grid.ColumnDefinitions>
-  <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="Auto"/><RowDefinition Height="2.2*" MinHeight="100"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="86"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Border Name="MainCard" Grid.RowSpan="6" Background="#F50A0E1A" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="14"/>
-  <Border Name="ValuesSidebar" Grid.Row="2" Grid.Column="2" Background="#F50F1522" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="10"/>
-  <Grid Margin="8,0">
+  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+  <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="88"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Border Name="MainCard" Grid.RowSpan="6" Background="#F50A0E1A" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="12"/>
+  <Border Name="ValuesSidebar" Grid.Row="2" Grid.Column="2" Background="#F50F1522" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="8"/>
+  <Grid Margin="4,0">
    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <Button Content="‹" Click="BackClick" Style="{StaticResource IconButton}" ToolTip="Вернуться к обмену" AutomationProperties.Name="К обмену"/>
-   <Border Grid.Column="1" Background="Transparent" MouseLeftButtonDown="DragPanel" Cursor="SizeAll"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Цена предмета" FontWeight="SemiBold"/><TextBlock Text="Ctrl+D" Foreground="{StaticResource Accent}" FontFamily="Consolas" FontSize="11" Margin="12,2,0,0"/></StackPanel></Border>
+   <Border Grid.Column="1" Background="Transparent" MouseLeftButtonDown="DragPanel" Cursor="SizeAll"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Цена предмета" FontSize="12"/><TextBlock Text="Ctrl+D" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="10" Margin="8,1,0,0"/></StackPanel></Border>
    <Button Grid.Column="2" Content="×" Click="HideClick" Style="{StaticResource IconButton}" ToolTip="Скрыть · Esc" AutomationProperties.Name="Скрыть прайсчек"/>
   </Grid>
-  <StackPanel Grid.Row="1" Margin="16,0,16,10">
-   <TextBlock Name="ItemName" Text="Наведи курсор на предмет" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" Foreground="{StaticResource Accent}"/>
-   <TextBlock Name="ItemBase" Text="Нажми Ctrl+D в игре" TextAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,10"/>
+  <StackPanel Name="HeaderHost" Grid.Row="1" Margin="12,0,12,8">
+   <TextBlock Name="ItemName" Text="Наведи курсор на предмет" FontSize="16" TextAlignment="Center" Foreground="{StaticResource Accent}"/>
+   <TextBlock Name="ItemBase" Text="Нажми Ctrl+D в игре" TextAlignment="Center" Foreground="{StaticResource TextSecondary}"/>
   </StackPanel>
-  <Grid Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Margin="6,0,6,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="От" Style="{StaticResource Caption}"/><TextBlock Grid.Column="1" Text="До" Style="{StaticResource Caption}" Margin="6,0,0,0"/></Grid>
-  <ScrollViewer Name="PropertyScroll" Grid.Row="2" Grid.ColumnSpan="4" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
-   <StackPanel Name="RowsHost"/>
-  </ScrollViewer>
-  <StackPanel Grid.Row="3" Margin="16,12,16,8">
+  <Grid Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Margin="4,0,4,4"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="От" FontSize="10" Foreground="{StaticResource TextSecondary}"/><TextBlock Grid.Column="1" Text="До" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="4,0,0,0"/></Grid>
+  <StackPanel Name="RowsHost" Grid.Row="2" Grid.ColumnSpan="3"/>
+  <StackPanel Grid.Row="3" Margin="12,8,12,8">
    <TextBlock Name="Estimate" Text="" FontSize="18" FontWeight="SemiBold"/>
-   <TextBlock Name="PriceNote" Style="{StaticResource Caption}" Margin="0,4,0,2"/>
-   <TextBlock Name="PriceMethod" Style="{StaticResource Caption}" Visibility="Collapsed" Margin="0,0,0,8"/>
-   <TextBlock Text="Доступность лотов" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
-   <ComboBox Name="TradeStatus" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="FilterChanged" Margin="0" AutomationProperties.Name="Доступность лотов"/>
+   <TextBlock Name="PriceNote" Style="{StaticResource Caption}" FontSize="11" Margin="0,2,0,0"/>
+   <TextBlock Name="PriceMethod" Style="{StaticResource Caption}" FontSize="10" Visibility="Collapsed"/>
   </StackPanel>
-  <ListBox Name="Listings" Grid.Row="4" Margin="12,0,12,8" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Объявления трейда">
-   <ListBox.ItemTemplate><DataTemplate><Grid Margin="4,5" ToolTip="{Binding Details}"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <StackPanel><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/><TextBlock Text="{Binding SellerInfo}" Style="{StaticResource Caption}" FontSize="11" Margin="0,3,8,0"/></StackPanel>
-    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"><TextBlock Text="{Binding PriceText}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center"/><Image Source="{Binding PriceIcon}" Width="20" Height="20" Margin="5,0,0,0"/></StackPanel>
-   </Grid></DataTemplate></ListBox.ItemTemplate>
-  </ListBox>
-  <StackPanel Grid.Row="5" Margin="16,0,16,12">
+  <Grid Name="ListingTable" Grid.Row="4" Margin="8,0,8,8">
+   <Grid.RowDefinitions><RowDefinition Height="24"/><RowDefinition/></Grid.RowDefinitions>
+   <Grid Background="{StaticResource Panel}" Margin="0,0,12,0"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="80"/><ColumnDefinition Width="36"/><ColumnDefinition Width="48"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+    <TextBlock Grid.Column="1" Text="Цена" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="2" Text="rLvl" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+    <TextBlock Name="MetricHeader" Grid.Column="3" Text="DPS" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="4" Text="Аккаунт" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="5" Text="Когда" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+   </Grid>
+   <ListBox Name="Listings" Grid.Row="1" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" AutomationProperties.Name="Объявления трейда">
+    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="Row" Background="Transparent" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,0,1"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource Raised}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+    <ListBox.ItemTemplate><DataTemplate><Grid Height="28" MouseEnter="ListingEnter" MouseLeave="ListingLeave"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="80"/><ColumnDefinition Width="36"/><ColumnDefinition Width="48"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+     <Button Padding="3" MinHeight="20" Height="20" Width="22" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" AutomationProperties.Name="Показать предмет" Click="ListingPreviewClick"><Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Data="M2,12 C6,3 18,3 22,12 C18,21 6,21 2,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.5"/></Canvas></Viewbox></Button>
+     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="{Binding PriceText}" FontSize="12" VerticalAlignment="Center"/><local:CurrencyBadge CurrencyName="{Binding Listing.Currency}" ShowName="False" Margin="4,0,0,0"/></StackPanel>
+     <TextBlock Grid.Column="2" Text="{Binding RequiredLevel}" FontSize="11" VerticalAlignment="Center"/>
+     <TextBlock Grid.Column="3" Text="{Binding Metric}" FontSize="11" VerticalAlignment="Center"/>
+     <TextBlock Grid.Column="4" Text="{Binding Listing.Seller}" ToolTip="{Binding Listing.Seller}" FontSize="11" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,0,8,0" VerticalAlignment="Center"/>
+     <TextBlock Grid.Column="5" Text="{Binding Age}" FontSize="10" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+    </Grid></DataTemplate></ListBox.ItemTemplate>
+   </ListBox>
+  </Grid>
+  <StackPanel Grid.Row="5" Margin="12,0,12,12">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <Button Name="BaseProfile" Content="По базе" Click="BaseClick" Padding="6,4" MinHeight="30" Margin="0,0,4,0"/>
-    <Button Name="ExactProfile" Grid.Column="1" Content="Точно" Click="ExactClick" Padding="6,4" MinHeight="30" Margin="0,0,4,0"/>
-    <Button Name="RangeProfile" Grid.Column="2" Content="±10%" Click="RangeClick" Padding="6,4" MinHeight="30" ToolTip="Диапазон ±10% вокруг значений выбранных модов"/>
+    <Button Name="BaseProfile" Content="По базе" Click="BaseClick" Padding="6,4" MinHeight="28" FontSize="12" Margin="0,0,4,0"/>
+    <Button Name="ExactProfile" Grid.Column="1" Content="Точно" Click="ExactClick" Padding="6,4" MinHeight="28" FontSize="12" Margin="0,0,4,0"/>
+    <Button Name="RangeProfile" Grid.Column="2" Content="±10%" Click="RangeClick" Padding="6,4" MinHeight="28" FontSize="12" ToolTip="Диапазон ±10% вокруг значений выбранных модов"/>
    </Grid>
-   <TextBlock Name="Status" Text="Окно появится поверх игры после копирования предмета." Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+   <TextBlock Name="Status" Text="Ctrl+D над предметом в игре" Style="{StaticResource Caption}" FontSize="11" Margin="0,6,0,6"/>
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <Button Name="SearchButton" Content="Обновить" Click="SearchClick" Style="{StaticResource PrimaryButton}"/>
-    <Button Name="BrowserButton" Grid.Column="2" Content="Открыть трейд" Click="BrowserClick"/>
+    <Button Name="SearchButton" Content="Обновить" Click="SearchClick" Style="{StaticResource PrimaryButton}" MinHeight="30" Padding="8,4"/>
+    <Button Name="BrowserButton" Grid.Column="2" Content="Открыть трейд" Click="BrowserClick" MinHeight="30" Padding="8,4"/>
    </Grid>
   </StackPanel>
-  <Thumb Grid.Row="5" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="16" Height="16" Margin="0,0,3,3" Cursor="SizeNWSE" DragDelta="ResizePanel"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Path Stroke="{StaticResource TextSecondary}" StrokeThickness="1" Data="M 5,13 L 13,5 M 9,13 L 13,9"/></Border></ControlTemplate></Thumb.Template></Thumb>
+  <Popup Name="ItemPreview" PlacementTarget="{Binding ElementName=MainCard}" Placement="Right" HorizontalOffset="8" AllowsTransparency="True" StaysOpen="True" Focusable="False" IsHitTestVisible="False" PopupAnimation="None"><local:ListedItemView x:Name="PreviewCard"/></Popup>
+  <Thumb Grid.Row="5" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="12" Height="12" Margin="0,0,2,2" Cursor="SizeNWSE" DragDelta="ResizePanel"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Path Stroke="{StaticResource TextSecondary}" StrokeThickness="1" Data="M 3,10 L 10,3 M 7,10 L 10,7"/></Border></ControlTemplate></Thumb.Template></Thumb>
  </Grid>
 </Window>

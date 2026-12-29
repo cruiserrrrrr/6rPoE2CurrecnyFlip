@@ -97,7 +97,8 @@ public sealed class ItemTradeClient(HttpClient http, Func<DateTimeOffset>? clock
                     var name = item.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
                     var type = item.TryGetProperty("baseType", out var b) ? b.GetString() ?? "" : item.TryGetProperty("typeLine", out b) ? b.GetString() ?? "" : "";
                     int? level = item.TryGetProperty("ilvl", out var ilvl) && ilvl.TryGetInt32(out var number) ? number : null;
-                    listings.Add(new(entry.GetProperty("id").GetString()!, name, type, value, currency, account, indexed, level, ItemDetails(item)));
+                    var preview = ListedItemParser.Parse(item);
+                    listings.Add(new(entry.GetProperty("id").GetString()!, name, type, value, currency, account, indexed, level, ListedItemParser.Details(preview), preview));
                 }
             }
             var result = new TradeSearchResult(id, query.League, total, listings, TradeQuery.Summarize(listings), Now);
@@ -118,7 +119,7 @@ public sealed class ItemTradeClient(HttpClient http, Func<DateTimeOffset>? clock
     {
         CheckBlocked(policy);
         using var request = new HttpRequestMessage(method, Api + path);
-        request.Headers.UserAgent.ParseAdd("6rFlip/0.1.16 (+https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip)");
+        request.Headers.UserAgent.ParseAdd("6rFlip/0.1.18 (+https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip)");
         request.Headers.Accept.ParseAdd("application/json");
         if (body is not null) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
@@ -173,24 +174,4 @@ public sealed class ItemTradeClient(HttpClient http, Func<DateTimeOffset>? clock
         }
     }
 
-    private static string ItemDetails(JsonElement item)
-    {
-        var lines = new List<string>();
-        if (item.TryGetProperty("properties", out var properties))
-            foreach (var property in properties.EnumerateArray())
-            {
-                var name = property.TryGetProperty("name", out var n) ? n.GetString() : "";
-                var values = property.TryGetProperty("values", out var v) ? string.Join(", ", v.EnumerateArray().Where(a => a.ValueKind == JsonValueKind.Array && a.GetArrayLength() > 0).Select(a => a[0].ToString())) : "";
-                lines.Add(TradeCatalog.Normalize(name + (values.Length > 0 ? ": " + values : "")));
-            }
-        foreach (var kind in new[] { "implicitMods", "explicitMods", "enchantMods", "runeMods", "craftedMods", "fracturedMods", "desecratedMods" })
-            if (item.TryGetProperty(kind, out var mods) && mods.ValueKind == JsonValueKind.Array)
-                foreach (var mod in mods.EnumerateArray())
-                {
-                    var text = mod.ValueKind == JsonValueKind.String ? mod.GetString() : mod.TryGetProperty("description", out var description) ? description.GetString() : null;
-                    if (text is not null) lines.Add(TradeCatalog.Normalize(text));
-                }
-        if (item.TryGetProperty("corrupted", out var corrupted) && corrupted.ValueKind == JsonValueKind.True) lines.Add("Corrupted");
-        return string.Join('\n', lines);
-    }
 }

@@ -12,10 +12,13 @@ public sealed class CurrencyBadge : Grid
     public static readonly DependencyProperty CurrencyNameProperty = DependencyProperty.Register(nameof(CurrencyName), typeof(string),
         typeof(CurrencyBadge), new PropertyMetadata("", (d, _) => ((CurrencyBadge)d).Render()));
     public string CurrencyName { get => (string)GetValue(CurrencyNameProperty); set => SetValue(CurrencyNameProperty, value); }
+    public static readonly DependencyProperty ShowNameProperty = DependencyProperty.Register(nameof(ShowName), typeof(bool),
+        typeof(CurrencyBadge), new PropertyMetadata(true, (d, _) => ((CurrencyBadge)d).Render()));
+    public bool ShowName { get => (bool)GetValue(ShowNameProperty); set => SetValue(ShowNameProperty, value); }
     private static readonly Dictionary<string, BitmapImage> Images = new();
     internal static ImageSource? Icon(string name)
     {
-        var asset = CurrencyAssets.Find(CurrencyCatalog.FromRecognizedName(name).Name);
+        var asset = CurrencyAssets.Find(name) ?? CurrencyAssets.Find(CurrencyCatalog.FromRecognizedName(name).Name);
         if (asset is null) return null;
         if (Images.TryGetValue(asset.Icon, out var cached)) return cached;
         var image = new BitmapImage(new Uri($"pack://application:,,,/6rFlip;component/Assets/Currency/{asset.Icon}"));
@@ -31,17 +34,19 @@ public sealed class CurrencyBadge : Grid
     private void Render()
     {
         Children.Clear();
-        var grid = new Grid { Width = 24, Height = 24, Margin = new Thickness(0, 0, 6, 0) };
+        var name = CurrencyAssets.Find(CurrencyName)?.Name ?? CurrencyName;
+        var grid = new Grid { Width = 24, Height = 24, Margin = new Thickness(0, 0, ShowName ? 6 : 0, 0) };
         var icon = Icon(CurrencyName);
         if (icon is null) grid.Children.Add(new TextBlock { Text = "◇", Foreground = (Brush)FindResource("TextMuted"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
         else grid.Children.Add(new Image { Source = icon, Stretch = Stretch.Uniform });
-        var orb = CurrencyName.Contains(" Orb", StringComparison.Ordinal);
-        var tier = orb && CurrencyName.StartsWith("Greater ", StringComparison.Ordinal) ? "II" : orb && CurrencyName.StartsWith("Perfect ", StringComparison.Ordinal) ? "III" : "";
+        var orb = name.Contains(" Orb", StringComparison.Ordinal);
+        var tier = orb && name.StartsWith("Greater ", StringComparison.Ordinal) ? "II" : orb && name.StartsWith("Perfect ", StringComparison.Ordinal) ? "III" : "";
         if (tier.Length > 0) grid.Children.Add(new TextBlock { Text = tier, FontSize = 9, Background = (Brush)FindResource("Panel"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom });
         Children.Add(grid);
-        var label = new TextBlock { Text = CurrencyName, TextWrapping = TextWrapping.Wrap, MaxWidth = 210, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlock { Text = name, Visibility = ShowName || icon is null ? Visibility.Visible : Visibility.Collapsed, TextWrapping = TextWrapping.Wrap, MaxWidth = 210, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         SetColumn(label, 1); Children.Add(label);
-        System.Windows.Automation.AutomationProperties.SetName(this, CurrencyName);
+        System.Windows.Automation.AutomationProperties.SetName(this, name);
+        ToolTip = name;
     }
 }
 
@@ -57,7 +62,7 @@ public sealed class CurrencyTrail : WrapPanel
         foreach (var name in Names.Cast<string>())
         {
             if (Children.Count > 0) Children.Add(new TextBlock { Text = "→", Margin = new Thickness(4, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
-            Children.Add(new CurrencyBadge { CurrencyName = name, Margin = new Thickness(0, 2, 0, 2) });
+            Children.Add(new CurrencyBadge { CurrencyName = name, ShowName = false, Margin = new Thickness(0, 2, 0, 2) });
         }
     }
 }

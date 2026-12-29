@@ -56,6 +56,22 @@ internal static class NativeInputDiagnostics
         }
     }
 
+    internal static async Task ClickAsync(Point position)
+    {
+        if (!SetCursorPos((int)position.X, (int)position.Y)) throw new InvalidOperationException("Could not position test cursor.");
+        await Task.Delay(100);
+        var input = new[] { new MouseInput { Type = 0, Flags = 2 }, new MouseInput { Type = 0, Flags = 4 } };
+        if (SendInput(2, input, Marshal.SizeOf<MouseInput>()) != 2) throw new InvalidOperationException("Could not inject test click.");
+        await Task.Delay(100);
+    }
+    [StructLayout(LayoutKind.Explicit, Size=40)] private struct MouseInput
+    {
+        [FieldOffset(0)] public uint Type;
+        [FieldOffset(20)] public uint Flags;
+    }
+    [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] private static extern uint SendInput(uint count, MouseInput[] input, int size);
+
     private static void WriteOwnerlessClipboard(string text)
     {
         // Destroying the owner retains copied data in Windows. This reproduces

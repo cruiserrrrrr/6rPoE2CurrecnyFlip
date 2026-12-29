@@ -28,6 +28,7 @@ public partial class MainWindow : Window
         InitializeSearchFilters();
         InitializeUpdates();
         InitializeAutomation();
+        InitializePricePreferences(diagnosticMode);
         if (diagnosticMode) return;
         SourceInitialized += (_, _) =>
         {
@@ -249,8 +250,8 @@ public partial class MainWindow : Window
         foreach (var part in System.Text.RegularExpressions.Regex.Split(description, pattern))
         {
             if (names.Contains(part) && CurrencyBadge.Icon(part) is { } icon)
-                Details.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new Image { Source = icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 3, 0) }) { BaselineAlignment = BaselineAlignment.Center });
-            Details.Inlines.Add(new System.Windows.Documents.Run(part));
+                Details.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new Image { Source = icon, ToolTip = part, Width = 24, Height = 24, Margin = new Thickness(0, 0, 3, 0) }) { BaselineAlignment = BaselineAlignment.Center });
+            else Details.Inlines.Add(new System.Windows.Documents.Run(part));
         }
     }
 
@@ -278,9 +279,10 @@ public partial class MainWindow : Window
         public string Route => string.Join(" → ", Result.Legs.Select(l => Name(l.From)).Append(Name(Result.Legs[^1].To)));
         public long Input => Result.StartingAmount;
         public long Output => Result.ReturnedAmount;
-        public string Profit => $"{(Result.Profit > 0 ? "+" : "")}{Result.Profit:N0} {Name(Result.Legs[0].From)}";
+        public string Profit => $"{(Result.Profit > 0 ? "+" : "")}{Result.Profit:N0}";
+        public string StartName => Name(Result.Legs[0].From);
         public string ProfitColor => Result.Profit > 0 ? "#10B981" : Result.Profit < 0 ? "#EF4444" : "#94A3B8";
-        public string Amounts => $"Нужно {Input:N0} {Name(Result.Legs[0].From)} → {Output:N0} · золото {Gold}";
+        public string Amounts => $"{Input:N0} → {Output:N0} · золото {Gold}";
         public string Gold => Result.Gold?.ToString("N0") ?? "неизвестно";
         public string Status => $"{ExecutionLabel(Result)} · {Result.ProfitPercent:+0.##;-0.##;0}%\nВариантов: {Group.Variants.Count} · {Result.OldestCapture.LocalDateTime:dd.MM HH:mm:ss}";
         private string Name(string id) => document.Currencies.First(c => c.Id == id).Name;

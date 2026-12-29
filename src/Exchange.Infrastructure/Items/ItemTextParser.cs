@@ -111,7 +111,7 @@ public static class ItemTextParser
             if (pdps > 0) props.Add(new("equipment_filters", "pdps", "Physical DPS", decimal.Round(pdps, 2)));
             if (dps > pdps) props.Add(new("equipment_filters", "edps", "Elemental DPS", decimal.Round(dps - pdps, 2)));
         }
-        return new(raw, itemClass, rarity, name, baseType, props.DistinctBy(p => (p.Group, p.Id)).ToArray(), mods, flags, other);
+        return new(raw, itemClass, rarity, name, baseType, props.DistinctBy(p => (p.Group, p.Id)).ToArray(), mods.Select(m => m with { Matches = ItemStatContext.Resolve(m.Matches, itemClass, props) }).ToArray(), flags, other);
     }
 
     private static decimal? Number(string text)

@@ -96,8 +96,8 @@
        <Grid Grid.Row="1">
         <ListBox Name="ResultsGrid" SelectionChanged="SelectedRouteChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
          <ListBox.ItemTemplate><DataTemplate><Grid Margin="4,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <StackPanel><local:CurrencyTrail Names="{Binding Names}"/><TextBlock Text="{Binding Amounts}" Style="{StaticResource Caption}" Margin="0,8,0,0"/><TextBlock Text="{Binding Status}" Foreground="{StaticResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel>
-          <TextBlock Grid.Column="1" Text="{Binding Profit}" Foreground="{Binding ProfitColor}" FontFamily="Consolas" FontSize="16" TextWrapping="Wrap" MaxWidth="150" Margin="12,0,0,0"/>
+          <StackPanel><local:CurrencyTrail Names="{Binding Names}"/><StackPanel Orientation="Horizontal" Margin="0,4,0,0"><TextBlock Text="{Binding Amounts}" Style="{StaticResource Caption}" VerticalAlignment="Center" ToolTip="{Binding StartName}"/></StackPanel><TextBlock Text="{Binding Status}" Foreground="{StaticResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Top"><TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitColor}" FontFamily="Consolas" FontSize="16" VerticalAlignment="Center"/><local:CurrencyBadge CurrencyName="{Binding StartName}" ShowName="False" Margin="4,0,0,0"/></StackPanel>
          </Grid></DataTemplate></ListBox.ItemTemplate>
         </ListBox>
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="340" Margin="16" IsHitTestVisible="False">
@@ -127,6 +127,7 @@
       <StackPanel>
        <TextBlock Text="Лига" Style="{StaticResource Caption}"/>
         <ComboBox Name="HistoryLeagueBox" SelectionChanged="HistoryLeagueChanged" ToolTip="Лига для истории и прайсчека" AutomationProperties.Name="Лига" Margin="0,4,0,12"/>
+       <TextBlock Text="Лоты прайсчека" Style="{StaticResource Caption}"/><ComboBox Name="ListingAvailability" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="ListingAvailabilityChanged" AutomationProperties.Name="Лоты прайсчека" Margin="0,4,0,12"/>
        <TextBlock Text="Тип маршрута" Style="{StaticResource Caption}"/><ComboBox Name="KindBox" SelectedIndex="0"><ComboBoxItem Content="Все циклы (2–5 обменов)"/><ComboBoxItem Content="Спред одной пары"/><ComboBoxItem Content="Треугольник"/><ComboBoxItem Content="Цепочка 4–5 обменов"/></ComboBox>
        <TextBlock Text="Исполнение" Style="{StaticResource Caption}"/><ComboBox Name="ModeBox" SelectedIndex="2"><ComboBoxItem Content="Встречные заявки"/><ComboBoxItem Content="Свои заявки"/><ComboBoxItem Content="Все способы (включая смешанные)"/></ComboBox>
        <TextBlock Text="По умолчанию — все валюты. Объём подбирается с учётом округления; бюджет и золото не ограничивают поиск." Style="{StaticResource Caption}" Margin="0,12,0,8"/>

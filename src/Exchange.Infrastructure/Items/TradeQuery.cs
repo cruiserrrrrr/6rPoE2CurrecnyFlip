@@ -8,7 +8,7 @@ public static class TradeQuery
     public static string Build(ItemSearch search, TradeCatalog catalog)
     {
         if (!catalog.Leagues.Contains(search.League)) throw new InvalidDataException("Выбери доступную лигу трейда.");
-        if (string.IsNullOrWhiteSpace(search.Name) && string.IsNullOrWhiteSpace(search.BaseType)) throw new InvalidDataException("Оставь включённым название или базу предмета.");
+        
         if (search.BaseType is { } type && !catalog.Items.Any(i => i.Type == type)) throw new InvalidDataException("База не найдена в каталоге трейда: " + type);
         if (search.Name is { } name && !catalog.Items.Any(i => i.Name == name && (search.BaseType is null || i.Type == search.BaseType))) throw new InvalidDataException("Название не найдено у этой базы. Для редких предметов используй базу, а не случайное имя.");
         var query = new Dictionary<string, object> { ["status"] = new { option = search.Status } };
@@ -22,6 +22,7 @@ public static class TradeQuery
             if (!groups.TryGetValue(group, out var filters)) groups[group] = filters = [];
             filters[id] = value;
         }
+        if (search.Category is not null) { ValidateOption("type_filters.category", search.Category); Set("type_filters", "category", new { option = search.Category }); }
         if (search.Rarity is not null) { ValidateOption("type_filters.rarity", search.Rarity); Set("type_filters", "rarity", new { option = search.Rarity }); }
         foreach (var filter in search.Properties)
         {
@@ -35,8 +36,9 @@ public static class TradeQuery
         if (search.Indexed is not null) { ValidateOption("trade_filters.indexed", search.Indexed); Set("trade_filters", "indexed", new { option = search.Indexed }); }
         Set("trade_filters", "collapse", new { option = "true" });
         var stats = new List<object>();
+        var statGroups = new List<object>();
         if (search.Stats.Count > 32) throw new InvalidDataException("Оставь не больше 32 модов за один поиск.");
-        foreach (var filter in search.Stats)
+        object Filter(TradeStatFilter filter)
         {
             var definition = catalog.Stats.FirstOrDefault(s => s.Id == filter.Id) ?? throw new InvalidDataException("Неизвестный мод трейда.");
             var value = Range(filter.Range);
@@ -45,9 +47,19 @@ public static class TradeQuery
                 if (!definition.Options.Any(o => o.Id == option)) throw new InvalidDataException("Неизвестный вариант мода.");
                 value["option"] = long.TryParse(option, NumberStyles.Integer, CultureInfo.InvariantCulture, out var numeric) ? numeric : option;
             }
-            stats.Add(new { id = filter.Id, value });
+            return new { id = filter.Id, value };
         }
-        query["stats"] = new[] { new { type = "and", filters = stats } };
+        foreach (var filter in search.Stats)
+        {
+            if (filter.Alternatives is { Count: > 0 } alternatives)
+            {
+                if (alternatives.Count > 16 || alternatives.Any(a => a.Alternatives is not null)) throw new InvalidDataException("Слишком много вариантов мода.");
+                statGroups.Add(new { type = "count", value = new { min = 1 }, filters = new[] { filter }.Concat(alternatives).Select(Filter).ToArray() });
+            }
+            else stats.Add(Filter(filter));
+        }
+        statGroups.Insert(0, new { type = "and", filters = stats });
+        query["stats"] = statGroups;
         query["filters"] = groups.ToDictionary(g => g.Key, g => new { filters = g.Value });
         return JsonSerializer.Serialize(new { query, sort = new { price = "asc" } });
 

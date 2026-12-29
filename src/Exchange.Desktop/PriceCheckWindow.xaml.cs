@@ -21,6 +21,8 @@ public partial class PriceCheckWindow : Window
     private TradeCatalog? catalog;
     private ParsedItem? item;
     private string selectedLeague = "";
+    private string availability = "securable";
+    private GameClickDismissal? dismissal;
     private TradeSearchResult? result;
     private bool building;
     private long revision;
@@ -31,17 +33,20 @@ public partial class PriceCheckWindow : Window
     {
         this.fetch = fetch; this.diagnostics = diagnostics;
         InitializeComponent();
-        SourceInitialized += (_, _) => overlay = new(this);
+        SourceInitialized += (_, _) => { overlay = new(this); dismissal = new(this, HidePanel); };
         Loaded += (_, _) => overlay?.KeepOnScreen();
-        IsVisibleChanged += (_, _) => { if (!IsVisible) { debounce.Stop(); search?.Cancel(); revision++; } else if (item is not null && result is null) Schedule(); };
-        Closed += (_, _) => { debounce.Stop(); search?.Cancel(); overlay?.Dispose(); };
+        IsVisibleChanged += (_, _) => { if (!IsVisible) { ItemPreview.IsOpen = false; debounce.Stop(); search?.Cancel(); revision++; } else if (item is not null && result is null) Schedule(); };
+        Closed += (_, _) => { debounce.Stop(); search?.Cancel(); overlay?.Dispose(); dismissal?.Dispose(); };
         debounce.Tick += async (_, _) => { debounce.Stop(); await SearchAsync(); };
     }
 
     internal void SetLeague(string league)
     { if (selectedLeague == league) return; selectedLeague = league; Schedule(); }
 
-    internal void HidePanel() { if (overlay is null) Hide(); else overlay.Hide(); }
+    internal void HidePanel() { ItemPreview.IsOpen = false; if (overlay is null) Hide(); else overlay.Hide(); }
+
+    internal void SetAvailability(string status)
+    { if (availability == status) return; availability = status; Schedule(); }
 
     internal void Present()
     { if (overlay is null) Show(); else overlay.ShowWithoutActivation(); overlay?.KeepOnScreen(); }
@@ -50,6 +55,8 @@ public partial class PriceCheckWindow : Window
     {
         building = true; revision++; search?.Cancel(); debounce.Stop();
         item = null; result = null; RowsHost.Children.Clear(); FilterRows.Clear(); Listings.ItemsSource = null; SetListingsVisible(false);
+        HeaderHost.Children.Clear(); HeaderHost.Children.Add(ItemName); HeaderHost.Children.Add(ItemBase); ItemName.Visibility = ItemBase.Visibility = Visibility.Visible;
+        ItemPreview.IsOpen = false;
         ItemName.Text = "Цена предмета"; ItemBase.Text = ""; Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
         Status.Text = message; SearchButton.IsEnabled = false; building = false;
     }
@@ -57,56 +64,71 @@ public partial class PriceCheckWindow : Window
     internal void LoadItem(ParsedItem value, TradeCatalog data, string? league)
     {
         Loading(""); building = true; item = value; catalog = data;
-        ItemName.Text = value.Name.Length > 0 ? value.Name : value.BaseType; ItemBase.Text = value.BaseType + " · " + value.Rarity + (value.Properties.FirstOrDefault(p => p.Id == "ilvl") is { } level ? " · ilvl " + Format(level.Value) : "");
         selectedLeague = league ?? "";
-        TradeStatus.ItemsSource = new[] { new TradeOption("available", "Все доступные"), new("securable", "Мгновенный выкуп"), new("online", "Онлайн"), new("any", "Любой статус") }.Where(o => data.Options["status_filters.status"].Any(s => s.Id == o.Id)).ToArray();
-        TradeStatus.SelectedValue = "available";
-        Add("base", "type", "", "База предмета", null, true, options: data.Items.Select(i => i.Type).Distinct().Order().Select(t => new TradeOption(t, t)).ToArray(), selected: value.BaseType);
-        if (value.Rarity == "unique")
-            Add("name", "name", "", "Уникальное название", null, true, options: data.Items.Where(i => i.Name is not null).Select(i => i.Name!).Distinct().Order().Select(n => new TradeOption(n, n)).ToArray(), selected: value.Name);
-        Add("rarity", "rarity", "", "Редкость", null, true, options: data.Options["type_filters.rarity"], selected: value.Rarity.ToLowerInvariant());
+        HeaderHost.Children.Clear();
+        if (value.Rarity == "unique") Header("name", value.Name, value.Name, 16);
+        else HeaderHost.Children.Add(new TextBlock { Text = value.Name, TextAlignment = TextAlignment.Center, FontSize = 16, Foreground = (Brush)FindResource("Accent") });
+        Header("base", value.BaseType, value.BaseType, 14);
+        Header("rarity", CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value.Rarity), value.Rarity, 11);
         foreach (var property in value.Properties.Where(p => data.PropertyKeys.Contains(p.Group + "." + p.Id)))
             Add("property", property.Id, property.Group, property.Label + ": " + Format(property.Value), property.Value, false);
-        foreach (var flag in value.Flags.Where(f => data.PropertyKeys.Contains("misc_filters." + f.Key)))
-            Add("flag", flag.Key, "misc_filters", FlagLabel(flag.Key), null, flag.Key == "corrupted", options: [new("true", "Да"), new("false", "Нет")], selected: flag.Value ? "true" : "false");
-        var propertyRows = RowsHost.Children.Cast<UIElement>().ToArray();
-        RowsHost.Children.Clear();
-        var properties = new StackPanel { Visibility = Visibility.Collapsed };
-        foreach (var row in propertyRows) properties.Children.Add(row);
-        var propertyToggle = new Button { Content = "▸ Свойства · база, качество, сокеты", HorizontalAlignment = HorizontalAlignment.Left, Margin = new(16, 2, 0, 4), Padding = new(0, 4, 8, 4), MinHeight = 28, FontSize = 12, Background = Brushes.Transparent, BorderThickness = new(0) };
-        propertyToggle.Click += (_, _) => { var open = properties.Visibility != Visibility.Visible; properties.Visibility = open ? Visibility.Visible : Visibility.Collapsed; propertyToggle.Content = (open ? "▾" : "▸") + " Свойства · база, качество, сокеты"; };
-        RowsHost.Children.Add(propertyToggle); RowsHost.Children.Add(properties);
-        Heading("Моды предмета");
+        Heading();
         foreach (var mod in value.Modifiers)
         {
-            var label = mod.Text + (mod.Affix is { } affix ? $"  · {(affix == "prefix" ? "P" : "S")}{mod.Tier}" : "") + (mod.Family == "explicit" ? "" : "  · " + mod.Family);
-            Add("stat", "", mod.Family, label, mod.Matches.Count == 1 ? mod.Matches[0].Value : null,
-                value.Rarity != "unique" && mod.Matches.Count == 1, matches: mod.Matches);
+            var row = Add("stat", "", mod.Family, mod.Text, mod.Matches.FirstOrDefault()?.Value,
+                value.Rarity != "unique" && mod.Matches.Count > 0, matches: mod.Matches);
+            row.Toggle.ToolTip = string.Join(" · ", new[] { mod.Family, mod.Affix is { } affix ? $"{(affix == "prefix" ? "P" : "S")}{mod.Tier}" : "" }.Where(t => t.Length > 0));
         }
         var pseudo = ItemPseudoStats.Calculate(value, data);
-        if (pseudo.Count > 0) Heading("Псевдо · суммы и аффиксы");
-        foreach (var stat in pseudo) Add("stat", stat.Id, "pseudo", stat.Text.Replace("#", Format(stat.Value)), stat.Value, false, matches: [stat]);
-        RowsHost.Children.Add(new Expander { Header = "Текст предмета", Margin = new(16, 12, 160, 12), Content = new TextBox { Text = value.Raw, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 11, MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
+        if (pseudo.Count > 0) Heading();
+        var hidden = new StackPanel { Visibility = Visibility.Collapsed };
+        foreach (var (stat, index) in pseudo.Select((stat, index) => (stat, index)))
+        {
+            var row = Add("stat", stat.Id, "pseudo", stat.Text.Replace("#", Format(stat.Value)), stat.Value, false, matches: [stat]);
+            if (index >= 3) { RowsHost.Children.Remove(row.View); hidden.Children.Add(row.View); }
+        }
+        if (hidden.Children.Count > 0)
+        {
+            var toggle = new Button { Content = "Показать ещё " + hidden.Children.Count + " псевдомодов", FontSize = 11, MinHeight = 24, Padding = new(4), Background = Brushes.Transparent, BorderThickness = new(0), Margin = new(12, 2, 140, 2) };
+            toggle.Click += (_, _) => { hidden.Visibility = hidden.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; toggle.Content = hidden.Visibility == Visibility.Visible ? "Скрыть дополнительные псевдомоды" : "Показать ещё " + hidden.Children.Count + " псевдомодов"; FitContents(); };
+            RowsHost.Children.Add(toggle); RowsHost.Children.Add(hidden);
+        }
+        foreach (var flag in value.Flags.Where(f => data.PropertyKeys.Contains("misc_filters." + f.Key)))
+            Add("flag", flag.Key, "misc_filters", (flag.Value ? "" : "Not ") + FlagLabel(flag.Key), null, flag.Key == "corrupted", selected: flag.Value ? "true" : "false");
         var unknown = value.Modifiers.Count(m => m.Matches.Count == 0);
-        var ambiguous = value.Modifiers.Count(m => m.Matches.Count > 1);
-        Status.Text = unknown + ambiguous == 0 ? "Фильтры обновляют поиск автоматически." : $"Не включены: {unknown} нераспознанных, {ambiguous} неоднозначных модов. Выбери вариант для неоднозначных строк.";
-        building = false; SearchButton.IsEnabled = true; PropertyScroll.ScrollToTop();
-        Schedule();
+        Status.Text = unknown == 0 ? "" : $"Не распознано модов: {unknown}";
+        building = false; SearchButton.IsEnabled = true;
+        FitContents(); Schedule();
     }
 
-    private void Add(string kind, string id, string group, string label, decimal? value, bool enabled,
-        IReadOnlyList<StatMatch>? matches = null, IReadOnlyList<TradeOption>? options = null, string? selected = null)
+    private void Header(string kind, string label, string selected, double size)
     {
-        var row = new ItemFilterRow(kind, id, group, label, value, enabled, Schedule, matches, options, selected);
-        FilterRows.Add(row); RowsHost.Children.Add(row.View);
+        var row = new ItemFilterRow(kind, kind, "", label, null, true, Schedule, selected: selected);
+        FilterRows.Add(row);
+        ((Panel)row.Toggle.Parent).Children.Remove(row.Toggle);
+        row.Toggle.FontSize = size;
+        HeaderHost.Children.Add(row.Toggle);
     }
-    private void Heading(string text) => RowsHost.Children.Add(new TextBlock { Text = text, Margin = new(16, 14, 160, 6), FontWeight = FontWeights.SemiBold, FontSize = 12 });
-    private void FilterChanged(object sender, SelectionChangedEventArgs e) => Schedule();
+    private ItemFilterRow Add(string kind, string id, string group, string label, decimal? value, bool enabled,
+        IReadOnlyList<StatMatch>? matches = null, string? selected = null)
+    {
+        var row = new ItemFilterRow(kind, id, group, label, value, enabled, Schedule, matches, selected);
+        FilterRows.Add(row); RowsHost.Children.Add(row.View); return row;
+    }
+    private void Heading() => RowsHost.Children.Add(new Border { Height = 1, Background = (Brush)FindResource("Hairline"), Margin = new(24, 6, 152, 6) });
+    private void FitContents()
+    {
+        RowsHost.Measure(new Size(Math.Max(520, ActualWidth > 0 ? ActualWidth : Width), double.PositiveInfinity));
+        HeaderHost.Measure(new Size(Math.Max(392, Width - 152), double.PositiveInfinity));
+        MinHeight = Math.Max(620, RowsHost.DesiredSize.Height + HeaderHost.DesiredSize.Height + 260);
+        if (Height < MinHeight) Height = MinHeight;
+        overlay?.KeepOnScreen();
+    }
     private void Schedule()
     {
         if (building || item is null) return;
         revision++; search?.Cancel(); debounce.Stop(); result = null;
-        Listings.ItemsSource = null; SetListingsVisible(false); Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
+        ItemPreview.IsOpen = false; Listings.ItemsSource = null; SetListingsVisible(false); Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
         try { _ = ReadSearch(); }
         catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException) { Status.Text = ex.Message; return; }
         Status.Text = "Фильтры изменены · обновляю поиск…";
@@ -118,15 +140,11 @@ public partial class PriceCheckWindow : Window
         if (catalog is null || item is null) throw new InvalidOperationException("Сначала скопируй предмет в игре.");
         var enabled = FilterRows.Where(r => r.Enabled).ToArray();
         string? Selected(string kind) => enabled.FirstOrDefault(r => r.Kind == kind)?.Selected;
-        var stats = enabled.Where(r => r.Kind == "stat").Select(r =>
-        {
-            var stat = r.SelectedMatch ?? throw new InvalidDataException("Выбери вариант для включённого неоднозначного мода.");
-            return new TradeStatFilter(stat.Id, stat.Value is null ? new() : r.Range(), stat.Option);
-        }).ToArray();
+        var stats = enabled.Where(r => r.Kind == "stat").Select(r => r.StatFilter()).ToArray();
         var request = new ItemSearch(selectedLeague, Selected("name"), Selected("base"), Selected("rarity"), stats,
             enabled.Where(r => r.Kind == "property").Select(r => new TradePropertyFilter(r.Group, r.Id, r.Range())).ToArray(),
             enabled.Where(r => r.Kind == "flag").ToDictionary(r => r.Id, r => r.Selected == "true"),
-            TradeStatus.SelectedValue as string ?? "available", null);
+            availability, null);
         _ = TradeQuery.Build(request, catalog);
         return request;
     }
@@ -139,13 +157,21 @@ public partial class PriceCheckWindow : Window
             var request = ReadSearch(); Status.Text = "Ищу объявления…";
             var found = await fetch(request, catalog!, current.Token);
             if (version != revision || current.IsCancellationRequested) return;
-            result = found; SetListingsVisible(found.Listings.Count > 0); Listings.ItemsSource = found.Listings.Select(l => new ListingRow(l)).ToArray();
-            Estimate.Text = found.Prices.Count == 0 ? "Нет объявлений" : string.Join(" · ", found.Prices.Select(p => p.Median is { } median ? $"≈ {Format(median)} {Currency(p.Currency)}" : $"от {Format(p.Minimum)} {Currency(p.Currency)}"));
-            PriceNote.Text = found.Prices.Count == 0 ? "Попробуй отключить часть модов или расширить диапазон." : string.Join("\n", found.Prices.Select(p => $"{Format(p.Minimum)}–{Format(p.Maximum)} {Currency(p.Currency)} · продавцов: {p.Sellers}"));
+            result = found; SetListingsVisible(found.Listings.Count > 0); Listings.ItemsSource = found.Listings.Select(l => new ListingRow(l, item!.Properties.Any(p => p.Id == "aps"))).ToArray();
+            MetricHeader.Text = item!.Properties.Any(p => p.Id == "aps") ? "DPS" : "Q%";
+            Estimate.Inlines.Clear();
+            if (found.Prices.Count == 0) Estimate.Text = "Нет объявлений";
+            foreach (var price in found.Prices)
+            {
+                if (Estimate.Inlines.Count > 0) Estimate.Inlines.Add(" · ");
+                Estimate.Inlines.Add(price.Median is { } median ? "≈ " + Format(median) + " " : "от " + Format(price.Minimum) + " ");
+                Estimate.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new CurrencyBadge { CurrencyName = price.Currency, ShowName = false }) { BaselineAlignment = BaselineAlignment.Center });
+            }
+            PriceNote.Text = found.Prices.Count == 0 ? "Отключи часть модов или расширь диапазон" : string.Join(" · ", found.Prices.Select(p => $"{Format(p.Minimum)}–{Format(p.Maximum)} · продавцов: {p.Sellers}"));
             PriceMethod.Text = found.Prices.Any(p => p.Median is not null) ? "Медиана нижней выборки · цены объявлений" : "Мало объявлений для оценки";
             PriceMethod.Visibility = found.Prices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             Status.Text = $"Показано {found.Listings.Count} из {found.Total} · {found.RetrievedAt.LocalDateTime:HH:mm:ss}";
-            var excluded = FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo" && r.Matches.Count != 1 && !r.Enabled);
+            var excluded = FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo" && r.Matches.Count == 0 && !r.Enabled);
             if (excluded > 0) Status.Text += $" · без {excluded} модов, требующих проверки";
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested) { }
@@ -178,7 +204,7 @@ public partial class PriceCheckWindow : Window
     }
     private void SetListingsVisible(bool visible)
     {
-        Listings.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        ListingTable.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         Surface.RowDefinitions[4].MinHeight = visible ? 86 : 0;
         Surface.RowDefinitions[4].Height = visible ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
     }
@@ -200,13 +226,30 @@ public partial class PriceCheckWindow : Window
     { Width = Math.Max(MinWidth, Width + e.HorizontalChange); Height = Math.Max(MinHeight, Height + e.VerticalChange); overlay?.KeepOnScreen(); }
     private static string FlagLabel(string key) => key switch { "corrupted" => "Corrupted", "identified" => "Identified", "mirrored" => "Mirrored", "fractured_item" => "Fractured item", _ => key };
     private static string Format(decimal? number) => number?.ToString("0.##", CultureInfo.InvariantCulture) ?? "";
-    private static string Currency(string id) => id switch { "divine" => "div", "exalted" => "ex", "chaos" => "chaos", _ => id };
-    private sealed record ListingRow(TradeListing Listing)
+    private void ListingEnter(object sender, MouseEventArgs e)
+    { if (sender is FrameworkElement { DataContext: ListingRow row }) ShowListing(row.Listing); }
+    private void ListingLeave(object sender, MouseEventArgs e) => ItemPreview.IsOpen = false;
+    private void ListingPreviewClick(object sender, RoutedEventArgs e)
+    { if (sender is FrameworkElement { DataContext: ListingRow row }) ShowListing(row.Listing); }
+    internal void ShowListing(TradeListing listing)
     {
-        public string Title => string.Join(" · ", new[] { Listing.Name, Listing.BaseType }.Where(s => s.Length > 0));
-        public ImageSource? PriceIcon => CurrencyBadge.Icon(Listing.Currency);
-        public string PriceText => Format(Listing.Price) + " " + Currency(Listing.Currency);
-        public string SellerInfo => Listing.Seller + (Listing.ItemLevel is { } level ? " · ilvl " + level : "") + (Listing.Indexed is { } time ? " · " + time.LocalDateTime.ToString("dd.MM HH:mm") : "");
-        public string Details => Listing.Details;
+        if (!IsVisible) return;
+        PreviewCard.Width = Math.Max(320, MainCard.ActualWidth);
+        PreviewCard.Show(listing); ItemPreview.IsOpen = true;
+    }
+    private sealed record ListingRow(TradeListing Listing, bool Weapon)
+    {
+        public string PriceText => Format(Listing.Price);
+        public string RequiredLevel => Listing.Item?.RequiredLevel?.ToString(CultureInfo.InvariantCulture) ?? "—";
+        public string Metric => (Weapon ? Listing.Item?.Dps : Listing.Item?.Quality) is { } number ? Format(number) : "—";
+        public string Age
+        {
+            get
+            {
+                if (Listing.Indexed is not { } date) return "—";
+                var age = DateTimeOffset.UtcNow - date;
+                return age.TotalMinutes < 1 ? "сейчас" : age.TotalHours < 1 ? $"{(int)age.TotalMinutes} мин" : age.TotalDays < 1 ? $"{(int)age.TotalHours} ч" : $"{(int)age.TotalDays} д";
+            }
+        }
     }
 }

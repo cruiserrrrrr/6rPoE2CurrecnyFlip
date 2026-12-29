@@ -16,7 +16,10 @@ public static class CurrencyAssets
         .GroupBy(x => x.m, StringComparer.Ordinal).Where(g => g.Select(x => x.a.Name).Distinct().Count() == 1)
         .ToDictionary(g => g.Key, g => g.First().a, StringComparer.Ordinal);
 
-    public static CurrencyAsset? Find(string name) => ByName.GetValueOrDefault(name);
+    private static readonly Dictionary<string, CurrencyAsset> ByTradeId = All.Where(a => !string.IsNullOrWhiteSpace(a.TradeId))
+        .GroupBy(a => a.TradeId, StringComparer.OrdinalIgnoreCase).Where(g => g.Select(a => a.Icon).Distinct().Count() == 1)
+        .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+    public static CurrencyAsset? Find(string name) => ByName.GetValueOrDefault(name) ?? ByTradeId.GetValueOrDefault(name);
     public static Currency? Resolve(string metadata, IReadOnlyList<Currency>? currencies = null)
     {
         if (!ByMetadata.TryGetValue(metadata, out var item)) return null;

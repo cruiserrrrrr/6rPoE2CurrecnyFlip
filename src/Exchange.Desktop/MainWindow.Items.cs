@@ -9,6 +9,22 @@ namespace Exchange.Desktop;
 public partial class MainWindow
 {
     private PriceCheckWindow? priceCheck;
+    private bool loadingPricePreferences;
+    private string PricePreferencesPath => Path.Combine(Path.GetDirectoryName(workspacePath)!, "price-check.json");
+    private void InitializePricePreferences(bool diagnostics)
+    {
+        loadingPricePreferences = true;
+        ListingAvailability.ItemsSource = PriceCheckPreferences.AvailabilityOptions;
+        ListingAvailability.SelectedValue = diagnostics ? "securable" : PriceCheckPreferences.Load(PricePreferencesPath).Availability;
+        loadingPricePreferences = false;
+    }
+    private void ListingAvailabilityChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (loadingPricePreferences || ListingAvailability.SelectedValue is not string status) return;
+        priceCheck?.SetAvailability(status);
+        try { new PriceCheckPreferences(status).Save(PricePreferencesPath); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusLabel.Text = "Не удалось сохранить настройку лотов: " + ex.Message; }
+    }
     private HttpClient? itemHttp;
     private ItemTradeClient? itemClient;
     private Task<TradeCatalog>? itemCatalog;
@@ -21,6 +37,7 @@ public partial class MainWindow
         itemHttp = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(20) };
         itemClient = new(itemHttp);
         priceCheck = new(itemClient.SearchAsync) { Left = Left, Top = Top, Opacity = OpacitySlider.Value };
+        priceCheck.SetAvailability(ListingAvailability.SelectedValue as string ?? "securable");
         priceCheck.ReturnToExchange += ShowOverlay;
         Closed += (_, _) => { itemLifetime.Cancel(); priceCheck.Close(); itemHttp.Dispose(); };
         return priceCheck;
