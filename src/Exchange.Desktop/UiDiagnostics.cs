@@ -318,7 +318,11 @@ internal static class UiDiagnostics
             var request = price.ReadSearch();
             if (parsed.Rarity == "unique" && request.Name != parsed.Name) throw new InvalidOperationException("Unique item name is missing from query.");
             await Idle(price);
-            foreach(var row in price.FilterRows.Where(r => r.Kind == "stat" && r.Group != "pseudo")) AssertVisible(row.Toggle, price);
+            foreach(var row in price.FilterRows.Where(r => r.Kind == "stat" && r.Group != "pseudo"))
+            {
+                AssertVisible(row.Toggle, price);
+                if (!row.Toggle.IsEnabled) throw new InvalidOperationException("Provided item modifier cannot be filtered: " + name + ": " + row.Toggle.Content);
+            }
             await CaptureAsync(price, Path.Combine(directory, "price-fixture-" + name + ".png"));
             if (price.FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo") != parsed.Modifiers.Count)
                 throw new InvalidOperationException("Price card lost item modifiers: " + name);

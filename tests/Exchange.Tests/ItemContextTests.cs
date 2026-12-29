@@ -7,6 +7,25 @@ namespace Exchange.Tests;
 public sealed class ItemContextTests
 {
     [Theory]
+    [InlineData("shyaba")]
+    [InlineData("gloves")]
+    [InlineData("helmet")]
+    [InlineData("khanda")]
+    [InlineData("headhunter")]
+    [InlineData("ring")]
+    [InlineData("flask")]
+    public void EveryProvidedItemModifierCanBeUsedAsATradeFilter(string name)
+    {
+        var item = ItemTextParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ItemFixtures", name + ".txt")));
+        Assert.All(item.Modifiers, modifier => Assert.True(modifier.Matches.Count > 0, name + ": " + modifier.Text));
+        if (name == "headhunter")
+        {
+            var slots = Assert.Single(item.Modifiers.Single(m => m.Text == "Has 2 Charm Slots").Matches);
+            Assert.Equal("implicit.stat_1416292992", slots.Id);
+            Assert.Equal(2, slots.Value);
+        }
+    }
+    [Theory]
     [InlineData("15% increased Attack Speed", "Two Hand Maces", "210067635", "681332047")]
     [InlineData("20% increased Critical Hit Chance", "Two Hand Maces", "2375316951", "587431675")]
     [InlineData("10 to all Attributes", "Two Hand Maces", "2897413282", "1379411836")]

@@ -73,6 +73,9 @@ public sealed class TradeCatalog
     public IReadOnlyList<StatMatch> Match(string text, string family)
     {
         var normalized = Normalize(text);
+        // The catalogue uses the singular even when the copied item has 2+ slots.
+        // Keep the original display text; only canonicalize the matching input.
+        normalized = Regex.Replace(normalized, @"\bCharm Slots\b", "Charm Slot", RegexOptions.IgnoreCase);
         var result = MatchCore(normalized, family, 1);
         if (result.Count > 0) return result;
         // The website encodes reduced rolls as negative increased rolls (and less as negative more).
