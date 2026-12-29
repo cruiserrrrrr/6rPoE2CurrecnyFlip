@@ -32,7 +32,7 @@ internal sealed class ItemFilterRow
         Kind = kind; Id = id; Group = group; Original = value; Matches = matches ?? [];
         View.ColumnDefinitions.Add(new()); View.ColumnDefinitions.Add(new() { Width = new(8) }); View.ColumnDefinitions.Add(new() { Width = new(144) });
         var left = new StackPanel { Margin = new(16, 5, 12, 5), VerticalAlignment = VerticalAlignment.Center };
-        Toggle = new() { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, FontSize = 12 }, IsChecked = enabled, VerticalContentAlignment = VerticalAlignment.Center };
+        Toggle = new() { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, FontSize = 13 }, IsChecked = enabled, VerticalContentAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(Toggle, label); left.Children.Add(Toggle); View.Children.Add(left);
         var right = new Grid { Margin = new(6, 3, 6, 3), VerticalAlignment = VerticalAlignment.Center };
         right.ColumnDefinitions.Add(new()); right.ColumnDefinitions.Add(new() { Width = new(6) }); right.ColumnDefinitions.Add(new());
