@@ -341,7 +341,9 @@ internal static class UiDiagnostics
         firstResponse.SetResult(Result("stale", 999)); await first;
         if (!price.Estimate.Text.Contains("5 div") || price.Estimate.Text.Contains("999")) throw new InvalidOperationException("Stale price response replaced the new result.");
         price.Height = price.MinHeight; await Idle(price);
-        AssertVisible(price.SearchButton, price); AssertVisible(price.BrowserButton, price); AssertVisible(price.Listings, price); AssertVisible(price.PriceNote, price);
+        AssertVisible(price.SearchButton, price); AssertVisible(price.BrowserButton, price); AssertVisible(price.Listings, price); AssertVisible(price.PriceNote, price); AssertVisible(price.PriceMethod, price);
+        var methodBottom = price.PriceMethod.TranslatePoint(new Point(0, price.PriceMethod.ActualHeight), price).Y;
+        if (methodBottom > price.TradeStatus.TranslatePoint(new Point(), price).Y) throw new InvalidOperationException("Price method overlaps listing controls.");
         await File.WriteAllTextAsync(Path.Combine(directory, "price-layout.json"), JsonSerializer.Serialize(new { note = price.PriceNote.Text, noteHeight = price.PriceNote.ActualHeight, noteDesired = price.PriceNote.DesiredSize.Height, height = price.ActualHeight }));
         price.PropertyScroll.ScrollToTop();
         await CaptureAsync(price, Path.Combine(directory, "price-compact-results.png"));

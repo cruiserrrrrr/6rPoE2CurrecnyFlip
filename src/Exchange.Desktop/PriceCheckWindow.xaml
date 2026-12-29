@@ -32,7 +32,8 @@
   </ScrollViewer>
   <StackPanel Grid.Row="3" Margin="16,12,16,8">
    <TextBlock Name="Estimate" Text="" FontSize="18" FontWeight="SemiBold"/>
-   <TextBlock Name="PriceNote" Style="{StaticResource Caption}" Margin="0,4,0,8"/>
+   <TextBlock Name="PriceNote" Style="{StaticResource Caption}" Margin="0,4,0,2"/>
+   <TextBlock Name="PriceMethod" Style="{StaticResource Caption}" Visibility="Collapsed" Margin="0,0,0,8"/>
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <ComboBox Name="TradeStatus" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="FilterChanged" Margin="0" AutomationProperties.Name="Доступность продавцов"/>
     <ComboBox Name="PriceCurrency" Grid.Column="2" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="FilterChanged" Margin="0" AutomationProperties.Name="Валюта цены"/>
@@ -41,7 +42,7 @@
   <ListBox Name="Listings" Grid.Row="4" Margin="12,0,12,8" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Объявления трейда">
    <ListBox.ItemTemplate><DataTemplate><Grid Margin="4,5" ToolTip="{Binding Details}"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/><TextBlock Text="{Binding SellerInfo}" Style="{StaticResource Caption}" FontSize="11" Margin="0,3,8,0"/></StackPanel>
-    <TextBlock Grid.Column="1" Text="{Binding PriceText}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"><TextBlock Text="{Binding PriceText}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center"/><Image Source="{Binding PriceIcon}" Width="20" Height="20" Margin="5,0,0,0"/></StackPanel>
    </Grid></DataTemplate></ListBox.ItemTemplate>
   </ListBox>
   <StackPanel Grid.Row="5" Margin="16,0,16,12">

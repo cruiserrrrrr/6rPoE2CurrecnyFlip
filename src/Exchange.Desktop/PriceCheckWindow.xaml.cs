@@ -44,7 +44,7 @@ public partial class PriceCheckWindow : Window
     {
         building = true; revision++; search?.Cancel(); debounce.Stop();
         item = null; result = null; RowsHost.Children.Clear(); FilterRows.Clear(); Listings.ItemsSource = null; SetListingsVisible(false);
-        ItemName.Text = "Цена предмета"; ItemBase.Text = ""; Estimate.Text = ""; PriceNote.Text = "";
+        ItemName.Text = "Цена предмета"; ItemBase.Text = ""; Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
         Status.Text = message; SearchButton.IsEnabled = false; building = false;
     }
 
@@ -103,7 +103,7 @@ public partial class PriceCheckWindow : Window
     {
         if (building || item is null) return;
         revision++; search?.Cancel(); debounce.Stop(); result = null;
-        Listings.ItemsSource = null; SetListingsVisible(false); Estimate.Text = ""; PriceNote.Text = "";
+        Listings.ItemsSource = null; SetListingsVisible(false); Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
         try { _ = ReadSearch(); }
         catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException) { Status.Text = ex.Message; return; }
         Status.Text = "Фильтры изменены · обновляю поиск…";
@@ -138,7 +138,9 @@ public partial class PriceCheckWindow : Window
             if (version != revision || current.IsCancellationRequested) return;
             result = found; SetListingsVisible(found.Listings.Count > 0); Listings.ItemsSource = found.Listings.Select(l => new ListingRow(l)).ToArray();
             Estimate.Text = found.Prices.Count == 0 ? "Нет объявлений" : string.Join(" · ", found.Prices.Select(p => p.Median is { } median ? $"≈ {Format(median)} {Currency(p.Currency)}" : $"от {Format(p.Minimum)} {Currency(p.Currency)}"));
-            PriceNote.Text = found.Prices.Count == 0 ? "Попробуй отключить часть модов или расширить диапазон." : string.Join("\n", found.Prices.Select(p => $"{Format(p.Minimum)}–{Format(p.Maximum)} {Currency(p.Currency)} · продавцов: {p.Sellers}")) + "\n" + (found.Prices.Any(p => p.Median is not null) ? "Медиана первых 10 дешёвых предложений, не цена продаж." : "Мало объявлений для оценки.");
+            PriceNote.Text = found.Prices.Count == 0 ? "Попробуй отключить часть модов или расширить диапазон." : string.Join("\n", found.Prices.Select(p => $"{Format(p.Minimum)}–{Format(p.Maximum)} {Currency(p.Currency)} · продавцов: {p.Sellers}"));
+            PriceMethod.Text = found.Prices.Any(p => p.Median is not null) ? "Медиана нижней выборки · цены объявлений" : "Мало объявлений для оценки";
+            PriceMethod.Visibility = found.Prices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             Status.Text = $"Показано {found.Listings.Count} из {found.Total} · {found.RetrievedAt.LocalDateTime:HH:mm:ss}";
             var excluded = FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo" && r.Matches.Count != 1 && !r.Enabled);
             if (excluded > 0) Status.Text += $" · без {excluded} модов, требующих проверки";
@@ -199,6 +201,7 @@ public partial class PriceCheckWindow : Window
     private sealed record ListingRow(TradeListing Listing)
     {
         public string Title => string.Join(" · ", new[] { Listing.Name, Listing.BaseType }.Where(s => s.Length > 0));
+        public ImageSource? PriceIcon => CurrencyBadge.Icon(Listing.Currency);
         public string PriceText => Format(Listing.Price) + " " + Currency(Listing.Currency);
         public string SellerInfo => Listing.Seller + (Listing.ItemLevel is { } level ? " · ilvl " + level : "") + (Listing.Indexed is { } time ? " · " + time.LocalDateTime.ToString("dd.MM HH:mm") : "");
         public string Details => Listing.Details;
