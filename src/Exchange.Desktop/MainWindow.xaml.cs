@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net.Http;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -28,6 +27,7 @@ public partial class MainWindow : Window
         InitializeOverlay(diagnosticMode);
         InitializeSearchFilters();
         InitializeUpdates();
+        InitializeAutomation();
         if (diagnosticMode) return;
         SourceInitialized += (_, _) =>
         {
@@ -36,9 +36,12 @@ public partial class MainWindow : Window
         };
         Loaded += async (_, _) =>
         {
-            if (!System.IO.File.Exists(workspacePath)) return;
-            try { SetDocument(await WorkspaceStore.ReadAsync(workspacePath)); await RunSearch(); }
+            try
+            {
+                if (System.IO.File.Exists(workspacePath)) { SetDocument(await WorkspaceStore.ReadAsync(workspacePath)); await RunSearch(automatic: true); }
+            }
             catch (Exception ex) { StatusLabel.Text = "Не удалось загрузить сохранённые стаканы: " + ex.Message; }
+            await StartAutomationAsync();
         };
         Closed += (_, _) => { search?.Cancel(); hotkey?.Dispose(); };
     }
@@ -57,15 +60,16 @@ public partial class MainWindow : Window
     {
         value.Validate();
         search?.Cancel();
+        changingDocument = true;
         document = value;
         var selectedCurrency = StartCurrency.SelectedValue as string;
         StartCurrency.ItemsSource = value.Currencies;
         StartCurrency.SelectedValue = value.Currencies.Any(c => c.Id == selectedCurrency) ? selectedCurrency : value.Currencies.Any(c => c.Id == "chaos") ? "chaos" : value.Currencies[0].Id;
-        PairsList.ItemsSource = value.Snapshots.GroupBy(s => (s.Have, s.Want))
+        PairsList.ItemsSource = value.Snapshots.GroupBy(s => ScanPlanner.PairKey(s.Have, s.Want))
             .Select(g => g.OrderByDescending(s => s.CapturedAt).First()).OrderByDescending(s => s.CapturedAt)
             .Select(s => new
             {
-                Pair = value.Currencies.First(c => c.Id == s.Have).Name + " → " + value.Currencies.First(c => c.Id == s.Want).Name,
+                Names = new[] { value.Currencies.First(c => c.Id == s.Have).Name, value.Currencies.First(c => c.Id == s.Want).Name },
                 Summary = $"Доступно: {s.Available.Count} · Конкуренты: {s.Competing.Count}",
                 Timestamp = $"{s.CapturedAt.LocalDateTime:dd.MM HH:mm:ss} · {(s.Source == SnapshotSource.Demo ? "учебный пример" : "подтверждено") }"
             }).ToArray();
@@ -75,8 +79,16 @@ public partial class MainWindow : Window
         ResultsGrid.ItemsSource = null;
         ResultsLabel.Text = "Маршруты обмена";
         EmptyTitle.Text = "Стаканы загружены";
-        EmptyHint.Text = "Параметры поиска — в настройках. Нажми «Пересчитать маршруты».";
+        EmptyHint.Text = "Связки пересчитываются автоматически.";
         Details.Text = "Выбери связку, чтобы увидеть шаги обмена.";
+        changingDocument = false;
+        PopulateHistoryLeagues();
+        changingLeague = true;
+        HistoryLeagueBox.SelectedItem = value.League;
+        changingLeague = false;
+        if (activeScan is not null && activeScanLeague != value.League) activeScan = null;
+        _ = RefreshScanPlanAsync();
+        ScheduleCalculation();
     }
 
     private async void DemoClick(object sender, RoutedEventArgs e)
@@ -94,7 +106,7 @@ public partial class MainWindow : Window
             var imported = await WorkspaceStore.ReadAsync(picker.FileName);
             SetDocument(imported);
             await WorkspaceStore.WriteAsync(workspacePath, imported);
-            await RunSearch();
+            await RunSearch(automatic: true);
         }
         catch (Exception ex) { Error(ex); }
     }
@@ -125,45 +137,31 @@ public partial class MainWindow : Window
             var previous = document is { } d && d.League == item.League && d.Snapshots.All(s => s.Source != SnapshotSource.Demo)
                 ? d : new WorkspaceDocument(1, item.League, [], []);
             var catalog = previous.Currencies.ToDictionary(c => c.Id);
-            foreach (var currency in new[] { editor.HaveCurrency, editor.WantCurrency })
+            Currency Existing(Currency currency)
+            {
+                var matches = previous.Currencies.Where(c => c.Name.Equals(currency.Name, StringComparison.OrdinalIgnoreCase)).ToArray();
+                return matches.Length == 1 ? currency with { Id = matches[0].Id } : currency;
+            }
+            var have = Existing(editor.HaveCurrency); var want = Existing(editor.WantCurrency);
+            item = item with { Have = have.Id, Want = want.Id };
+            foreach (var currency in new[] { have, want })
                 catalog[currency.Id] = currency.GoldPerUnit is null && catalog.TryGetValue(currency.Id, out var saved)
                     ? currency with { GoldPerUnit = saved.GoldPerUnit } : currency;
             var updated = previous with { Currencies = catalog.Values.ToArray(), Snapshots = [.. previous.Snapshots, item] };
             updated.Validate();
             if (!diagnosticMode) await WorkspaceStore.WriteAsync(workspacePath, updated);
             SetDocument(updated);
-            await RunSearch();
+            await RunSearch(automatic: true);
             return true;
         }
         catch (Exception ex) { editor.ErrorLabel.Text = ex.Message; Error(ex); return false; }
     }
 
-    private async void HistoryClick(object sender, RoutedEventArgs e)
+    internal async Task RunSearch(bool automatic = false)
     {
-        var button = (Button)sender;
-        button.IsEnabled = false;
-        StatusLabel.Text = "Загружаю последний завершённый час GGG…";
-        try
-        {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var now = DateTimeOffset.UtcNow;
-            var hour = HistoryClient.LatestCompletedHour(now);
-            var page = await new HistoryClient(http).ReadHourAsync(hour, now);
-            var markets = page.Markets.Where(m => m.League == "Conquerors of Wraeclast").ToArray();
-            var cache = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(workspacePath)!, "history");
-            System.IO.Directory.CreateDirectory(cache);
-            await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(cache, $"{hour.ToUnixTimeSeconds()}.json"),
-                System.Text.Json.JsonSerializer.Serialize(page));
-            StatusLabel.Text = $"История {hour:yyyy-MM-dd HH:mm} UTC: {markets.Length} рынков Conquerors. Сохранена отдельно; живые стаканы не изменены.";
-        }
-        catch (Exception ex) { Error(ex); }
-        finally { button.IsEnabled = true; }
-    }
-
-    private async void SearchClick(object sender, RoutedEventArgs e) => await RunSearch();
-    internal async Task RunSearch()
-    {
-        if (document is null) { StatusLabel.Text = "Сначала загрузите стаканы."; return; }
+        recalculateTimer.Stop();
+        if (automationLifetime.IsCancellationRequested) return;
+        if (document is null) { if (!automatic) StatusLabel.Text = "Сначала загрузите стаканы."; return; }
         search?.Cancel();
         var currentSearch = new CancellationTokenSource();
         search = currentSearch;
@@ -175,10 +173,11 @@ public partial class MainWindow : Window
             FilterError.Text = "";
             var data = document;
             SearchButton.IsEnabled = false;
-            SetOverlayStatus("Считаю…", "Считаю объёмы и маршруты…");
+            if (!captureBusy) SetOverlayStatus("Считаю…", "Считаю объёмы и маршруты…");
+            var selectedRoute = (ResultsGrid.SelectedItem as ResultRow)?.Group.Key;
             var report = await Task.Run(() => new RouteSearch().Find(data, options, DateTimeOffset.UtcNow, currentSearch.Token));
             if (currentSearch.IsCancellationRequested) return;
-            CompactStatus.Text = "Готов";
+            if (!captureBusy) CompactStatus.Text = "Готов";
             var groups = RouteGrouping.Create(report.Routes);
             ResultsGrid.ItemsSource = groups.Select(g => new ResultRow(g, data)).ToArray();
             ResultsLabel.Text = $"Маршруты · {groups.Count}";
@@ -186,12 +185,15 @@ public partial class MainWindow : Window
             NoticesText.Text = string.Join("\n\n", report.Notices);
             EmptyHint.Text = report.Routes.Count == 0 ? report.Notices.FirstOrDefault(n =>
                 !n.StartsWith("Суммарные хвосты")) ?? "Нет данных для полного цикла обменов" : "";
-            StatusLabel.Text = report.Routes.Any(r => r.Demo) ? "Учебный пример. " : "";
-            if (report.Truncated) StatusLabel.Text += "Достигнут лимит поиска. ";
-            if (options.Budget > 1000) StatusLabel.Text += "Объём подобран выборочно. ";
-            if (report.Routes.Count == 0) StatusLabel.Text += "Причины — в подробностях расчёта.";
-            else StatusLabel.Text += options.Budget is null ? "Варианты одной связки собраны в её шагах." : "Объёмы подобраны под выбранный бюджет.";
-            if (report.Routes.Count > 0) ResultsGrid.SelectedIndex = 0;
+            if (!captureBusy)
+            {
+                StatusLabel.Text = report.Routes.Any(r => r.Demo) ? "Учебный пример. " : "";
+                if (report.Truncated) StatusLabel.Text += "Достигнут лимит поиска. ";
+                if (options.Budget > 1000) StatusLabel.Text += "Объём подобран выборочно. ";
+                if (report.Routes.Count == 0) StatusLabel.Text += "Причины — в подробностях расчёта.";
+                else StatusLabel.Text += options.Budget is null ? "Варианты одной связки собраны в её шагах." : "Объёмы подобраны под выбранный бюджет.";
+            }
+            if (report.Routes.Count > 0) ResultsGrid.SelectedItem = ResultsGrid.Items.OfType<ResultRow>().FirstOrDefault(r => r.Group.Key == selectedRoute) ?? ResultsGrid.Items[0];
         }
         catch (SearchFieldException ex)
         {
@@ -201,9 +203,12 @@ public partial class MainWindow : Window
             EmptyTitle.Text = "Проверь включённое ограничение";
             EmptyHint.Text = ex.Message;
             SetOverlayStatus("Проверь фильтр", ex.Message);
-            SetSettingsOpen(true);
-            LimitsExpander.IsExpanded = true;
-            ex.Field.Focus(); ex.Field.BringIntoView();
+            if (!automatic)
+            {
+                SetSettingsOpen(true);
+                LimitsExpander.IsExpanded = true;
+                ex.Field.Focus(); ex.Field.BringIntoView();
+            }
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { Error(ex); }
@@ -230,7 +235,17 @@ public partial class MainWindow : Window
             text.AppendLine($"{index + 1}. Отдать {leg.Spent:N0} {Name(leg.From)} → получить {leg.Received:N0} {Name(leg.To)}; золото {leg.Gold?.ToString("N0") ?? "неизвестно"}; {(leg.Execution == LegExecution.Passive ? "своя заявка" : "встречные заявки")}");
         text.AppendLine($"Прибыль: {r.Profit:N0} {Name(r.Legs[0].From)} / {r.ProfitPercent:F2}%. Старейший снимок: {r.OldestCapture.LocalDateTime:T}.");
         if (r.Residuals.Count > 0) text.AppendLine("Остатки (в прибыль не включены): " + string.Join(", ", r.Residuals.Select(kv => $"{kv.Value} {document!.Currencies.First(c => c.Id == kv.Key).Name}")));
-        Details.Text = text.ToString();
+        var description = text.ToString();
+        Details.Inlines.Clear();
+        var names = r.Legs.SelectMany(l => new[] { Name(l.From), Name(l.To) })
+            .Concat(r.Residuals.Keys.Select(Name)).Distinct().OrderByDescending(n => n.Length).ToArray();
+        var pattern = "(" + string.Join("|", names.Select(System.Text.RegularExpressions.Regex.Escape)) + ")";
+        foreach (var part in System.Text.RegularExpressions.Regex.Split(description, pattern))
+        {
+            if (names.Contains(part) && CurrencyBadge.Icon(part) is { } icon)
+                Details.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new Image { Source = icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 3, 0) }) { BaselineAlignment = BaselineAlignment.Center });
+            Details.Inlines.Add(new System.Windows.Documents.Run(part));
+        }
     }
 
     private void Error(Exception ex) => SetOverlayStatus("Проверь", "Ошибка: " + ex.Message);
@@ -247,6 +262,7 @@ public partial class MainWindow : Window
     {
         public RouteGroup Group { get; } = group;
         public RouteResult Result => Group.Preferred;
+        public string[] Names => Result.Legs.Select(l => Name(l.From)).Append(Name(Result.Legs[^1].To)).ToArray();
         public string Route => string.Join(" → ", Result.Legs.Select(l => Name(l.From)).Append(Name(Result.Legs[^1].To)));
         public long Input => Result.StartingAmount;
         public long Output => Result.ReturnedAmount;

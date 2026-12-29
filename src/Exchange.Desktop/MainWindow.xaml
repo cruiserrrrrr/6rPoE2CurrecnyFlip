@@ -27,6 +27,44 @@
    </Grid>
    <Grid Grid.Row="1" Name="OverlayBody" ClipToBounds="True">
     <local:SmoothTabs x:Name="OverlayTabs" Margin="16,0,16,0">
+     <TabItem Header="Проверить" Name="DiscoveryTab">
+      <Grid Margin="0,16,0,0">
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <StackPanel>
+        <DockPanel><Button Name="HistoryRefreshButton" DockPanel.Dock="Right" Content="↻" Click="HistoryClick" Padding="10,4" MinHeight="30" ToolTip="Проверить обновление истории" AutomationProperties.Name="Обновить историю"/><TextBlock Name="ScanQueueLabel" Text="Что проверить" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+        <ComboBox Name="HistoryLeagueBox" SelectionChanged="HistoryLeagueChanged" ToolTip="Лига для подсказок" AutomationProperties.Name="Лига истории" Margin="0,8,0,4"/>
+       </StackPanel>
+       <ScrollViewer Name="DiscoveryScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,8,4,0"><StackPanel>
+       <Border Name="ActiveScanPanel" Visibility="Collapsed" Background="{StaticResource Raised}" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+        <StackPanel>
+         <DockPanel><Button DockPanel.Dock="Right" Content="×" Click="StopScanClick" Padding="8,0" MinHeight="24" ToolTip="Убрать выбранную проверку"/><TextBlock Text="Сейчас в игре" FontWeight="SemiBold"/></DockPanel>
+         <TextBlock Text="Отдаю · I Have" Style="{StaticResource Caption}" Margin="0,6,0,2"/><local:CurrencyBadge x:Name="ActiveHave"/>
+         <TextBlock Text="Получаю · I Want" Style="{StaticResource Caption}" Margin="0,6,0,2"/><local:CurrencyBadge x:Name="ActiveWant"/>
+         <TextBlock Name="ActiveScanHint" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+        </StackPanel>
+       </Border>
+       <Grid>
+        <ListBox Name="ScanQueue" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+         <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="4,8">
+          <local:CurrencyTrail Names="{Binding Names}"/>
+          <TextBlock Text="{Binding Reason}" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+          <TextBlock Text="{Binding Progress}" Foreground="{StaticResource Accent}" FontSize="11" Margin="0,6,0,0"/>
+         </StackPanel></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Name="ScanEmpty" Text="Загружаем историю GGG…" TextAlignment="Center" VerticalAlignment="Center" Margin="16" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" IsHitTestVisible="False">
+         <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding HasItems, ElementName=ScanQueue}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+        </TextBlock>
+       </Grid>
+       </StackPanel></ScrollViewer>
+       <StackPanel Grid.Row="2" Margin="0,10,0,0">
+        <Expander Header="История GGG · автообновление" Margin="0,0,0,8"><StackPanel>        <TextBlock Name="HistoryStatus" Text="История загружается при запуске и обновляется каждые 30 минут." Style="{StaticResource Caption}"/>
+        <TextBlock Name="ScanCoverage" Style="{StaticResource Caption}" Margin="0,4,0,8"/>
+</StackPanel></Expander>
+        <TextBlock Text="Это подсказки по прошлым сделкам. Прибыль проверяется по твоим снимкам. Один Alt-стакан показывает обе стороны." Style="{StaticResource Caption}"/>
+        <Button Name="StartScanButton" Content="Проверить выбранную связку" Click="StartScanClick" IsEnabled="{Binding HasItems, ElementName=ScanQueue}" Style="{StaticResource PrimaryButton}" Margin="0,10,0,0"/>
+       </StackPanel>
+      </Grid>
+     </TabItem>
      <TabItem Header="Пары" Name="PairsTab">
       <Grid Margin="0,16,0,0">
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -34,7 +72,7 @@
        <Grid Grid.Row="1">
         <ListBox Name="PairsList" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
          <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="4,8">
-          <TextBlock Text="{Binding Pair}" FontWeight="SemiBold"/>
+          <local:CurrencyTrail Names="{Binding Names}"/>
           <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
           <TextBlock Text="{Binding Timestamp}" Foreground="{StaticResource TextMuted}" FontSize="11" Margin="0,4,0,0"/>
          </StackPanel></DataTemplate></ListBox.ItemTemplate>
@@ -58,7 +96,7 @@
        <Grid Grid.Row="1">
         <ListBox Name="ResultsGrid" SelectionChanged="SelectedRouteChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
          <ListBox.ItemTemplate><DataTemplate><Grid Margin="4,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <StackPanel><TextBlock Text="{Binding Route}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Amounts}" Style="{StaticResource Caption}" Margin="0,8,0,0"/><TextBlock Text="{Binding Status}" Foreground="{StaticResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel>
+          <StackPanel><local:CurrencyTrail Names="{Binding Names}"/><TextBlock Text="{Binding Amounts}" Style="{StaticResource Caption}" Margin="0,8,0,0"/><TextBlock Text="{Binding Status}" Foreground="{StaticResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel>
           <TextBlock Grid.Column="1" Text="{Binding Profit}" Foreground="{Binding ProfitColor}" FontFamily="Consolas" FontSize="16" TextWrapping="Wrap" MaxWidth="150" Margin="12,0,0,0"/>
          </Grid></DataTemplate></ListBox.ItemTemplate>
         </ListBox>
@@ -77,7 +115,7 @@
         </StackPanel>
        </Expander>
        <Expander Grid.Row="3" Name="SearchNotices" Header="Подробности расчёта" Margin="0,8,0,0"><ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto"><TextBlock Name="NoticesText" Style="{StaticResource Caption}" TextWrapping="Wrap"/></ScrollViewer></Expander>
-       <Button Grid.Row="4" Name="SearchButton" Content="Пересчитать маршруты" Style="{StaticResource PrimaryButton}" Click="SearchClick" Margin="0,12,0,0"/>
+       <StackPanel Grid.Row="4" Margin="0,10,0,0"><TextBlock Name="SearchButton" Text="Пересчитывается автоматически при изменении данных" Style="{StaticResource Caption}"/><Button Name="NextScanButton" Content="Выбрать следующую пару для проверки" Click="ShowScanQueueClick" Margin="0,8,0,0"/></StackPanel>
       </Grid>
      </TabItem>
     </local:SmoothTabs>
@@ -92,7 +130,7 @@
        <TextBlock Text="По умолчанию — все валюты. Объём подбирается с учётом округления; бюджет и золото не ограничивают поиск." Style="{StaticResource Caption}" Margin="0,12,0,8"/>
        <Expander Name="LimitsExpander" Header="Ограничения · необязательно" Margin="0,4,0,4"><StackPanel>
         <CheckBox Name="UseStartCurrency" Content="Начинать только с выбранной валюты" Margin="0,12,0,4"/>
-        <ComboBox Name="StartCurrency" DisplayMemberPath="Name" SelectedValuePath="Id" IsEnabled="{Binding IsChecked, ElementName=UseStartCurrency}"/>
+        <ComboBox Name="StartCurrency" SelectedValuePath="Id" IsEnabled="{Binding IsChecked, ElementName=UseStartCurrency}"><ComboBox.ItemTemplate><DataTemplate><local:CurrencyBadge CurrencyName="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
         <CheckBox Name="UseBudget" Content="Учитывать бюджет в выбранной валюте" IsEnabled="{Binding IsChecked, ElementName=UseStartCurrency}" Margin="0,8,0,4"/>
         <TextBox Name="BudgetBox" Text="100" IsEnabled="{Binding IsChecked, ElementName=UseBudget}"/>
         <CheckBox Name="UseGold" Content="Ограничивать расход золота" Margin="0,8,0,4"/>
@@ -125,7 +163,7 @@
        <Slider Name="OpacitySlider" Minimum="0.55" Maximum="1" Value="0.96" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" ValueChanged="OverlayOpacityChanged" ToolTip="Непрозрачность оверлея"/>
        <TextBlock Text="Используй оконный режим игры или окно без рамки." Style="{StaticResource Caption}" Margin="0,16,0,20" LineHeight="18"/>
        <TextBlock Text="Данные" Style="{StaticResource SectionTitle}"/>
-       <WrapPanel><Button Content="Импорт JSON" Click="ImportClick" Style="{StaticResource ToolbarButton}"/><Button Content="Экспорт JSON" Click="ExportClick" Style="{StaticResource ToolbarButton}"/><Button Content="История GGG" Click="HistoryClick" Style="{StaticResource ToolbarButton}"/><Button Content="Учебный пример" Click="DemoClick" Style="{StaticResource ToolbarButton}"/></WrapPanel>
+       <WrapPanel><Button Content="Импорт JSON" Click="ImportClick" Style="{StaticResource ToolbarButton}"/><Button Content="Экспорт JSON" Click="ExportClick" Style="{StaticResource ToolbarButton}"/><Button Content="Что проверить" Click="ShowScanQueueClick" Style="{StaticResource ToolbarButton}"/><Button Content="Учебный пример" Click="DemoClick" Style="{StaticResource ToolbarButton}"/></WrapPanel>
        <Button Content="Открыть папку данных" Click="DataFolderClick" Margin="0,8,0,0"/>
        <TextBlock Text="Здесь хранятся пары, снимки и резервные копии." Style="{StaticResource Caption}" Margin="0,8,0,0"/>
        <Button Content="Калибровка следующего снимка" Click="ResetCalibrationClick" Margin="0,12,0,0"/>

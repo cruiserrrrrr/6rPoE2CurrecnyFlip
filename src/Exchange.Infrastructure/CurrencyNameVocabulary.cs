@@ -27,6 +27,7 @@ internal static class CurrencyNameVocabulary
         using var stream = typeof(CurrencyNameVocabulary).Assembly.GetManifestResourceStream("currency-names.json")
             ?? throw new InvalidDataException("Missing offline currency vocabulary.");
         using var document = JsonDocument.Parse(stream);
-        return document.RootElement.GetProperty("names").EnumerateArray().Select(e => e.GetString()!).ToArray();
+        return document.RootElement.GetProperty("names").EnumerateArray().Select(e => e.GetString()!)
+            .Concat(CurrencyAssets.All.Select(a => a.Name)).Distinct(StringComparer.Ordinal).ToArray();
     }
 }

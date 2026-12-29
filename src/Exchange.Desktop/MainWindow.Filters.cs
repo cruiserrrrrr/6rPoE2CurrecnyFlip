@@ -28,16 +28,18 @@ public partial class MainWindow
 
     private void FiltersChanged()
     {
+        if (changingDocument) return;
         searchDirty = true;
         search?.Cancel();
         FilterError.Text = "";
         if (document is null) return;
         ResultsGrid.ItemsSource = null;
         EmptyTitle.Text = "Параметры изменены";
-        EmptyHint.Text = "Связки пересчитаются при возврате к оверлею";
+        EmptyHint.Text = "Связки пересчитываются автоматически";
         Details.Text = "";
         NoticesText.Text = "";
-        if (!captureBusy) SetOverlayStatus("Пересчитать", "Новые параметры ещё не применены к результатам");
+        if (!captureBusy) SetOverlayStatus("Считаю…", "Применяю параметры поиска");
+        ScheduleCalculation();
     }
 
     private SearchOptions ReadSearchOptions() => new()

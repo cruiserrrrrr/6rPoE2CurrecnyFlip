@@ -117,7 +117,9 @@ public partial class MainWindow
         ShowOverlay();
         var review = new BookEditor();
         review.ApplyOcr(have, want, table, frame.CapturedAt, frame.Image, read.Note, read.Profile);
-        if (document is not null) review.League.Text = document.League;
+        if (!string.IsNullOrEmpty(activeScanLeague) && activeScan is not null) review.League.Text = activeScanLeague;
+        else if (document is not null) review.League.Text = document.League;
+        else if (!string.IsNullOrEmpty(HistoryLeague)) review.League.Text = HistoryLeague;
         SetEditor(review);
         ReviewTab.Header = "Проверка •";
         OverlayTabs.SelectedItem = ReviewTab;

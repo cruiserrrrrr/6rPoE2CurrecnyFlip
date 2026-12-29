@@ -1,0 +1,69 @@
+using System.Collections;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Exchange.Infrastructure;
+
+namespace Exchange.Desktop;
+
+public sealed class CurrencyBadge : Grid
+{
+    public static readonly DependencyProperty CurrencyNameProperty = DependencyProperty.Register(nameof(CurrencyName), typeof(string),
+        typeof(CurrencyBadge), new PropertyMetadata("", (d, _) => ((CurrencyBadge)d).Render()));
+    public string CurrencyName { get => (string)GetValue(CurrencyNameProperty); set => SetValue(CurrencyNameProperty, value); }
+    private static readonly Dictionary<string, BitmapImage> Images = new();
+    internal static ImageSource? Icon(string name)
+    {
+        var asset = CurrencyAssets.Find(CurrencyCatalog.FromRecognizedName(name).Name);
+        if (asset is null) return null;
+        if (Images.TryGetValue(asset.Icon, out var cached)) return cached;
+        var image = new BitmapImage(new Uri($"pack://application:,,,/6rFlip;component/Assets/Currency/{asset.Icon}"));
+        image.Freeze(); Images[asset.Icon] = image;
+        return image;
+    }
+    public CurrencyBadge()
+    {
+        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        ColumnDefinitions.Add(new ColumnDefinition());
+        VerticalAlignment = VerticalAlignment.Center;
+    }
+    private void Render()
+    {
+        Children.Clear();
+        var grid = new Grid { Width = 24, Height = 24, Margin = new Thickness(0, 0, 6, 0) };
+        var icon = Icon(CurrencyName);
+        if (icon is null) grid.Children.Add(new TextBlock { Text = "◇", Foreground = (Brush)FindResource("TextMuted"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
+        else grid.Children.Add(new Image { Source = icon, Stretch = Stretch.Uniform });
+        var tier = CurrencyName.StartsWith("Greater ", StringComparison.Ordinal) ? "II" : CurrencyName.StartsWith("Perfect ", StringComparison.Ordinal) ? "III" : "";
+        if (tier.Length > 0) grid.Children.Add(new TextBlock { Text = tier, FontSize = 9, Background = (Brush)FindResource("Panel"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom });
+        Children.Add(grid);
+        var label = new TextBlock { Text = CurrencyName, TextWrapping = TextWrapping.Wrap, MaxWidth = 210, VerticalAlignment = VerticalAlignment.Center };
+        SetColumn(label, 1); Children.Add(label);
+        System.Windows.Automation.AutomationProperties.SetName(this, CurrencyName);
+    }
+}
+
+public sealed class CurrencyTrail : WrapPanel
+{
+    public static readonly DependencyProperty NamesProperty = DependencyProperty.Register(nameof(Names), typeof(IEnumerable),
+        typeof(CurrencyTrail), new PropertyMetadata(null, (d, _) => ((CurrencyTrail)d).Render()));
+    public IEnumerable? Names { get => (IEnumerable?)GetValue(NamesProperty); set => SetValue(NamesProperty, value); }
+    private void Render()
+    {
+        Children.Clear();
+        if (Names is null) return;
+        foreach (var name in Names.Cast<string>())
+        {
+            if (Children.Count > 0) Children.Add(new TextBlock { Text = "→", Margin = new Thickness(4, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
+            Children.Add(new CurrencyBadge { CurrencyName = name, Margin = new Thickness(0, 2, 0, 2) });
+        }
+    }
+}
+
+public sealed class CurrencyIconConverter : System.Windows.Data.IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        value is string name ? CurrencyBadge.Icon(name) : null;
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+}

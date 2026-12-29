@@ -59,7 +59,7 @@ public partial class MainWindow
                 if (await AcceptBookAsync(value, book) && ReferenceEquals(editor, value))
                 {
                     ReviewTab.Header = "Проверка";
-                    OverlayTabs.SelectedItem = RoutesTab;
+                    OverlayTabs.SelectedItem = activeScan is null ? RoutesTab : DiscoveryTab;
                     SetEditor(new BookEditor());
                 }
             }
@@ -177,7 +177,7 @@ public partial class MainWindow
         Height = value ? Math.Max(720, compactHeight) : compactHeight;
         if (!value) { Left = compactLeft; Top = compactTop; }
         overlay?.KeepOnScreen();
-        if (!value && searchDirty && document is not null) _ = RunSearch();
+        if (!value && searchDirty && document is not null) _ = RunSearch(automatic: true);
     }
 
     private void CollapseClick(object sender, RoutedEventArgs e) => SetCollapsed(!collapsed);

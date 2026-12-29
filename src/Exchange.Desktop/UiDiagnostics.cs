@@ -136,6 +136,7 @@ internal static class UiDiagnostics
             if (Math.Abs(main.Height - expanded) > 1 || !main.OverlayBody.IsVisible || main.OverlayBody.Opacity < .99)
                 throw new InvalidOperationException("Interrupted collapse did not restore the panel.");
             await CheckSearchFilters(main, directory);
+            await CheckAutomation(main, game, directory);
             main.SetSettingsOpen(true);
             main.InstallZipButton.BringIntoView();
             await CaptureAsync(main, Path.Combine(directory, "overlay-updates.png"));
@@ -144,7 +145,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons" }
             }));
             return 0;
         }
@@ -219,6 +220,62 @@ internal static class UiDiagnostics
         await main.RunSearch();
         if (!main.DiagnosticRoutes.Any(r => r.Profit == 26)) throw new InvalidOperationException("Disabling filters did not restore discovery.");
         await CaptureAsync(main, Path.Combine(directory, "overlay-settings-optional.png"));
+    }
+
+    private static async Task CheckAutomation(MainWindow main, Window game, string directory)
+    {
+        if (main.DiagnosticHistoryStarted) throw new InvalidOperationException("Diagnostics started live history requests.");
+        foreach (var asset in CurrencyAssets.All)
+            if (CurrencyBadge.Icon(asset.Name) is not BitmapSource { PixelWidth: > 0, PixelHeight: > 0 })
+                throw new InvalidOperationException("Missing offline currency image: " + asset.Name);
+        if (CurrencyBadge.Icon("Unknown diagnostic currency") is not null)
+            throw new InvalidOperationException("Unknown currencies display an unrelated icon.");
+        main.SetSettingsOpen(false);
+        game.Activate(); await Idle(game);
+        var foreground = OverlayWindowController.GetForegroundWindow();
+        main.UseStartCurrency.IsChecked = true; main.StartCurrency.SelectedValue = "divine";
+        main.UseBudget.IsChecked = true; main.UseHopLimits.IsChecked = true; main.HopsBox.Text = "2";
+        main.BudgetBox.Text = "";
+        await Task.Delay(750); await Idle(main);
+        if (!main.FilterError.Text.StartsWith("Бюджет:") || main.SettingsPane.IsVisible || OverlayWindowController.GetForegroundWindow() != foreground)
+            throw new InvalidOperationException("Automatic invalid input activated the settings or stole focus.");
+        main.BudgetBox.Text = "100"; main.BudgetBox.Text = "9999";
+        await Task.Delay(750); await Idle(main);
+        if (!main.DiagnosticRoutes.Any(r => r.Profit == 78) || main.FilterError.Text.Length != 0)
+            throw new InvalidOperationException("Latest filter change was not automatically recalculated.");
+        main.UseStartCurrency.IsChecked = false; main.UseHopLimits.IsChecked = false;
+        var now = DateTimeOffset.UtcNow;
+        var hour = HistoryClient.LatestCompletedHour(now);
+        const string divine = "Metadata/Items/Currency/CurrencyModValues";
+        const string chaos = "Metadata/Items/Currency/CurrencyRerollRare";
+        const string mirror = "Metadata/Items/Currency/CurrencyDuplicate";
+        HistoricalMarket Market(string a, string b) => new("Test", a + "|" + b, [a, b],
+            new() { [a] = 100, [b] = 200 }, new(), new(), new() { [a] = 1, [b] = 2 }, new() { [a] = 1, [b] = 3 });
+        var currencies = new Currency[] { new("divine", "Divine Orb", 800), new("chaos", "Chaos Orb", 160), new("mirror", "Mirror of Kalandra", null) };
+        var books = new[] { ("divine", "chaos"), ("chaos", "mirror") }.Select(p => BookTextParser.Parse(
+            "Available Trades\n1:2 100\nCompeting Trades\n1:1 100", p.Item1, p.Item2, "Test", now)).ToArray();
+        main.SetDocument(new(1, "Test", currencies, books));
+        await main.LoadDiagnosticHistoryAsync([new(hour, new(hour.AddHours(1).ToUnixTimeSeconds(), [Market(divine, chaos), Market(chaos, mirror), Market(divine, mirror)]))]);
+        main.OverlayTabs.SelectedItem = main.DiscoveryTab;
+        await Idle(main);
+        if (main.ScanQueue.Items.Count == 0) throw new InvalidOperationException("History did not generate scan tasks.");
+        main.StartScanButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (!main.ActiveScanPanel.IsVisible || !main.ActiveScanHint.Text.Contains("1 из 1"))
+            throw new InvalidOperationException("One missing pair did not become the next scan.");
+        main.Height = main.MinHeight;
+        await Idle(main); AssertVisible(main.StartScanButton, main);
+        await CaptureAsync(main, Path.Combine(directory, "overlay-scan-compact.png"));
+        main.Height = 800;
+        await CaptureAsync(main, Path.Combine(directory, "overlay-scan-queue.png"));
+        // A confirmed reverse-orientation screenshot completes exactly the same requested pair.
+        var completed = BookTextParser.Parse("Available Trades\n2962:1 2962\nCompeting Trades\n2988:1 1", "mirror", "divine", "Test", DateTimeOffset.UtcNow);
+        main.SetDocument(new(1, "Test", currencies, [.. books, completed]));
+        await Task.Delay(750); await Idle(main);
+        if (main.ActiveScanPanel.IsVisible || main.DiagnosticRoutes.Count == 0 || !main.NextScanButton.Content.ToString()!.Contains("завершена"))
+            throw new InvalidOperationException("Confirmed guided scan did not advance and automatically calculate routes.");
+        if (OverlayWindowController.GetForegroundWindow() != foreground || main.DiagnosticHistoryStarted)
+            throw new InvalidOperationException("History update changed focus or enabled network diagnostics.");
+        main.Height = 692;
     }
 
     private static Task Idle(FrameworkElement element) => element.Dispatcher.InvokeAsync(() => element.UpdateLayout(), DispatcherPriority.ApplicationIdle).Task;

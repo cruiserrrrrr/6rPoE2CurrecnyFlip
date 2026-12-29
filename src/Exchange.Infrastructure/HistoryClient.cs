@@ -18,8 +18,14 @@ public sealed record HistoryPage(
     [property: JsonPropertyName("next_change_id")] long NextChangeId,
     HistoricalMarket[] Markets);
 
+public sealed class HistoryRateLimitException(TimeSpan delay) : HttpRequestException("GGG rate limit")
+{
+    public TimeSpan Delay { get; } = delay;
+}
+
 public sealed class HistoryClient(HttpClient client)
 {
+    public const int MaximumBytes = 32 * 1024 * 1024;
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     public static DateTimeOffset LatestCompletedHour(DateTimeOffset now) =>
@@ -32,11 +38,32 @@ public sealed class HistoryClient(HttpClient client)
             throw new ArgumentException("Only completed, UTC-aligned hours can be requested.");
         var url = $"https://web.poecdn.com/api/currency-exchange/poe2/{hour.ToUnixTimeSeconds()}";
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.UserAgent.ParseAdd("6rFlip/0.1.9");
+        request.Headers.UserAgent.ParseAdd("6rFlip/0.1.15");
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        if (response.StatusCode is System.Net.HttpStatusCode.TooManyRequests or System.Net.HttpStatusCode.ServiceUnavailable)
+        {
+            var delay = response.Headers.RetryAfter?.Delta ?? (response.Headers.RetryAfter?.Date - now) ?? TimeSpan.FromMinutes(5);
+            throw new HistoryRateLimitException(delay < TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(1) : delay);
+        }
         response.EnsureSuccessStatusCode();
+        if (response.Content.Headers.ContentLength > MaximumBytes) throw new InvalidDataException("GGG history is too large.");
         await using var stream = await response.Content.ReadAsStreamAsync(token);
-        return await JsonSerializer.DeserializeAsync<HistoryPage>(stream, Json, token)
-            ?? throw new InvalidDataException("Empty GGG history response.");
+        using var buffer = new MemoryStream();
+        var bytes = new byte[65536];
+        int read;
+        while ((read = await stream.ReadAsync(bytes, token)) > 0)
+        {
+            if (buffer.Length + read > MaximumBytes) throw new InvalidDataException("GGG history is too large.");
+            buffer.Write(bytes, 0, read);
+        }
+        var page = JsonSerializer.Deserialize<HistoryPage>(buffer.ToArray(), Json);
+        if (page is null || !IsValid(page)) throw new InvalidDataException("Invalid GGG history response.");
+        return page;
     }
+    internal static bool IsValid(HistoryPage page) => page.Markets is not null && page.Markets.All(m =>
+        m is not null && !string.IsNullOrWhiteSpace(m.League) && m.Pair is { Length: 2 } &&
+        m.Pair.All(p => !string.IsNullOrWhiteSpace(p)) && m.Pair[0] != m.Pair[1] &&
+        m.Volume is not null && m.LowestRatio is not null && m.HighestRatio is not null &&
+        m.LowestStock is not null && m.HighestStock is not null);
+
 }
