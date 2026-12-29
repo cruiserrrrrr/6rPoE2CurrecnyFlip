@@ -169,4 +169,46 @@ public sealed class DiscoveryTests
         Assert.Equal(26, route.Profit);
     }
 
+    [Fact]
+    public void DiscoveryGrowsPastUnprofitableIntegerRounding()
+    {
+        var book = BookTextParser.Parse("Available Trades\n41:2 10000\nCompeting Trades\n21:1 10000",
+            "divine", "chaos", "Test", Now);
+        var market = new WorkspaceDocument(1, "Test",
+            [new("divine", "Divine Orb", null), new("chaos", "Chaos Orb", null)], [book]);
+        var route = Assert.Single(new RouteSearch().Find(market,
+            new() { StartCurrency = "divine", Mode = ExecutionMode.Passive }, Now).Routes);
+        Assert.Equal(41, route.StartingAmount);
+        Assert.Equal(42, route.ReturnedAmount);
+        Assert.Equal(1, route.Profit);
+    }
+
+    [Fact]
+    public void OnePairProducesOneCardWithAllExecutionAndStartingCurrencyChoices()
+    {
+        var report = new RouteSearch().Find(MirrorMarket(), new(), Now);
+        var group = Assert.Single(RouteGrouping.Create(report.Routes));
+        Assert.Equal(report.Routes.Count, group.Variants.Count);
+        // Four Divine starts, three Mirror starts: there is not enough bid
+        // depth for an immediate Mirror → Divine → Mirror round trip.
+        Assert.Equal(7, group.Variants.Count);
+        Assert.Equal(26, group.Preferred.Profit);
+        Assert.Contains(group.Variants, r => r.Legs.All(l => l.Execution == LegExecution.Immediate));
+        Assert.Contains(group.Variants, r => r.Legs[0].Execution != r.Legs[1].Execution);
+        Assert.Contains(group.Variants, r => r.Legs[0].From == "mirror");
+        Assert.Single(RouteGrouping.Create(report.Routes.Concat(report.Routes)));
+        Assert.Equal(7, RouteGrouping.Create(report.Routes.Concat(report.Routes))[0].Variants.Count);
+    }
+
+    [Fact]
+    public void GroupingKeepsOppositeTriangleDirectionsDistinct()
+    {
+        RouteResult Route(string[] ids) => new(string.Join('/', ids), RouteKind.Triangle,
+            ids.Select((id, i) => new RouteLeg(id, ids[(i + 1) % ids.Length], LegExecution.Immediate,
+                1, 1, null, "book")).ToArray(), 1, 1, 0, 0, null, new Dictionary<string, long>(), Now, false, false);
+        var groups = RouteGrouping.Create([Route(["a", "b", "c"]), Route(["b", "c", "a"]), Route(["a", "c", "b"])]);
+        Assert.Equal(2, groups.Count);
+        Assert.Equal(new[] { 1, 2 }, groups.Select(g => g.Variants.Count).Order().ToArray());
+    }
+
 }

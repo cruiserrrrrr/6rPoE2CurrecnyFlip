@@ -144,7 +144,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast" }
             }));
             return 0;
         }
@@ -169,6 +169,19 @@ internal static class UiDiagnostics
         await main.RunSearch();
         if (main.DiagnosticRoutes.All(r => r.Legs[0].From != "divine" || r.Profit != 26 || r.StartingAmount != 2962) || main.FilterError.Text.Length != 0)
             throw new InvalidOperationException("Default discovery missed Mirror flip or parsed disabled fields.");
+        if (main.ResultsGrid.Items.Count != 1 || main.ExecutionVariants.Items.Count < 4)
+            throw new InvalidOperationException("One currency cycle must have one card with execution alternatives.");
+        var variantDetails = new HashSet<string>();
+        for (var index = 0; index < main.ExecutionVariants.Items.Count; index++)
+        {
+            main.ExecutionVariants.SelectedIndex = index;
+            if (!main.Details.Text.Contains("1. Отдать") || !main.Details.Text.Contains("2. Отдать"))
+                throw new InvalidOperationException("Execution alternative has no trade instructions.");
+            variantDetails.Add(main.Details.Text);
+        }
+        if (variantDetails.Count != main.ExecutionVariants.Items.Count)
+            throw new InvalidOperationException("Selecting execution alternatives does not change trade instructions.");
+        main.ExecutionVariants.SelectedIndex = 0;
         main.SetSettingsOpen(false);
         main.OverlayTabs.SelectedItem = main.RoutesTab;
         await Idle(main);

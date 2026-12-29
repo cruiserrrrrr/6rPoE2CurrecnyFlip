@@ -43,7 +43,7 @@ public partial class MainWindow : Window
         Closed += (_, _) => { search?.Cancel(); hotkey?.Dispose(); };
     }
 
-    internal IReadOnlyList<RouteResult> DiagnosticRoutes => ResultsGrid.Items.OfType<ResultRow>().Select(r => r.Result).ToArray();
+    internal IReadOnlyList<RouteResult> DiagnosticRoutes => ResultsGrid.Items.OfType<ResultRow>().SelectMany(r => r.Group.Variants).ToArray();
 
     internal async Task LoadDiagnosticMarketAsync()
     {
@@ -179,8 +179,9 @@ public partial class MainWindow : Window
             var report = await Task.Run(() => new RouteSearch().Find(data, options, DateTimeOffset.UtcNow, currentSearch.Token));
             if (currentSearch.IsCancellationRequested) return;
             CompactStatus.Text = "Готов";
-            ResultsGrid.ItemsSource = report.Routes.Select(r => new ResultRow(r, data)).ToArray();
-            ResultsLabel.Text = $"Маршруты · {report.Routes.Count}";
+            var groups = RouteGrouping.Create(report.Routes);
+            ResultsGrid.ItemsSource = groups.Select(g => new ResultRow(g, data)).ToArray();
+            ResultsLabel.Text = $"Маршруты · {groups.Count}";
             EmptyTitle.Text = "Связки не найдены";
             NoticesText.Text = string.Join("\n\n", report.Notices);
             EmptyHint.Text = report.Routes.Count == 0 ? report.Notices.FirstOrDefault(n =>
@@ -189,7 +190,7 @@ public partial class MainWindow : Window
             if (report.Truncated) StatusLabel.Text += "Достигнут лимит поиска. ";
             if (options.Budget > 1000) StatusLabel.Text += "Объём подобран выборочно. ";
             if (report.Routes.Count == 0) StatusLabel.Text += "Причины — в подробностях расчёта.";
-            else StatusLabel.Text += options.Budget is null ? "Показаны минимальные целые сделки." : "Объёмы подобраны под выбранный бюджет.";
+            else StatusLabel.Text += options.Budget is null ? "Варианты одной связки собраны в её шагах." : "Объёмы подобраны под выбранный бюджет.";
             if (report.Routes.Count > 0) ResultsGrid.SelectedIndex = 0;
         }
         catch (SearchFieldException ex)
@@ -211,11 +212,20 @@ public partial class MainWindow : Window
 
     private void SelectedRouteChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ResultsGrid.SelectedItem is not ResultRow row) return;
-        var r = row.Result;
+        if (ExecutionVariants is null) return;
+        ExecutionVariants.ItemsSource = ResultsGrid.SelectedItem is ResultRow row
+            ? row.Group.Variants.Select(r => new VariantRow(r, document!)).ToArray() : null;
+        ExecutionVariants.SelectedIndex = 0;
+        if (ExecutionVariants.Items.Count == 0) Details.Text = "Выбери связку, чтобы увидеть шаги обмена.";
+    }
+
+    private void SelectedVariantChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ExecutionVariants.SelectedItem is not VariantRow variant) return;
+        var r = variant.Result;
         var text = new StringBuilder();
         string Name(string id) => document!.Currencies.First(c => c.Id == id).Name;
-        text.AppendLine(r.Conditional ? "Прибыль при исполнении своих заявок" : "Расчёт по встречным заявкам");
+        text.AppendLine($"Начать с {r.StartingAmount:N0} {Name(r.Legs[0].From)}. {ExecutionLabel(r)}.");
         foreach (var (leg, index) in r.Legs.Select((l, i) => (l, i)))
             text.AppendLine($"{index + 1}. Отдать {leg.Spent:N0} {Name(leg.From)} → получить {leg.Received:N0} {Name(leg.To)}; золото {leg.Gold?.ToString("N0") ?? "неизвестно"}; {(leg.Execution == LegExecution.Passive ? "своя заявка" : "встречные заявки")}");
         text.AppendLine($"Прибыль: {r.Profit:N0} {Name(r.Legs[0].From)} / {r.ProfitPercent:F2}%. Старейший снимок: {r.OldestCapture.LocalDateTime:T}.");
@@ -224,9 +234,19 @@ public partial class MainWindow : Window
     }
 
     private void Error(Exception ex) => SetOverlayStatus("Проверь", "Ошибка: " + ex.Message);
-    private sealed class ResultRow(RouteResult result, WorkspaceDocument document)
+    private static string ExecutionLabel(RouteResult result) => string.Join(" → ", result.Legs.Select(l =>
+        l.Execution == LegExecution.Passive ? "своя заявка" : "встречная заявка"));
+
+    private sealed class VariantRow(RouteResult result, WorkspaceDocument document)
     {
         public RouteResult Result { get; } = result;
+        public string Label => $"{document.Currencies.First(c => c.Id == Result.Legs[0].From).Name}: {ExecutionLabel(Result)} · {Result.ProfitPercent:+0.##;-0.##;0}%";
+    }
+
+    private sealed class ResultRow(RouteGroup group, WorkspaceDocument document)
+    {
+        public RouteGroup Group { get; } = group;
+        public RouteResult Result => Group.Preferred;
         public string Route => string.Join(" → ", Result.Legs.Select(l => Name(l.From)).Append(Name(Result.Legs[^1].To)));
         public long Input => Result.StartingAmount;
         public long Output => Result.ReturnedAmount;
@@ -234,7 +254,7 @@ public partial class MainWindow : Window
         public string ProfitColor => Result.Profit > 0 ? "#10B981" : Result.Profit < 0 ? "#EF4444" : "#94A3B8";
         public string Amounts => $"Нужно {Input:N0} {Name(Result.Legs[0].From)} → {Output:N0} · золото {Gold}";
         public string Gold => Result.Gold?.ToString("N0") ?? "неизвестно";
-        public string Status => $"{(Result.Conditional ? "При исполнении своих заявок" : "По встречным заявкам")} · {Result.ProfitPercent:+0.##;-0.##;0}%\nСнимок {Result.OldestCapture.LocalDateTime:dd.MM HH:mm:ss}";
+        public string Status => $"{ExecutionLabel(Result)} · {Result.ProfitPercent:+0.##;-0.##;0}%\nВариантов: {Group.Variants.Count} · {Result.OldestCapture.LocalDateTime:dd.MM HH:mm:ss}";
         private string Name(string id) => document.Currencies.First(c => c.Id == id).Name;
     }
 }

@@ -104,21 +104,39 @@ public sealed class RouteSearch
                 else if (reason is not null) notices.Add(reason);
                 return;
             }
-            // Without a wallet filter, show the smallest complete trade. If the
-            // user requested profit thresholds, advance at output-quantity changes.
+            // A tiny complete trade can lose money to integer rounding even
+            // when a larger position is profitable. Prefer the first profitable
+            // size; retain the smallest complete trade if no such size is found.
             var candidate = minimum.Value;
+            RouteResult? fallback = null;
+            var canImprove = path.Aggregate(1d, (rate, quote) => rate * (double)quote.Levels.Max(l => l.Rate)) > 1d;
             for (var attempt = 0; attempt < 4096; attempt++)
             {
                 if (++evaluations > 100_000) { truncated = true; return; }
                 cancellationToken.ThrowIfCancellationRequested();
                 var evaluation = Evaluate(path, candidate, currencies, options);
-                if (evaluation.Result is { } result) { results.Add(result); return; }
-                if (evaluation.StopGrowing) { if (evaluation.Reason is { } reason) notices.Add(reason); return; }
-                if (evaluation.Received == long.MaxValue) return;
+                if (evaluation.Result is { } result)
+                {
+                    if (result.Profit > 0 || !canImprove) { results.Add(result); return; }
+                    fallback ??= result;
+                }
+                if (evaluation.StopGrowing || !canImprove)
+                {
+                    if (fallback is not null) results.Add(fallback);
+                    else if (evaluation.Reason is { } reason) notices.Add(reason);
+                    return;
+                }
+                if (evaluation.Received == long.MaxValue) { if (fallback is not null) results.Add(fallback); return; }
                 var next = StartingAmountForOutput(path, evaluation.Received + 1, options.MaximumPassiveReceive);
-                if (next is null) { if (evaluation.Reason is { } reason) notices.Add(reason); return; }
+                if (next is null)
+                {
+                    if (fallback is not null) results.Add(fallback);
+                    else if (evaluation.Reason is { } reason) notices.Add(reason);
+                    return;
+                }
                 candidate = Math.Max(candidate + 1, next.Value);
             }
+            if (fallback is not null) results.Add(fallback);
             notices.Add("Для части связок подбор минимального объёма остановлен по вычислительному лимиту; результат поиска неполный.");
             sizingTruncated = true;
         }
