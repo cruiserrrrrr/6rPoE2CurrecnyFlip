@@ -19,6 +19,7 @@
      </StackPanel>
     </Border>
     <StackPanel Grid.Column="1" Orientation="Horizontal">
+     <Button Name="PriceCheckButton" Content="⌕" Click="PriceCheckClick" Style="{StaticResource IconButton}" ToolTip="Цена предмета · Ctrl+D в игре" AutomationProperties.Name="Цена предмета"/>
      <Button Name="SettingsButton" Style="{StaticResource IconButton}" Click="SettingsClick" ToolTip="Настройки и управление" AutomationProperties.Name="Настройки">
       <Path Width="16" Height="16" Stretch="Uniform" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.5" Data="M 8,5 A 3,3 0 1 1 7.99,5 M 6,1 L 10,1 11,4 14,4 16,7 14,10 14,13 11,15 8,14 5,15 2,13 2,10 0,7 2,4 5,4 Z"/>
      </Button>

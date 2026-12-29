@@ -1,0 +1,30 @@
+Item Class: Helmets
+Rarity: Rare
+Oblivion Glance
+Masked Greathelm
+--------
+Quality: +20% (augmented)
+Armour: 1373 (augmented)
+--------
+Requires: Level 70, 99 Str
+--------
+Sockets: S 
+--------
+Item Level: 82
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+--------
+{ Prefix Modifier "Impregnable" (Tier: 1) — Armour }
+100(92-100)% increased Armour
+{ Desecrated Prefix Modifier "Robust" (Tier: 5) — Life }
++88(80-99) to maximum Life
+{ Prefix Modifier "Encased" (Tier: 2) — Armour }
++184(160-190) to Armour
+{ Fractured Suffix Modifier "of Padding" (Tier: 2) — Armour, Elemental }
++33(32-37)% of Armour also applies to Elemental Damage
+{ Suffix Modifier "of Ephij" (Tier: 1) — Elemental, Lightning, Resistance }
++44(41-45)% to Lightning Resistance
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++34(31-35)% to Fire Resistance
+--------
+Fractured Item

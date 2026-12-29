@@ -1,0 +1,31 @@
+Item Class: Two Hand Maces
+Rarity: Unique
+Shyaba
+Temple Maul
+--------
+Physical Damage: 69-142 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.80 (augmented)
+--------
+Requires: Level 28, 89 (augmented) Str, 120 (augmented) Dex
+--------
+Sockets: S S S 
+--------
+Item Level: 58
+--------
+{ Unique Modifier }
++50 Dexterity Requirement
+{ Unique Modifier }
+-15 Strength Requirement
+{ Unique Modifier — Damage, Physical, Attack }
+115(80-120)% increased Physical Damage
+{ Unique Modifier — Attack, Speed }
+50% increased Attack Speed
+{ Unique Modifier }
+22(15-25)% increased Light Radius
+{ Unique Modifier — Attack }
+Always Hits — Unscalable Value
+--------
+Be not deceived by the treachery of men.
+--------
+Corrupted

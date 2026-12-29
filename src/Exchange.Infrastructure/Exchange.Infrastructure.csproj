@@ -3,5 +3,6 @@
     <ProjectReference Include="../Exchange.Core/Exchange.Core.csproj" />
     <EmbeddedResource Include="Data/currency-names.json" LogicalName="currency-names.json" />
     <EmbeddedResource Include="Data/currency-assets.json" LogicalName="currency-assets.json" />
+    <EmbeddedResource Include="Data/trade-catalog.json.gz" LogicalName="trade-catalog.json.gz" />
   </ItemGroup>
 </Project>

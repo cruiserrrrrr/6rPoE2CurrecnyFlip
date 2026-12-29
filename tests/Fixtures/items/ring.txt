@@ -1,0 +1,24 @@
+Item Class: Rings
+Rarity: Rare
+Phoenix Grasp
+Sapphire Ring
+--------
+Requires: Level 54
+--------
+Item Level: 79
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++24(20-30)% to Cold Resistance
+--------
+{ Prefix Modifier "Rotund" (Tier: 2) — Life }
++105(100-119) to maximum Life
+{ Prefix Modifier "Gentian" (Tier: 5) — Mana }
++99(90-104) to maximum Mana
+{ Desecrated Prefix Modifier "Amanamu's" (Tier: 1) }
+Remnants you create have 11(8-15)% increased effect
+{ Suffix Modifier "of Exile" (Tier: 2) — Chaos, Resistance }
++23(20-23)% to Chaos Resistance
+{ Suffix Modifier "of the Rainbow" (Tier: 1) — Elemental, Fire, Cold, Lightning, Resistance }
++16(15-16)% to all Elemental Resistances
+{ Crafted Suffix Modifier "of the Maelstrom" (Tier: 3) — Elemental, Lightning, Resistance }
++34(31-35)% to Lightning Resistance

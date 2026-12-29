@@ -19,7 +19,7 @@ public partial class MainWindow
 
     private async Task CaptureGameAsync()
     {
-        if (captureBusy || updateRestarting) return;
+        if (captureBusy || itemBusy || updateRestarting) return;
         captureBusy = true;
         try
         {
@@ -36,7 +36,7 @@ public partial class MainWindow
 
     private async void ImageOcrClick(object sender, RoutedEventArgs e)
     {
-        if (captureBusy || updateRestarting) return;
+        if (captureBusy || itemBusy || updateRestarting) return;
         var picker = new OpenFileDialog { Filter = "Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
         if (picker.ShowDialog(this) != true) return;
         captureBusy = true;

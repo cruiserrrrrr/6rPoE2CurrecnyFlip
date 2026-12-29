@@ -1,0 +1,41 @@
+Item Class: Two Hand Swords
+Rarity: Rare
+You cannot use this item. Its stats will be ignored
+--------
+Honour Thirst
+Khanda
+--------
+Quality: +20% (augmented)
+Physical Damage: 357-631 (augmented)
+Fire Damage: 57-87 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.20
+--------
+Requires: Level 77, 156 (augmented) Str, 110 (augmented) Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+40% increased Physical Damage (rune)
+--------
+{ Implicit Modifier }
+Breaks 114(100-150) Armour on Hit
+--------
+Grants Skill: Level 17 Blood Pool
+--------
+{ Prefix Modifier "Incinerating" (Tier: 4) — Damage, Elemental, Fire, Attack }
+Adds 57(51-64) to 87(77-98) Fire Damage
+{ Prefix Modifier "Cruel" (Tier: 3) — Damage, Physical, Attack }
+152(135-154)% increased Physical Damage
+{ Prefix Modifier "Razor-sharp" (Tier: 3) — Damage, Physical, Attack }
+Adds 30(21-32) to 47(36-54) Physical Damage
+{ Fractured Suffix Modifier "of Blood" (Tier: 1) }
+Your Sand Disks are Vampiric — Unscalable Value
+Trigger Blood Pool when your Sand Disks expire — Unscalable Value
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of Battle" (Tier: 2) — Attack }
++4 to Level of all Melee Skills
+--------
+Fractured Item

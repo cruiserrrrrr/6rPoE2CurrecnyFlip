@@ -3,3 +3,5 @@ Currency icons: https://www.pathofexile.com/api/trade2/data/static
 Additional item icons: https://poe.ninja/poe2/
 Item identities: https://repoe-fork.github.io/poe2/base_items.json
 Used to identify in-game currencies. These assets are not covered by 6rFlip's MIT license.
+
+Trade item and stat definitions: https://www.pathofexile.com/api/trade2/data/

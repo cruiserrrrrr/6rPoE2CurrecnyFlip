@@ -8,6 +8,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Exchange.Core;
 using Exchange.Infrastructure;
+using Exchange.Infrastructure.Items;
+using Exchange.Desktop.Capture;
 
 namespace Exchange.Desktop;
 
@@ -142,10 +144,11 @@ internal static class UiDiagnostics
             await CaptureAsync(main, Path.Combine(directory, "overlay-updates.png"));
             AssertVisible(main.CheckUpdateButton, main);
             AssertVisible(main.InstallZipButton, main);
+            await CheckPriceOverlay(main, game, directory);
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-single-copy-chord", "price-item-fixtures" }
             }));
             return 0;
         }
@@ -284,6 +287,70 @@ internal static class UiDiagnostics
         if (OverlayWindowController.GetForegroundWindow() != foreground || main.DiagnosticHistoryStarted)
             throw new InvalidOperationException("History update changed focus or enabled network diagnostics.");
         main.Height = 692;
+    }
+
+    private static async Task CheckPriceOverlay(MainWindow main, Window game, string directory)
+    {
+        main.Hide(); game.Activate(); await Idle(game);
+        var focus = OverlayWindowController.GetForegroundWindow();
+        var catalog = TradeCatalog.Bundled;
+        var pending = new Queue<TaskCompletionSource<TradeSearchResult>>();
+        var price = new PriceCheckWindow((_, _, _) => { var next = new TaskCompletionSource<TradeSearchResult>(); pending.Enqueue(next); return next.Task; }, diagnostics: true)
+        { Left = game.Left + 20, Top = game.Top + 20 };
+        price.Present();
+        foreach (var name in new[] { "shyaba", "gloves", "helmet", "khanda", "headhunter", "ring", "flask" })
+        {
+            var parsed = ItemTextParser.Parse(File.ReadAllText("tests/Fixtures/items/" + name + ".txt"));
+            price.LoadItem(parsed, catalog, catalog.Leagues[0]);
+            var request = price.ReadSearch();
+            if (parsed.Rarity == "unique" && request.Name != parsed.Name) throw new InvalidOperationException("Unique item name is missing from query.");
+            await Idle(price);
+            if (price.FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo") != parsed.Modifiers.Count)
+                throw new InvalidOperationException("Price card lost item modifiers: " + name);
+        }
+        var ring = ItemTextParser.Parse(File.ReadAllText("tests/Fixtures/items/ring.txt"));
+        price.LoadItem(ring, catalog, catalog.Leagues[0]);
+        await CaptureAsync(price, Path.Combine(directory, "price-item-properties.png"));
+        var edge = price.MainCard.TranslatePoint(new Point(price.MainCard.ActualWidth, 0), price).X;
+        var rail = price.ValuesSidebar.TranslatePoint(new Point(0, 0), price).X;
+        if (rail < edge + 7) throw new InvalidOperationException("Value sidebar is inside the main card.");
+        var life = price.FilterRows.Single(r => r.Id == "pseudo.pseudo_total_life");
+        life.Toggle.IsChecked = true; life.Minimum.Text = "100"; life.Maximum.Text = "120";
+        var query = price.ReadSearch();
+        if (!query.Stats.Any(s => s.Id == life.Id && s.Range == new TradeRange(100, 120))) throw new InvalidOperationException("Pseudo value edits were not included in query.");
+        life.View.BringIntoView(); await Idle(price);
+        var field = life.Minimum.TranslatePoint(new Point(0, 0), price);
+        var label = life.Toggle.TranslatePoint(new Point(0, 0), price);
+        if (field.X <= edge || Math.Abs(field.Y + life.Minimum.ActualHeight / 2 - label.Y - life.Toggle.ActualHeight / 2) > 3)
+            throw new InvalidOperationException("Modifier and external values are not aligned.");
+        await CaptureAsync(price, Path.Combine(directory, "price-pseudo-sidebar.png"));
+        life.Toggle.IsChecked = false; life.Minimum.Text = "not a number";
+        if (price.ReadSearch().Stats.Any(s => s.Id == life.Id)) throw new InvalidOperationException("Disabled invalid values still filter search.");
+        life.Toggle.IsChecked = true;
+        try { price.ReadSearch(); throw new InvalidOperationException("Invalid values were accepted."); } catch (InvalidDataException) { }
+        life.Toggle.IsChecked = false;
+        var first = price.SearchAsync();
+        var firstResponse = pending.Dequeue();
+        price.ApplyProfile(0);
+        var second = price.SearchAsync();
+        var secondResponse = pending.Dequeue();
+        TradeSearchResult Result(string id, decimal amount) => new(id, catalog.Leagues[0], 3,
+            Enumerable.Range(1, 3).Select(i => new TradeListing(i.ToString(), "Phoenix Grasp", "Sapphire Ring", amount, "divine", "Seller " + i, DateTimeOffset.UtcNow, 79, "105 to maximum Life")).ToArray(),
+            [new("divine", 3, amount, amount, amount)], DateTimeOffset.UtcNow);
+        secondResponse.SetResult(Result("current", 5)); await second;
+        firstResponse.SetResult(Result("stale", 999)); await first;
+        if (!price.Estimate.Text.Contains("5 div") || price.Estimate.Text.Contains("999")) throw new InvalidOperationException("Stale price response replaced the new result.");
+        price.Height = price.MinHeight; await Idle(price);
+        AssertVisible(price.SearchButton, price); AssertVisible(price.BrowserButton, price); AssertVisible(price.Listings, price);
+        price.PropertyScroll.ScrollToTop();
+        await CaptureAsync(price, Path.Combine(directory, "price-compact-results.png"));
+        if (OverlayWindowController.GetForegroundWindow() != focus || price.ShowActivated || !price.AllowsTransparency)
+            throw new InvalidOperationException("Price overlay stole game focus.");
+        var keys = ItemClipboard.CopyInputs();
+        if (keys.Length != 6 || keys.Count(k => k.Data.Keyboard.VirtualKey == 0x43 && k.Data.Keyboard.Flags == 0) != 1 ||
+            keys.Take(3).Any(k => k.Data.Keyboard.Flags != 0) || keys.Skip(3).Any(k => k.Data.Keyboard.Flags != 2))
+            throw new InvalidOperationException("Price hotkey no longer sends exactly one copy chord.");
+        price.Close();
     }
 
     private static Task Idle(FrameworkElement element) => element.Dispatcher.InvokeAsync(() => element.UpdateLayout(), DispatcherPriority.ApplicationIdle).Task;

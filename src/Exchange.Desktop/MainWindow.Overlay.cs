@@ -69,6 +69,7 @@ public partial class MainWindow
 
     private void ShowOverlay()
     {
+        priceCheck?.Hide();
         overlay?.ShowWithoutActivation();
         if (overlay is null) Show();
     }
@@ -78,6 +79,7 @@ public partial class MainWindow
         try
         {
             Hide();
+            priceCheck?.Hide();
             OverlayWindowController.FlushHiddenWindow();
             return capture();
         }

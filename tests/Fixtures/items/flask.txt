@@ -1,0 +1,19 @@
+Item Class: Life Flasks
+Rarity: Magic
+Substantial Transcendent Life Flask of the Constant
+--------
+Quality: +20% (augmented)
+Recovers 1653 (augmented) Life over 4 Seconds
+Consumes 10 of 75 Charges on use
+Currently has 75 Charges
+--------
+Requires: Level 50
+--------
+Item Level: 54
+--------
+{ Prefix Modifier "Substantial" (Tier: 4) }
+64(61-65)% increased Amount Recovered
+{ Suffix Modifier "of the Constant" (Tier: 6) }
+25(23-30)% increased Charges gained
+--------
+Right click to drink. Can only hold charges while in belt. Refill at Wells or by killing monsters.

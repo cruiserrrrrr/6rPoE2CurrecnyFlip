@@ -1,0 +1,32 @@
+Item Class: Gloves
+Rarity: Rare
+Woe Hand
+Steelmail Gauntlets
+--------
+Quality: +14% (augmented)
+Armour: 138 (augmented)
+Evasion Rating: 126 (augmented)
+--------
+Requires: Level 65, 44 Str, 44 Dex
+--------
+Sockets: S 
+--------
+Item Level: 82
+--------
+50% increased Glory generation (rune)
+--------
+{ Prefix Modifier "Scorching" (Tier: 4) — Damage, Elemental, Fire, Attack }
+Adds 16(11-16) to 25(21-26) Fire damage to Attacks
+{ Prefix Modifier "Virile" (Tier: 2) — Life }
++132(120-139) to maximum Life
+{ Desecrated Prefix Modifier "Aggressor's" (Tier: 2) — Life, Armour, Evasion }
+36(33-38)% increased Armour and Evasion
++40(33-41) to maximum Life
+{ Suffix Modifier "of the Drought" (Tier: 2) — Mana, Physical, Attack }
+Leech 7.28(7-7.9)% of Physical Attack Damage as Mana
+{ Suffix Modifier "of Dueling" (Tier: 1) — Attack }
++2 to Level of all Melee Skills
+{ Suffix Modifier "of Padding" (Tier: 2) — Armour, Elemental }
++35(32-37)% of Armour also applies to Elemental Damage
+--------
+Corrupted

@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="../Fixtures/items/*.txt" Link="ItemFixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/Exchange.Infrastructure/Exchange.Infrastructure.csproj" />
   </ItemGroup>
 

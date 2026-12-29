@@ -31,7 +31,7 @@ public partial class MainWindow : Window
         if (diagnosticMode) return;
         SourceInitialized += (_, _) =>
         {
-            try { hotkey = new GlobalHotKey(this, async () => await CaptureGameAsync(), message => StatusLabel.Text = message); }
+            try { hotkey = new GlobalHotKey(this, async () => await CaptureGameAsync(), message => StatusLabel.Text = message, async () => await PriceHoveredItemAsync()); }
             catch (Exception ex) { Error(ex); }
         };
         Loaded += async (_, _) =>
@@ -43,7 +43,7 @@ public partial class MainWindow : Window
             catch (Exception ex) { StatusLabel.Text = "Не удалось загрузить сохранённые стаканы: " + ex.Message; }
             await StartAutomationAsync();
         };
-        Closed += (_, _) => { search?.Cancel(); hotkey?.Dispose(); };
+        Closed += (_, _) => { itemLifetime.Cancel(); search?.Cancel(); hotkey?.Dispose(); };
     }
 
     internal IReadOnlyList<RouteResult> DiagnosticRoutes => ResultsGrid.Items.OfType<ResultRow>().SelectMany(r => r.Group.Variants).ToArray();

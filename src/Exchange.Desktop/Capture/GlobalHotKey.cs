@@ -9,6 +9,9 @@ internal sealed class GlobalHotKey : IDisposable
 {
     private readonly HwndSource source;
     private readonly Action pressed;
+    private readonly Action? itemPressed;
+    private const int ItemId = 0x6F02;
+    private bool itemRegistered;
     private const int Id = 0x6F01;
     private readonly WinEventCallback foregroundChanged;
     private readonly Action<string> warning;
@@ -16,9 +19,10 @@ internal sealed class GlobalHotKey : IDisposable
     private bool registered;
     private bool disposed;
 
-    public GlobalHotKey(Window window, Action pressed, Action<string> warning)
+    public GlobalHotKey(Window window, Action pressed, Action<string> warning, Action? itemPressed = null)
     {
         this.pressed = pressed;
+        this.itemPressed = itemPressed;
         this.warning = warning;
         source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle)!;
         foregroundChanged = (_, _, _, _, _, _, _) => source.Dispatcher.BeginInvoke(UpdateRegistration);
@@ -33,6 +37,11 @@ internal sealed class GlobalHotKey : IDisposable
         if (disposed) return;
         var inGame = GameWindow.IsGame(GetForegroundWindow());
         if (!inGame) { Unregister(); return; }
+        if (itemPressed is not null && !itemRegistered)
+        {
+            itemRegistered = RegisterHotKey(source.Handle, ItemId, 0x4002, 0x44);
+            if (!itemRegistered) warning("Ctrl+D уже занят другим приложением.");
+        }
         if (registered) return;
         // Alt is already held to expose both sides of the exchange tooltip.
         // VK_V also selects the physical М key in the Russian layout. Outside
@@ -43,6 +52,7 @@ internal sealed class GlobalHotKey : IDisposable
     }
     private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (message == 0x0312 && wParam.ToInt32() == ItemId) { handled = true; if (GameWindow.IsGame(GetForegroundWindow())) itemPressed?.Invoke(); }
         if (message == 0x0312 && wParam.ToInt32() == Id) { handled = true; pressed(); }
         return IntPtr.Zero;
     }
@@ -56,6 +66,7 @@ internal sealed class GlobalHotKey : IDisposable
     }
     private void Unregister()
     {
+        if (itemRegistered) { UnregisterHotKey(source.Handle, ItemId); itemRegistered = false; }
         if (!registered) return;
         UnregisterHotKey(source.Handle, Id);
         registered = false;
