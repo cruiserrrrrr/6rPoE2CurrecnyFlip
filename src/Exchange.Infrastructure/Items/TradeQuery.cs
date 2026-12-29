@@ -8,7 +8,7 @@ public static class TradeQuery
     public static string Build(ItemSearch search, TradeCatalog catalog)
     {
         if (!catalog.Leagues.Contains(search.League)) throw new InvalidDataException("Выбери доступную лигу трейда.");
-        
+
         if (search.BaseType is { } type && !catalog.Items.Any(i => i.Type == type)) throw new InvalidDataException("База не найдена в каталоге трейда: " + type);
         if (search.Name is { } name && !catalog.Items.Any(i => i.Name == name && (search.BaseType is null || i.Type == search.BaseType))) throw new InvalidDataException("Название не найдено у этой базы. Для редких предметов используй базу, а не случайное имя.");
         var query = new Dictionary<string, object> { ["status"] = new { option = search.Status } };

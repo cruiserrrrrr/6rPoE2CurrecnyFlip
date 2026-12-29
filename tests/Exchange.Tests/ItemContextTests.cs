@@ -8,6 +8,8 @@ public sealed class ItemContextTests
 {
     [Theory]
     [InlineData("15% increased Attack Speed", "Two Hand Maces", "210067635", "681332047")]
+    [InlineData("20% increased Critical Hit Chance", "Two Hand Maces", "2375316951", "587431675")]
+    [InlineData("10 to all Attributes", "Two Hand Maces", "2897413282", "1379411836")]
     [InlineData("100 to Accuracy Rating", "Two Hand Maces", "691932474", "803737631")]
     [InlineData("100 to Armour", "Helmets", "3484657501", "809229260")]
     [InlineData("100% increased Armour", "Boots", "1062208444", "2866361420")]

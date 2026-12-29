@@ -318,6 +318,8 @@ internal static class UiDiagnostics
             var request = price.ReadSearch();
             if (parsed.Rarity == "unique" && request.Name != parsed.Name) throw new InvalidOperationException("Unique item name is missing from query.");
             await Idle(price);
+            foreach(var row in price.FilterRows.Where(r => r.Kind == "stat" && r.Group != "pseudo")) AssertVisible(row.Toggle, price);
+            await CaptureAsync(price, Path.Combine(directory, "price-fixture-" + name + ".png"));
             if (price.FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo") != parsed.Modifiers.Count)
                 throw new InvalidOperationException("Price card lost item modifiers: " + name);
         }
@@ -384,9 +386,11 @@ internal static class UiDiagnostics
         price.ShowListing(preview); await Idle(price);
         if (!price.ItemPreview.IsOpen || OverlayWindowController.GetForegroundWindow() != focus || pending.Count != 0)
             throw new InvalidOperationException("Listing preview requested data or stole focus.");
-        await CaptureAsync(price, Path.Combine(directory, "price-preview.png"));
+        await CaptureAsync(price.PreviewCard, Path.Combine(directory, "price-preview.png"));
         // A click in a numerical field must keep the overlay open; a real native
         // click on the game must dismiss it even if the game never lost focus.
+        await NativeInputDiagnostics.ClickAsync(price.HeaderHost.PointToScreen(new Point(price.HeaderHost.ActualWidth / 2, price.HeaderHost.ActualHeight / 2)));
+        if (!price.IsVisible) throw new InvalidOperationException("Clicking inside price check dismissed it.");
         price.HidePanel(); price.Present(); await Idle(price);
         price.ShowListing(preview);
         await NativeInputDiagnostics.ClickAsync(game.PointToScreen(new Point(game.ActualWidth - 30, game.ActualHeight / 2)));

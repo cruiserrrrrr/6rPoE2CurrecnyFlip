@@ -76,24 +76,40 @@ public partial class PriceCheckWindow : Window
         foreach (var mod in value.Modifiers)
         {
             var row = Add("stat", "", mod.Family, mod.Text, mod.Matches.FirstOrDefault()?.Value,
-                value.Rarity != "unique" && mod.Matches.Count > 0, matches: mod.Matches);
+                mod.Matches.Count > 0, matches: mod.Matches);
             row.Toggle.ToolTip = string.Join(" · ", new[] { mod.Family, mod.Affix is { } affix ? $"{(affix == "prefix" ? "P" : "S")}{mod.Tier}" : "" }.Where(t => t.Length > 0));
         }
-        var pseudo = ItemPseudoStats.Calculate(value, data);
-        if (pseudo.Count > 0) Heading();
-        var hidden = new StackPanel { Visibility = Visibility.Collapsed };
-        foreach (var (stat, index) in pseudo.Select((stat, index) => (stat, index)))
+        var pseudo = ItemPseudoStats.Calculate(value, data).OrderBy(s => s.Id switch
+        { "pseudo.pseudo_total_life" => 0, "pseudo.pseudo_total_elemental_resistance" => 1, "pseudo.pseudo_number_of_affix_mods" => 2, _ => 3 }).ToArray();
+        if (pseudo.Length > 0) Heading();
+        var pseudoRows = new List<ItemFilterRow>();
+        foreach (var stat in pseudo)
         {
             var row = Add("stat", stat.Id, "pseudo", stat.Text.Replace("#", Format(stat.Value)), stat.Value, false, matches: [stat]);
-            if (index >= 3) { RowsHost.Children.Remove(row.View); hidden.Children.Add(row.View); }
+            row.View.Visibility = pseudoRows.Count < 3 ? Visibility.Visible : Visibility.Collapsed;
+            pseudoRows.Add(row);
         }
-        if (hidden.Children.Count > 0)
+        if (pseudoRows.Count > 3)
         {
-            var toggle = new Button { Content = "Показать ещё " + hidden.Children.Count + " псевдомодов", FontSize = 11, MinHeight = 24, Padding = new(4), Background = Brushes.Transparent, BorderThickness = new(0), Margin = new(12, 2, 140, 2) };
-            toggle.Click += (_, _) => { hidden.Visibility = hidden.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; toggle.Content = hidden.Visibility == Visibility.Visible ? "Скрыть дополнительные псевдомоды" : "Показать ещё " + hidden.Children.Count + " псевдомодов"; FitContents(); };
-            RowsHost.Children.Add(toggle); RowsHost.Children.Add(hidden);
+            var page = 0; var count = (pseudoRows.Count + 2) / 3;
+            var pager = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(12, 2, 140, 2) };
+            var label = new TextBlock { FontSize = 10, Foreground = (Brush)FindResource("TextSecondary"), VerticalAlignment = VerticalAlignment.Center };
+            Button PageButton(string text, int direction)
+            {
+                var button = new Button { Content = text, FontSize = 12, MinHeight = 22, Padding = new(8, 2, 8, 2), Background = Brushes.Transparent, BorderThickness = new(0), ToolTip = direction < 0 ? "Предыдущие псевдомоды" : "Следующие псевдомоды" };
+                button.Click += (_, _) => { page = (page + direction + count) % count; RenderPage(); };
+                return button;
+            }
+            void RenderPage()
+            {
+                for (var index = 0; index < pseudoRows.Count; index++) pseudoRows[index].View.Visibility = index / 3 == page ? Visibility.Visible : Visibility.Collapsed;
+                label.Text = $"Псевдомоды · {page + 1}/{count}";
+                FitContents();
+            }
+            pager.Children.Add(PageButton("‹", -1)); pager.Children.Add(label); pager.Children.Add(PageButton("›", 1));
+            RowsHost.Children.Add(pager); label.Text = $"Псевдомоды · 1/{count}";
         }
-        foreach (var flag in value.Flags.Where(f => data.PropertyKeys.Contains("misc_filters." + f.Key)))
+        foreach (var flag in value.Flags.Where(f => data.PropertyKeys.Contains("misc_filters." + f.Key) && (f.Key == "corrupted" || f.Key == "identified" && !f.Value || f.Key != "identified" && f.Value)))
             Add("flag", flag.Key, "misc_filters", (flag.Value ? "" : "Not ") + FlagLabel(flag.Key), null, flag.Key == "corrupted", selected: flag.Value ? "true" : "false");
         var unknown = value.Modifiers.Count(m => m.Matches.Count == 0);
         Status.Text = unknown == 0 ? "" : $"Не распознано модов: {unknown}";

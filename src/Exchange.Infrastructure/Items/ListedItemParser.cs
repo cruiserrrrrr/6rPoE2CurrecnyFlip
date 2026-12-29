@@ -47,6 +47,6 @@ public static class ListedItemParser
     }
     public static string Details(ListedItem item) => string.Join('\n', item.Properties.Select(p => p.Text).Concat(item.Modifiers.Select(p => p.Text)).Concat(item.Flags));
     private static string Text(JsonElement item, string key) => item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
-    private static int? Integer(JsonElement item, string key) => item.TryGetProperty(key, out var value) && value.TryGetInt32(out var number) ? number : null;
+    private static int? Integer(JsonElement item, string key) => item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) ? number : null;
     private static decimal? Number(string value) => decimal.TryParse(Regex.Match(value, @"[+-]?\d+(?:\.\d+)?").Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? number : null;
 }

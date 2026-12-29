@@ -19,6 +19,20 @@ public static class ItemStatContext
             var resolved = candidates.Where(c => c.Text.Contains(" (Local)", StringComparison.Ordinal) == useLocal).ToArray();
             if (resolved.Length > 0) return resolved;
         }
+        // These class-specific twins are not labelled "Local" by trade2.
+        foreach (var (first, second, useFirst) in new[]
+        {
+            ("2375316951", "587431675", weapon), // Weapon critical hit chance / global.
+            ("2897413282", "1379411836", weapon), // Weapon attributes / other equipment.
+        })
+        {
+            if (candidates.Any(c => c.Id.EndsWith(".stat_" + first, StringComparison.Ordinal)) && candidates.Any(c => c.Id.EndsWith(".stat_" + second, StringComparison.Ordinal)))
+                return candidates.Where(c => c.Id.EndsWith(".stat_" + (useFirst ? first : second), StringComparison.Ordinal)).ToArray();
+        }
+        // Body-armour rune Spirit has its own encoding; explicit Spirit can be
+        // encoded by either ID and is therefore retained as an alias group.
+        if (candidates.All(c => c.Family == "rune") && candidates.Any(c => c.Id.EndsWith(".stat_2704225257", StringComparison.Ordinal)) && candidates.Any(c => c.Id.EndsWith(".stat_3981240776", StringComparison.Ordinal)))
+            return candidates.Where(c => c.Id.EndsWith(itemClass == "Body Armours" ? ".stat_2704225257" : ".stat_3981240776", StringComparison.Ordinal)).ToArray();
         // Local Spirit scaling belongs to the base Spirit supplied by a sceptre.
         if (candidates.Any(c => c.Id.EndsWith(".stat_3984865854", StringComparison.Ordinal)) && candidates.Any(c => c.Id.EndsWith(".stat_1416406066", StringComparison.Ordinal)))
             return candidates.Where(c => c.Id.EndsWith(itemClass == "Sceptres" ? ".stat_3984865854" : ".stat_1416406066", StringComparison.Ordinal)).ToArray();
