@@ -33,9 +33,12 @@ internal sealed class OverlayWindowController : IDisposable
         hook = SetWinEventHook(3, 3, IntPtr.Zero, callback, 0, 0, 0);
         if (hook == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
         window.IsVisibleChanged += VisibilityChanged;
+        window.Loaded += WindowLoaded;
         timer.Tick += (_, _) => Refresh();
         timer.Start();
     }
+
+    private void WindowLoaded(object sender, RoutedEventArgs e) => Refresh();
 
     private void VisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
@@ -49,7 +52,7 @@ internal sealed class OverlayWindowController : IDisposable
         // Includes value fields, combo popups and owned file dialogs, but not
         // arbitrary windows merely sharing the application's process.
         for (var i = 0; target != IntPtr.Zero && i < 16; i++, target = GetWindow(target, 4))
-            if (panels.Contains(target)) return true;
+            if (panels.Contains(target) && IsWindowVisible(target)) return true;
         return false;
     }
 
@@ -105,7 +108,7 @@ internal sealed class OverlayWindowController : IDisposable
     internal void KeepOnScreen()
     {
         if (!GetWindowRect(handle, out var rect)) return;
-        var monitor = MonitorFromWindow(handle, 2);
+        var monitor = MonitorFromWindow(game != IntPtr.Zero && IsWindowVisible(game) && !IsIconic(game) ? game : handle, 2);
         var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
         if (!GetMonitorInfo(monitor, ref info)) return;
         var work = info.Work;
@@ -130,7 +133,7 @@ internal sealed class OverlayWindowController : IDisposable
     public void Dispose()
     {
         disposed = true;
-        timer.Stop(); window.IsVisibleChanged -= VisibilityChanged; panels.Remove(handle);
+        timer.Stop(); window.IsVisibleChanged -= VisibilityChanged; window.Loaded -= WindowLoaded; panels.Remove(handle);
         if (hook != IntPtr.Zero) { UnhookWinEvent(hook); hook = IntPtr.Zero; }
         GC.KeepAlive(callback);
     }
@@ -149,7 +152,6 @@ internal sealed class OverlayWindowController : IDisposable
     [StructLayout(LayoutKind.Sequential)] private struct MonitorInfo { public int Size; public NativeRect Monitor, Work; public uint Flags; }
     [DllImport("user32.dll")] internal static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ShowWindow(IntPtr handle, int command);
-    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint process);
     [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr module, WinEventCallback callback, uint process, uint thread, uint flags);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool UnhookWinEvent(IntPtr hook);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetWindowRect(IntPtr handle, out NativeRect rect);

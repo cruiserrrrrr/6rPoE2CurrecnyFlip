@@ -35,7 +35,7 @@ internal static class UiDiagnostics
             if (OverlayWindowController.GetForegroundWindow() != foreground)
                 throw new InvalidOperationException("Showing the overlay stole foreground focus.");
             if (main.WindowStyle != WindowStyle.None || !main.AllowsTransparency || main.ShowActivated || !main.Topmost)
-                throw new InvalidOperationException("Overlay window contract was lost.");
+                throw new InvalidOperationException($"Overlay contract: style={main.WindowStyle}, transparent={main.AllowsTransparency}, activate={main.ShowActivated}, topmost={main.Topmost}, visible={main.IsVisible}.");
             AssertVisible(main.SettingsButton, main);
             AssertVisible(main.StatusLabel, main);
             await CaptureAsync(main, Path.Combine(directory, "overlay-empty.png"));
