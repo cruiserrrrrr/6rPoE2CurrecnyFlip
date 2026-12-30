@@ -22,6 +22,7 @@ public partial class PriceCheckWindow : Window
     private ParsedItem? item;
     private string selectedLeague = "";
     private string availability = "securable";
+    private string initialSelection = "important";
     private GameClickDismissal? dismissal;
     private TradeSearchResult? result;
     private bool building;
@@ -48,6 +49,12 @@ public partial class PriceCheckWindow : Window
     internal void SetAvailability(string status)
     { if (availability == status) return; availability = status; Schedule(); }
 
+    internal void SetInitialSelection(string mode)
+    {
+        if (!PriceCheckPreferences.InitialSelectionOptions.Any(o => o.Id == mode)) throw new ArgumentOutOfRangeException(nameof(mode));
+        initialSelection = mode; // Only the next LoadItem applies this preference.
+    }
+
     internal void Present()
     { if (overlay is null) Show(); else overlay.ShowWithoutActivation(); overlay?.KeepOnScreen(); }
 
@@ -64,6 +71,7 @@ public partial class PriceCheckWindow : Window
     internal void LoadItem(ParsedItem value, TradeCatalog data, string? league)
     {
         Loading(""); building = true; item = value; catalog = data;
+        var selection = ItemInitialSelection.Select(value, data, initialSelection);
         selectedLeague = league ?? "";
         HeaderHost.Children.Clear();
         if (value.Rarity == "unique") Header("name", value.Name, value.Name, 16);
@@ -71,21 +79,22 @@ public partial class PriceCheckWindow : Window
         Header("base", value.BaseType, value.BaseType, 14);
         Header("rarity", CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value.Rarity), value.Rarity, 11);
         foreach (var property in value.Properties.Where(p => data.PropertyKeys.Contains(p.Group + "." + p.Id)))
-            Add("property", property.Id, property.Group, property.Label + ": " + Format(property.Value), property.Value, false);
+            Add("property", property.Id, property.Group, property.Label + ": " + Format(property.Value), property.Value, selection.Properties.Contains(property.Group + "." + property.Id));
         Heading();
-        foreach (var mod in value.Modifiers)
+        for (var index = 0; index < value.Modifiers.Count; index++)
         {
+            var mod = value.Modifiers[index];
             var row = Add("stat", "", mod.Family, mod.Text, mod.Matches.FirstOrDefault()?.Value,
-                mod.Matches.Count > 0, matches: mod.Matches);
+                selection.Modifiers.Contains(index), matches: mod.Matches);
             row.Toggle.ToolTip = string.Join(" · ", new[] { mod.Family, mod.Affix is { } affix ? $"{(affix == "prefix" ? "P" : "S")}{mod.Tier}" : "" }.Where(t => t.Length > 0));
         }
-        var pseudo = ItemPseudoStats.Calculate(value, data).OrderBy(s => s.Id switch
+        var pseudo = ItemPseudoStats.Calculate(value, data).OrderByDescending(s => selection.Pseudos.Contains(s.Id)).ThenBy(s => s.Id switch
         { "pseudo.pseudo_total_life" => 0, "pseudo.pseudo_total_elemental_resistance" => 1, "pseudo.pseudo_number_of_affix_mods" => 2, _ => 3 }).ToArray();
         if (pseudo.Length > 0) Heading();
         var pseudoRows = new List<ItemFilterRow>();
         foreach (var stat in pseudo)
         {
-            var row = Add("stat", stat.Id, "pseudo", stat.Text.Replace("#", Format(stat.Value)), stat.Value, false, matches: [stat]);
+            var row = Add("stat", stat.Id, "pseudo", stat.Text.Replace("#", Format(stat.Value)), stat.Value, selection.Pseudos.Contains(stat.Id), matches: [stat]);
             row.View.Visibility = pseudoRows.Count < 3 ? Visibility.Visible : Visibility.Collapsed;
             pseudoRows.Add(row);
         }
@@ -110,7 +119,8 @@ public partial class PriceCheckWindow : Window
             RowsHost.Children.Add(pager); label.Text = $"Псевдомоды · 1/{count}";
         }
         foreach (var flag in value.Flags.Where(f => data.PropertyKeys.Contains("misc_filters." + f.Key) && (f.Key == "corrupted" || f.Key == "identified" && !f.Value || f.Key != "identified" && f.Value)))
-            Add("flag", flag.Key, "misc_filters", (flag.Value ? "" : "Not ") + FlagLabel(flag.Key), null, flag.Key == "corrupted", selected: flag.Value ? "true" : "false");
+            Add("flag", flag.Key, "misc_filters", (flag.Value ? "" : "Not ") + FlagLabel(flag.Key), null,
+                flag.Key == "corrupted" || flag.Key == "sanctified" && flag.Value, selected: flag.Value ? "true" : "false");
         var unknown = value.Modifiers.Count(m => m.Matches.Count == 0);
         Status.Text = unknown == 0 ? "" : $"Не распознано модов: {unknown}";
         building = false; SearchButton.IsEnabled = true;
@@ -221,11 +231,10 @@ public partial class PriceCheckWindow : Window
     internal void ApplyProfile(int profile)
     {
         building = true;
-        foreach (var row in FilterRows.Where(r => r.Kind == "stat"))
+        foreach (var row in FilterRows.Where(r => r.Kind is "stat" or "property"))
         {
             if (profile == 0) row.Toggle.IsChecked = false;
-            if (profile == 1) row.Toggle.IsChecked = row.Group != "pseudo" && row.SelectedMatch is not null;
-            if (row.SelectedMatch?.Value is { } value && (profile == 1 || profile == 2 && row.Enabled))
+            if (row.Original is { } value && row.Enabled && profile is 1 or 2)
             { var delta = profile == 2 ? Math.Abs(value) * .1m : 0; row.Minimum.Text = Format(value - delta); }
         }
         building = false; Schedule();
@@ -252,7 +261,7 @@ public partial class PriceCheckWindow : Window
     { var opacity = Opacity; Opacity = .55; try { DragMove(); } catch (InvalidOperationException) { } finally { Opacity = opacity; overlay?.KeepOnScreen(); } }
     private void ResizePanel(object sender, DragDeltaEventArgs e)
     { Width = Math.Max(MinWidth, Width + e.HorizontalChange); Height = Math.Max(MinHeight, Height + e.VerticalChange); Dispatcher.BeginInvoke(FitContents); overlay?.KeepOnScreen(); }
-    private static string FlagLabel(string key) => key switch { "corrupted" => "Corrupted", "identified" => "Identified", "mirrored" => "Mirrored", "fractured_item" => "Fractured item", _ => key };
+    private static string FlagLabel(string key) => key switch { "corrupted" => "Corrupted", "sanctified" => "Sanctified", "identified" => "Identified", "mirrored" => "Mirrored", "fractured_item" => "Fractured item", _ => key };
     private static string Format(decimal? number) => number?.ToString("0.########", CultureInfo.InvariantCulture) ?? "";
     private void ListingEnter(object sender, MouseEventArgs e)
     { if (sender is FrameworkElement { DataContext: ListingRow row }) ShowListing(row.Listing); }

@@ -14,16 +14,20 @@ public partial class MainWindow
     private void InitializePricePreferences(bool diagnostics)
     {
         loadingPricePreferences = true;
+        var preferences = diagnostics ? new PriceCheckPreferences() : PriceCheckPreferences.Load(PricePreferencesPath);
         ListingAvailability.ItemsSource = PriceCheckPreferences.AvailabilityOptions;
-        ListingAvailability.SelectedValue = diagnostics ? "securable" : PriceCheckPreferences.Load(PricePreferencesPath).Availability;
+        ListingAvailability.SelectedValue = preferences.Availability;
+        InitialModSelection.ItemsSource = PriceCheckPreferences.InitialSelectionOptions;
+        InitialModSelection.SelectedValue = preferences.InitialSelection;
         loadingPricePreferences = false;
     }
     private void ListingAvailabilityChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (loadingPricePreferences || ListingAvailability.SelectedValue is not string status) return;
+        if (loadingPricePreferences || ListingAvailability.SelectedValue is not string status || InitialModSelection.SelectedValue is not string selection) return;
         priceCheck?.SetAvailability(status);
-        try { new PriceCheckPreferences(status).Save(PricePreferencesPath); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusLabel.Text = "Не удалось сохранить настройку лотов: " + ex.Message; }
+        priceCheck?.SetInitialSelection(selection);
+        try { new PriceCheckPreferences(status, selection).Save(PricePreferencesPath); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusLabel.Text = "Не удалось сохранить настройки прайсчека: " + ex.Message; }
     }
     private HttpClient? itemHttp;
     private ItemTradeClient? itemClient;
@@ -38,6 +42,7 @@ public partial class MainWindow
         itemClient = new(itemHttp);
         priceCheck = new(itemClient.SearchAsync) { Left = Left, Top = Top, Opacity = OpacitySlider.Value };
         priceCheck.SetAvailability(ListingAvailability.SelectedValue as string ?? "securable");
+        priceCheck.SetInitialSelection(InitialModSelection.SelectedValue as string ?? "important");
         priceCheck.ReturnToExchange += ShowOverlay;
         Closed += (_, _) => { itemLifetime.Cancel(); priceCheck.Close(); itemHttp.Dispose(); };
         return priceCheck;

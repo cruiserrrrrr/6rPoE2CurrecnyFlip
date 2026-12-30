@@ -317,6 +317,13 @@ internal static class UiDiagnostics
             price.LoadItem(parsed, catalog, catalog.Leagues[0]);
             var request = price.ReadSearch();
             if (parsed.Rarity == "unique" && request.Name != parsed.Name) throw new InvalidOperationException("Unique item name is missing from query.");
+            if (parsed.Rarity == "unique" && request.Stats.Count != 0) throw new InvalidOperationException("Initial unique query requires every roll.");
+            if (name == "gloves" && (request.Stats.Count != 3 || !request.Stats.Any(s => s.Id == "pseudo.pseudo_total_life" && s.Range.Min == 172)))
+                throw new InvalidOperationException("Initial glove search does not use the three important conditions.");
+            if (name == "ring" && (request.Stats.Count != 3 || request.Stats.Any(s => !s.Id.StartsWith("pseudo."))))
+                throw new InvalidOperationException("Initial ring search duplicates resistance and life totals.");
+            if (name == "khanda" && (request.Properties.SingleOrDefault()?.Id != "pdps" || request.Stats.Count(s => s.Id.StartsWith("fractured.")) != 2))
+                throw new InvalidOperationException("Initial weapon search lost its DPS or fractured affix.");
             foreach (var row in price.FilterRows.Where(r => r.Original is not null))
             {
                 if (row.Maximum.Text.Length != 0 || row.Range() != new TradeRange(row.Original))
@@ -352,6 +359,7 @@ internal static class UiDiagnostics
         price.SetAvailability("securable");
         var ring = ItemTextParser.Parse(File.ReadAllText("tests/Fixtures/items/ring.txt"));
         price.LoadItem(ring, catalog, catalog.Leagues[0]);
+        CheckPriceSelectionModes(price, ring, catalog);
         await CaptureAsync(price, Path.Combine(directory, "price-item-properties.png"));
         var edge = price.MainCard.TranslatePoint(new Point(price.MainCard.ActualWidth, 0), price).X;
         var rail = price.ValuesSidebar.TranslatePoint(new Point(0, 0), price).X;
@@ -455,10 +463,34 @@ internal static class UiDiagnostics
         armour.Toggle.IsChecked = false; armour.Toggle.IsChecked = true;
         Check(35, 40);
         price.ApplyProfile(2); Check(31.5m, 40);
-        price.ApplyProfile(0); price.ApplyProfile(1); Check(35, 40);
+        price.ApplyProfile(0); price.ApplyProfile(1);
+        if (price.ReadSearch().Stats.Count != 0 || price.ReadSearch().Properties.Count != 0)
+            throw new InvalidOperationException("Minimum profile re-enabled manually disabled filters.");
+        armour.Toggle.IsChecked = true; price.ApplyProfile(1); Check(35, 40);
         armour.Maximum.Text = ""; Check(35, null);
         using var defaults = JsonDocument.Parse(TradeQuery.Build(price.ReadSearch(), catalog));
         AssertNoMaximum(defaults.RootElement);
+    }
+
+    private static void CheckPriceSelectionModes(PriceCheckWindow price, ParsedItem ring, TradeCatalog catalog)
+    {
+        var life = price.FilterRows.Single(r => r.Id == "pseudo.pseudo_total_life");
+        life.SetRange(90, 150);
+        var resistance = price.FilterRows.Single(r => r.Id == "pseudo.pseudo_total_elemental_resistance");
+        resistance.Toggle.IsChecked = false;
+        var manualQuery = TradeQuery.Build(price.ReadSearch(), catalog);
+        price.SetInitialSelection("all");
+        if (TradeQuery.Build(price.ReadSearch(), catalog) != manualQuery)
+            throw new InvalidOperationException("Changing the initial selection overwrote the current manual filters.");
+        price.LoadItem(ring, catalog, catalog.Leagues[0]);
+        if (price.FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo" && r.Enabled) != ring.Modifiers.Count || price.ReadSearch().Stats.Any(s => s.Id.StartsWith("pseudo.")))
+            throw new InvalidOperationException("All-mods preference did not apply to the next item.");
+        price.SetInitialSelection("manual"); price.LoadItem(ring, catalog, catalog.Leagues[0]);
+        if (price.ReadSearch().Stats.Count != 0 || price.ReadSearch().Properties.Count != 0 || price.ReadSearch().BaseType != ring.BaseType || price.ReadSearch().Rarity != "rare")
+            throw new InvalidOperationException("Manual mode lost item identity or enabled numeric filters.");
+        price.SetInitialSelection("important"); price.LoadItem(ring, catalog, catalog.Leagues[0]);
+        if (price.ReadSearch().Stats.Count != 3 || price.ReadSearch().Stats.Any(s => s.Range.Max is not null))
+            throw new InvalidOperationException("Initial selection was not restored for the next item.");
     }
 
     private static async Task CheckGameLifecycle(MainWindow main, Window game)
