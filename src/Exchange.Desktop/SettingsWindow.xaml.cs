@@ -65,7 +65,7 @@ public partial class SettingsWindow : Window
     private void CloseClick(object sender, RoutedEventArgs e) => HidePanel();
     private void SettingsKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape) return;
+        if (e.Key != Key.Escape || Keyboard.FocusedElement is Capture.HotkeyButton { IsRecording: true }) return;
         HidePanel(); e.Handled = true;
     }
 }

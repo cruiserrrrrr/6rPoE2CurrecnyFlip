@@ -32,11 +32,12 @@ public partial class MainWindow : Window
         InitializeUpdates();
         InitializeAutomation();
         InitializePricePreferences(diagnosticMode);
+        InitializeHotkeys();
         InitializeLocalization();
         if (diagnosticMode) return;
         SourceInitialized += (_, _) =>
         {
-            try { hotkey = new GlobalHotKey(this, async () => await CaptureGameAsync(), message => Loc.Text(StatusLabel, () => hotkey?.WarningKey is { } key ? L10n.Get(key) : message), async () => await PriceHoveredItemAsync()); }
+            try { hotkey = new GlobalHotKey(this, async () => await CaptureGameAsync(), message => Loc.Text(StatusLabel, () => hotkey?.Warning?.Text ?? message), async () => await PriceHoveredItemAsync(), bindings: applicationPreferences.Bindings); }
             catch (Exception ex) { Error(ex); }
         };
         Loaded += async (_, _) =>

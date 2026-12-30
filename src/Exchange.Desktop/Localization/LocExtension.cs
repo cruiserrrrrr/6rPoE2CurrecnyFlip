@@ -22,7 +22,7 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string this[string key] => L10n.Get(key);
     public string Language => L10n.Language;
     public event PropertyChangedEventHandler? PropertyChanged;
-    private LocalizedStrings() => L10n.LanguageChanged += (_, _) =>
+    private LocalizedStrings() => L10n.TextChanged += (_, _) =>
     {
         void Update() { PropertyChanged?.Invoke(this, new("Item[]")); PropertyChanged?.Invoke(this, new(nameof(Language))); }
         if (Application.Current is { } app && !app.Dispatcher.CheckAccess()) app.Dispatcher.BeginInvoke(Update);

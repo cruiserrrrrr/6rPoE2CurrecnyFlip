@@ -106,7 +106,7 @@
     <value>Удерживай Alt над курсом и нажми V. Снимок появится здесь — переключаться из игры не нужно.</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureHotkeyBusy">
-    <value>Alt+V уже занят другим приложением.</value>
+    <value>{CaptureHotkey} уже занят другим приложением.</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureRead">
     <value>Снимок распознан · проверь данные и подтверди пару</value>
@@ -115,13 +115,13 @@
     <value>Снимок принят · ищу пару и строки стакана…</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureShortcut">
-    <value>Alt+V в игре — снять стакан</value>
+    <value>{CaptureHotkey} в игре — снять стакан</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureTimestamp">
     <value>{0:dd.MM HH:mm:ss} · {1}</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureUncertain">
-    <value>Не удалось уверенно прочитать валюты и стакан. Удерживай Alt над курсом и повтори Alt+V. Ручная «Калибровка» нужна только если автопоиск не сработал.</value>
+    <value>Не удалось уверенно прочитать валюты и стакан. Удерживай Alt над курсом и повтори {CaptureHotkey}. Ручная «Калибровка» нужна только если автопоиск не сработал.</value>
   </data>
   <data xml:space="preserve" name="Shell.CellConsensus">
     <value> Ячейки сверены по нескольким проходам OCR; проверь строки.</value>
@@ -313,7 +313,7 @@
     <value>История пока недоступна. Снимки можно добавлять во вкладке «Пары».</value>
   </data>
   <data xml:space="preserve" name="Shell.HotkeyGuide">
-    <value>В русской раскладке V — физическая клавиша М. Освободи эти сочетания в других оверлеях.</value>
+    <value>Нажми на сочетание и введи новые клавиши. Esc — отмена. Используй Ctrl, Alt или Shift с клавишей либо F-клавишу. Хоткеи работают только в PoE2. При снимке стакана удерживай Alt над курсом.</value>
   </data>
   <data xml:space="preserve" name="Shell.Hotkeys">
     <value>Клавиши</value>
@@ -376,7 +376,7 @@
     <value>Игра не приняла копирование предмета. Запускай игру и 6rFlip с одинаковыми правами.</value>
   </data>
   <data xml:space="preserve" name="Shell.ItemHotkeyBusy">
-    <value>Ctrl+D уже занят другим приложением.</value>
+    <value>{ItemHotkey} уже занят другим приложением.</value>
   </data>
   <data xml:space="preserve" name="Shell.ItemPrice">
     <value>Цена предмета</value>
@@ -442,7 +442,7 @@
     <value>Новая версия не подтвердила запуск.</value>
   </data>
   <data xml:space="preserve" name="Shell.NextCalibration">
-    <value>На следующем Alt+V или импорте PNG заново выделишь три области.</value>
+    <value>На следующем {CaptureHotkey} или импорте PNG заново выделишь три области.</value>
   </data>
   <data xml:space="preserve" name="Shell.NextHistoryCheck">
     <value>Следующая проверка {0:HH:mm}.</value>
@@ -680,13 +680,13 @@
     <value>Запускаю установку…</value>
   </data>
   <data xml:space="preserve" name="Shell.SwitchToGame">
-    <value>Переключись в окно Path of Exile 2 и нажми Alt+V (М). Для теста сохранённого снимка есть «OCR из PNG». </value>
+    <value>Переключись в окно Path of Exile 2 и нажми {CaptureHotkey}. Для теста сохранённого снимка есть «OCR из PNG». </value>
   </data>
   <data xml:space="preserve" name="Shell.TradeCount">
     <value>Число обменов</value>
   </data>
   <data xml:space="preserve" name="Shell.TrayTip">
-    <value>6rFlip · Alt+V — обмен · Ctrl+D — предмет</value>
+    <value>6rFlip · {CaptureHotkey} — обмен · {ItemHotkey} — предмет</value>
   </data>
   <data xml:space="preserve" name="Shell.Triangle">
     <value>Треугольник</value>
@@ -778,4 +778,11 @@
   <data xml:space="preserve" name="Shell.WindowsUpdateOnly">
     <value>Обновление доступно в установленной Windows-сборке.</value>
   </data>
+  <data name="Shell.HotkeyRecording" xml:space="preserve"><value>Нажми клавиши…</value></data>
+  <data name="Shell.HotkeySaved" xml:space="preserve"><value>Сочетание сохранено.</value></data>
+  <data name="Shell.HotkeyReset" xml:space="preserve"><value>Вернуть по умолчанию</value></data>
+  <data name="Shell.HotkeyInvalid" xml:space="preserve"><value>Выбери другое сочетание: модификатор с буквой, цифрой или клавишей навигации либо F-клавишу. Системные сочетания, F12 и Ctrl+C зарезервированы.</value></data>
+  <data name="Shell.HotkeyDuplicate" xml:space="preserve"><value>Это сочетание уже назначено, в том числе для снимка с зажатым Alt.</value></data>
+  <data name="Shell.HotkeyBusy" xml:space="preserve"><value>{0} занято другим приложением. Выбери другое сочетание или освободи его там.</value></data>
+  <data name="Shell.HotkeySaveFailed" xml:space="preserve"><value>Не удалось сохранить сочетание. Прежние клавиши восстановлены. {0}</value></data>
 </root>

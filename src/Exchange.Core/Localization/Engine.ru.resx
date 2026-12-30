@@ -58,10 +58,10 @@
     <value>Цепочка из {0} обменов: проверено {1}, осталось {2}. Осталось проверить замыкающую пару.</value>
   </data>
   <data name="Engine.CopiedNotItem" xml:space="preserve">
-    <value>Скопирован не предмет PoE2. Наведи курсор на предмет в английском клиенте игры и нажми Ctrl+D.</value>
+    <value>Скопирован не предмет PoE2. Наведи курсор на предмет в английском клиенте игры и нажми {ItemHotkey}.</value>
   </data>
   <data name="Engine.CopyFocusLost" xml:space="preserve">
-    <value>Копирование отменено: игра потеряла фокус. Повтори Ctrl+D в игре.</value>
+    <value>Копирование отменено: игра потеряла фокус. Повтори {ItemHotkey} в игре.</value>
   </data>
   <data name="Engine.CurrenciesSame" xml:space="preserve">
     <value>I Have и I Want должны быть разными валютами. Сверь обе стороны со снимком.</value>
@@ -136,7 +136,7 @@
     <value>За час: {0:N0} {1} / {2:N0} {3}. Разброс курса: {4:F1}%. Активна {5} из {6} ч.</value>
   </data>
   <data name="Engine.HoverItem" xml:space="preserve">
-    <value>Наведи курсор на предмет в Path of Exile 2 и нажми Ctrl+D.</value>
+    <value>Наведи курсор на предмет в Path of Exile 2 и нажми {ItemHotkey}.</value>
   </data>
   <data name="Engine.InsufficientVolume" xml:space="preserve">
     <value>Недостаточно объёма для целого обмена.</value>
@@ -148,10 +148,10 @@
     <value>Не удалось определить название предмета.</value>
   </data>
   <data name="Engine.ItemNotCopied" xml:space="preserve">
-    <value>Предмет не скопирован. Наведи курсор на сам предмет и нажми Ctrl+D. Старый текст буфера не используется.</value>
+    <value>Предмет не скопирован. Наведи курсор на сам предмет и нажми {ItemHotkey}. Старый текст буфера не используется.</value>
   </data>
   <data name="Engine.ItemNotFound" xml:space="preserve">
-    <value>Не найден предмет. Наведи курсор на предмет в английском клиенте PoE2 и повтори Ctrl+D.</value>
+    <value>Не найден предмет. Наведи курсор на предмет в английском клиенте PoE2 и повтори {ItemHotkey}.</value>
   </data>
   <data name="Engine.LeagueRequired" xml:space="preserve">
     <value>Укажи лигу.</value>

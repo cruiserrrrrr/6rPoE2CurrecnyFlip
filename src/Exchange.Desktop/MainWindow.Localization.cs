@@ -28,7 +28,7 @@ public partial class MainWindow
         if (initializingLanguage || InterfaceLanguage.SelectedValue is not string language) return;
         L10n.SetLanguage(language);
         if (diagnosticMode) return;
-        try { new ApplicationPreferences(language).Save(); }
+        try { (applicationPreferences with { Language = language }).Save(); applicationPreferences = applicationPreferences with { Language = language }; }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         { Loc.Text(StatusLabel, () => L10n.Get("Shell.LanguageSaveFailed", LocalizedError.Message(ex))); }
     }

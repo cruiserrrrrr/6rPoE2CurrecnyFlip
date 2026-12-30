@@ -9,23 +9,29 @@ public static class ItemCopyGesture
 {
     // Borrow physically held modifiers without injecting their release. One C
     // press is one copy action, including when Ctrl+D is still physically held.
-    public static IReadOnlyList<CopyKey> Create(bool controlHeld, bool altHeld)
+    public static IReadOnlyList<CopyKey> Create(bool controlHeld, bool altHeld, bool leftShiftHeld = false, bool rightShiftHeld = false)
     {
         var keys = new List<CopyKey>();
+        // Shift changes the game copy command. Temporarily release only the held
+        // Shift keys in the same input batch, then restore their exact sides.
+        if (leftShiftHeld) keys.Add(new(0xA0, true));
+        if (rightShiftHeld) keys.Add(new(0xA1, true));
         if (!controlHeld) keys.Add(new(0x11));
         if (!altHeld) keys.Add(new(0x12));
         keys.Add(new(0x43)); keys.Add(new(0x43, true));
         if (!altHeld) keys.Add(new(0x12, true));
         if (!controlHeld) keys.Add(new(0x11, true));
+        if (leftShiftHeld) keys.Add(new(0xA0));
+        if (rightShiftHeld) keys.Add(new(0xA1));
         return keys;
     }
 
     public static IReadOnlyList<CopyKey> ReleasePending(IReadOnlyList<CopyKey> keys, int inserted)
     {
-        var down = new List<ushort>();
-        foreach (var key in keys.Take(Math.Clamp(inserted, 0, keys.Count)))
-            if (key.Up) down.Remove(key.Code); else down.Add(key.Code);
-        return down.AsEnumerable().Reverse().Select(k => new CopyKey(k, true)).ToArray();
+        var initial = keys.GroupBy(k => k.Code).ToDictionary(g => g.Key, g => g.First().Up);
+        var current = new Dictionary<ushort, bool>(initial);
+        foreach (var key in keys.Take(Math.Clamp(inserted, 0, keys.Count))) current[key.Code] = !key.Up;
+        return initial.Reverse().Where(k => current[k.Key] != k.Value).Select(k => new CopyKey(k.Key, !k.Value)).ToArray();
     }
 }
 

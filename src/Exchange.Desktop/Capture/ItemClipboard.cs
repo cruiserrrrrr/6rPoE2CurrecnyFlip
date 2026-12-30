@@ -25,7 +25,7 @@ internal static class ItemClipboard
         public void CloseClipboard() => ItemClipboard.CloseClipboard();
         public void SendCopy()
         {
-            var keys = ItemCopyGesture.Create(Held(0x11), Held(0x12));
+            var keys = ItemCopyGesture.Create(Held(0x11), Held(0x12), Held(0xA0), Held(0xA1));
             var sent = SendKeys(keys);
             if (sent == keys.Count) return;
             var error = Marshal.GetLastWin32Error();

@@ -10,7 +10,7 @@
   <data name="Price.ReturnGame" xml:space="preserve"><value>Вернуться в игру · Esc</value></data>
   <data name="Price.Hide" xml:space="preserve"><value>Скрыть прайсчек</value></data>
   <data name="Price.HoverItem" xml:space="preserve"><value>Наведи курсор на предмет</value></data>
-  <data name="Price.PressHotkey" xml:space="preserve"><value>Нажми Ctrl+D в игре</value></data>
+  <data name="Price.PressHotkey" xml:space="preserve"><value>Нажми {ItemHotkey} в игре</value></data>
   <data name="Price.Min" xml:space="preserve"><value>От</value></data>
   <data name="Price.Max" xml:space="preserve"><value>До</value></data>
   <data name="Price.PriceColumn" xml:space="preserve"><value>Цена</value></data>
@@ -22,7 +22,7 @@
   <data name="Price.ValueProfile" xml:space="preserve"><value>От значения</value></data>
   <data name="Price.ValueProfileHint" xml:space="preserve"><value>Нижняя граница — значение мода на предмете</value></data>
   <data name="Price.RangeProfileHint" xml:space="preserve"><value>Уменьшить нижнюю границу выбранных модов на 10% от значения на предмете</value></data>
-  <data name="Price.HotkeyHint" xml:space="preserve"><value>Ctrl+D над предметом в игре</value></data>
+  <data name="Price.HotkeyHint" xml:space="preserve"><value>{ItemHotkey} над предметом в игре</value></data>
   <data name="Price.RefreshSearch" xml:space="preserve"><value>Обновить поиск</value></data>
   <data name="Price.Refresh" xml:space="preserve"><value>Обновить</value></data>
   <data name="Price.OpenTrade" xml:space="preserve"><value>Открыть трейд</value></data>

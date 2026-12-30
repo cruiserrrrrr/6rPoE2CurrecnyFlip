@@ -1,7 +1,7 @@
-# 0.1.23 · Catalyst quality
+# 0.1.24 · Custom hotkeys
 
 **English** · [Русский](RELEASE-NOTES.ru.md)
 
-Price checks now apply modifier increases from advanced item text. Catalyst quality is reflected in the displayed modifiers, sidebar minimums and pseudo-stat totals.
+Change price-check and order-book capture shortcuts in **Settings → Hotkeys**. Click a shortcut, then press the new keys. Changes apply immediately and persist between launches.
 
-Typed jewellery quality and fractured crafted modifiers are recognized correctly. Already-final trade values are not boosted a second time.
+Esc cancels recording. Restore defaults with one button. Conflicting shortcuts keep the previous keys.

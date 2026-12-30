@@ -163,14 +163,16 @@ internal static class UiDiagnostics
             AssertVisible(main.InstallZipButton, settings);
             main.SetSettingsOpen(false);
             await CheckLanguageSwitch(main, settings, directory);
+            await CheckHotkeySettings(main, settings, game, directory);
             await NativeInputDiagnostics.CheckAsync(main, game);
+            await NativeInputDiagnostics.CheckRebindingAsync(main, game);
             await CheckPriceOverlay(main, game, directory);
             await CheckIndependentPanels(main, game, directory);
             await CheckGameLifecycle(main, game);
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-small-estimate-rounding", "price-catalyst-quality", "price-fractured-crafted", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic", "language-persistence", "language-default-english", "language-preserves-draft", "language-preserves-route-selection", "language-preserves-price-filters", "language-preserves-results", "language-no-extra-fetch", "english-russian-layout" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-small-estimate-rounding", "price-catalyst-quality", "price-fractured-crafted", "hotkey-recording", "hotkey-cancel", "hotkey-conflict-rollback", "hotkey-persistence", "hotkey-live-rebind", "hotkey-game-only", "hotkey-reset", "hotkey-localized-hints", "price-custom-held-modifiers", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic", "language-persistence", "language-default-english", "language-preserves-draft", "language-preserves-route-selection", "language-preserves-price-filters", "language-preserves-results", "language-no-extra-fetch", "english-russian-layout" }
             }));
             return 0;
         }
@@ -369,6 +371,53 @@ internal static class UiDiagnostics
             await CaptureAsync(settings, Path.Combine(directory, "settings-language-" + language + ".png"));
         }
         main.SetSettingsOpen(false);
+    }
+
+    private static async Task CheckHotkeySettings(MainWindow main, SettingsWindow settings, Window game, string directory)
+    {
+        var path = Path.Combine(directory, "hotkey-preferences-test.json");
+        var custom = new HotkeyBindings(new(0, 0x75), new(6, 0x51));
+        new ApplicationPreferences("ru", custom).Save(path);
+        var loaded = ApplicationPreferences.Load(path);
+        if (loaded.Language != "ru" || loaded.Bindings != custom) throw new InvalidOperationException("Hotkeys did not persist.");
+        (loaded with { Language = "en" }).Save(path);
+        if (ApplicationPreferences.Load(path).Bindings != custom) throw new InvalidOperationException("Changing language erased hotkeys.");
+        await File.WriteAllTextAsync(path, "{\"Language\":\"ru\",\"Hotkeys\":{\"Capture\":null,\"Item\":null}}");
+        if (ApplicationPreferences.Load(path).Bindings != HotkeyBindings.Default) throw new InvalidOperationException("Malformed shortcuts did not recover.");
+        await File.WriteAllTextAsync(path, "{\"Language\":\"ru\"}");
+        if (ApplicationPreferences.Load(path).Bindings != HotkeyBindings.Default || ApplicationPreferences.Load(path).Language != "ru")
+            throw new InvalidOperationException("Old preferences were not migrated.");
+        File.Delete(path);
+        game.Activate(); await Idle(game);
+        main.SetSettingsOpen(true); main.SelectSettingsTab("keys");
+        await Idle(settings); await Task.Delay(250);
+        AssertVisible(main.ItemHotkey, settings); AssertVisible(main.CaptureHotkey, settings); AssertVisible(main.ResetHotkeysButton, settings);
+        var emptyPrice = new PriceCheckWindow((_, _, _) => throw new InvalidOperationException("Unexpected hotkey-test search."), diagnostics: true);
+        await NativeInputDiagnostics.ClickAsync(main.ItemHotkey.PointToScreen(new Point(main.ItemHotkey.ActualWidth / 2, main.ItemHotkey.ActualHeight / 2)));
+        if (!main.ItemHotkey.IsRecording) throw new InvalidOperationException("Shortcut button did not enter recording mode.");
+        await NativeInputDiagnostics.Gesture(new(0, 0x1B));
+        if (!settings.IsVisible || main.ItemHotkey.IsRecording || main.CurrentHotkeys != HotkeyBindings.Default)
+            throw new InvalidOperationException("Esc should cancel recording without closing settings.");
+        await NativeInputDiagnostics.ClickAsync(main.ItemHotkey.PointToScreen(new Point(main.ItemHotkey.ActualWidth / 2, main.ItemHotkey.ActualHeight / 2)));
+        await NativeInputDiagnostics.Gesture(custom.Item);
+        if (main.CurrentHotkeys.Item != custom.Item || main.ItemHotkey.IsRecording) throw new InvalidOperationException("Native shortcut recording failed.");
+        main.CaptureHotkey.Submit(custom.Capture);
+        main.ItemHotkey.Submit(custom.Capture);
+        if (main.CurrentHotkeys != custom || string.IsNullOrEmpty(main.HotkeyStatus.Text)) throw new InvalidOperationException("Duplicate binding was not rejected.");
+        main.ItemHotkey.Submit(new(0, 0x41));
+        if (main.CurrentHotkeys != custom) throw new InvalidOperationException("Unmodified letter was accepted.");
+        main.ApplyHotkeys(custom);
+        foreach (var language in new[] { "en", "ru" })
+        {
+            L10n.SetLanguage(language); await Idle(settings);
+            if (!emptyPrice.ItemBase.Text.Contains(custom.Item.Display) || !L10n.Get("Engine.HoverItem").Contains(custom.Item.Display) || !L10n.Get("Shell.TrayTip").Contains(custom.Capture.Display))
+                throw new InvalidOperationException("Hints do not follow configured shortcuts.");
+            await CaptureAsync(settings, Path.Combine(directory, "settings-hotkeys-" + language + ".png"));
+        }
+        emptyPrice.Close();
+        main.ResetHotkeysButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (main.CurrentHotkeys != HotkeyBindings.Default) throw new InvalidOperationException("Reset shortcut button failed.");
+        L10n.SetLanguage("en"); main.SetSettingsOpen(false); game.Activate(); await Idle(game);
     }
 
     private static async Task CheckPriceOverlay(MainWindow main, Window game, string directory)

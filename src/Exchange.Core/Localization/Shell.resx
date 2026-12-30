@@ -106,7 +106,7 @@
     <value>Hold Alt over the exchange rate and press V. The capture appears here without leaving the game.</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureHotkeyBusy">
-    <value>Alt+V is already used by another application.</value>
+    <value>{CaptureHotkey} is already used by another application.</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureRead">
     <value>Capture read · review the data and confirm the pair</value>
@@ -115,13 +115,13 @@
     <value>Capture received · finding the pair and order book…</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureShortcut">
-    <value>Alt+V in game — capture order book</value>
+    <value>{CaptureHotkey} in game — capture order book</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureTimestamp">
     <value>{0:MMM d HH:mm:ss} · {1}</value>
   </data>
   <data xml:space="preserve" name="Shell.CaptureUncertain">
-    <value>Could not read the currencies and order book confidently. Hold Alt over the rate and press Alt+V again. Use manual calibration only if automatic detection fails.</value>
+    <value>Could not read the currencies and order book confidently. Hold Alt over the rate and press {CaptureHotkey} again. Use manual calibration only if automatic detection fails.</value>
   </data>
   <data xml:space="preserve" name="Shell.CellConsensus">
     <value> Cells checked across multiple OCR passes; review the rows.</value>
@@ -313,7 +313,7 @@
     <value>History is not available yet. Add captures in the Pairs tab.</value>
   </data>
   <data xml:space="preserve" name="Shell.HotkeyGuide">
-    <value>Hotkeys use physical keys. Use Alt+V to capture a book and Ctrl+D to check an item. Unbind these shortcuts in other overlays.</value>
+    <value>Click a shortcut and press the new keys. Esc cancels. Use Ctrl, Alt or Shift with a key, or an F-key. Shortcuts work only in PoE2. Hold Alt over the exchange rate when capturing a book.</value>
   </data>
   <data xml:space="preserve" name="Shell.Hotkeys">
     <value>Hotkeys</value>
@@ -376,7 +376,7 @@
     <value>The game did not accept the item copy. Run the game and 6rFlip with the same permissions.</value>
   </data>
   <data xml:space="preserve" name="Shell.ItemHotkeyBusy">
-    <value>Ctrl+D is already used by another application.</value>
+    <value>{ItemHotkey} is already used by another application.</value>
   </data>
   <data xml:space="preserve" name="Shell.ItemPrice">
     <value>Item price</value>
@@ -442,7 +442,7 @@
     <value>The new version did not confirm startup.</value>
   </data>
   <data xml:space="preserve" name="Shell.NextCalibration">
-    <value>Select the three regions again on your next Alt+V or PNG import.</value>
+    <value>Select the three regions again on your next {CaptureHotkey} or PNG import.</value>
   </data>
   <data xml:space="preserve" name="Shell.NextHistoryCheck">
     <value>Next check at {0:HH:mm}.</value>
@@ -680,13 +680,13 @@ Variants: {2} · {3:MMM d HH:mm:ss}</value>
     <value>Starting installation…</value>
   </data>
   <data xml:space="preserve" name="Shell.SwitchToGame">
-    <value>Switch to Path of Exile 2 and press Alt+V. Use Read PNG to test a saved capture. </value>
+    <value>Switch to Path of Exile 2 and press {CaptureHotkey}. Use Read PNG to test a saved capture. </value>
   </data>
   <data xml:space="preserve" name="Shell.TradeCount">
     <value>Trade count</value>
   </data>
   <data xml:space="preserve" name="Shell.TrayTip">
-    <value>6rFlip · Alt+V — currency · Ctrl+D — item</value>
+    <value>6rFlip · {CaptureHotkey} — currency · {ItemHotkey} — item</value>
   </data>
   <data xml:space="preserve" name="Shell.Triangle">
     <value>Triangle</value>
@@ -778,4 +778,11 @@ Variants: {2} · {3:MMM d HH:mm:ss}</value>
   <data xml:space="preserve" name="Shell.WindowsUpdateOnly">
     <value>Updating is available in the installed Windows build.</value>
   </data>
+  <data name="Shell.HotkeyRecording" xml:space="preserve"><value>Press keys…</value></data>
+  <data name="Shell.HotkeySaved" xml:space="preserve"><value>Shortcut saved.</value></data>
+  <data name="Shell.HotkeyReset" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="Shell.HotkeyInvalid" xml:space="preserve"><value>Choose another shortcut. Use modifiers with a letter, number or navigation key, or an F-key. System shortcuts, F12 and Ctrl+C are reserved.</value></data>
+  <data name="Shell.HotkeyDuplicate" xml:space="preserve"><value>This shortcut is already assigned, including capture with Alt held.</value></data>
+  <data name="Shell.HotkeyBusy" xml:space="preserve"><value>{0} is used by another application. Choose another shortcut or free it there.</value></data>
+  <data name="Shell.HotkeySaveFailed" xml:space="preserve"><value>Could not save the shortcut. Previous keys restored. {0}</value></data>
 </root>

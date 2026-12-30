@@ -1,3 +1,4 @@
+using Exchange.Core;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -14,7 +15,11 @@ internal static class NativeInputDiagnostics
     {
         var handle = new WindowInteropHelper(game).Handle;
         var raw = File.ReadAllText("tests/Fixtures/items/ring.txt");
-        foreach (ushort control in new ushort[] { 0xA2, 0xA3 })
+        foreach (var (chord, heldKeys) in new (HotkeyChord, ushort[])[]
+        {
+            (new(2, 0x44), [0xA2]), (new(2, 0x44), [0xA3]),
+            (new(6, 0x51), [0xA2, 0xA0]), (new(5, 0x77), [0xA4, 0xA1]), (new(0, 0x78), [])
+        })
         {
             game.Activate(); await Task.Delay(150);
             var completed = new TaskCompletionSource<string>();
@@ -23,7 +28,7 @@ internal static class NativeInputDiagnostics
             void Copy(object sender, KeyEventArgs e)
             {
                 var key = e.Key == Key.System ? e.SystemKey : e.Key;
-                if (key != Key.C || !Keyboard.Modifiers.HasFlag(ModifierKeys.Control) || !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return;
+                if (key != Key.C || !Keyboard.Modifiers.HasFlag(ModifierKeys.Control) || !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
                 try
                 {
                     copies++;
@@ -40,21 +45,80 @@ internal static class NativeInputDiagnostics
                     {
                         try { completed.TrySetResult(await ItemClipboard.CopyDiagnosticAsync(handle, timeout.Token)); }
                         catch (Exception ex) { completed.TrySetException(ex); }
-                    }, w => w == handle);
-                if (ItemClipboard.SendKeys([new(control), new(0x44), new(0x44, true)]) != 3)
-                    throw new InvalidOperationException("Native test could not inject Ctrl+D.");
+                    }, w => w == handle, HotkeyBindings.Default with { Item = chord });
+                var input = heldKeys.Select(k => new CopyKey(k)).Concat(new[] { new CopyKey((ushort)chord.Key), new CopyKey((ushort)chord.Key, true) }).ToArray();
+                if (ItemClipboard.SendKeys(input) != input.Length)
+                    throw new InvalidOperationException("Native test could not inject " + chord.Display);
                 var text = await completed.Task.WaitAsync(timeout.Token);
-                if (text != raw || copies != 1 || !ItemClipboard.Held(control) || OverlayWindowController.GetForegroundWindow() != handle)
-                    throw new InvalidOperationException($"Held Ctrl test failed: Ctrl={control}, copies={copies}, held={ItemClipboard.Held(control)}.");
+                if (text != raw || copies != 1 || heldKeys.Any(k => !ItemClipboard.Held(k)) || OverlayWindowController.GetForegroundWindow() != handle)
+                    throw new InvalidOperationException($"Held modifier test failed: chord={chord.Display}, copies={copies}.");
                 if (ItemTextParser.Parse(text).Name != "Phoenix Grasp") throw new InvalidOperationException("Native clipboard text did not parse.");
             }
             finally
             {
-                _ = ItemClipboard.SendKeys([new(control, true), new(0x44, true), new(0x43, true), new(0x12, true)]);
+                _ = ItemClipboard.SendKeys(heldKeys.Select(k => new CopyKey(k, true)).Concat(new[] { new CopyKey((ushort)chord.Key, true), new CopyKey(0x43, true), new CopyKey(0x12, true), new CopyKey(0x11, true) }).ToArray());
                 game.PreviewKeyDown -= Copy;
             }
         }
     }
+
+    internal static async Task CheckRebindingAsync(Window receiver, Window game)
+    {
+        var gameHandle = new WindowInteropHelper(game).Handle;
+        var receiverHandle = new WindowInteropHelper(receiver).Handle;
+        game.Activate(); await Task.Delay(200);
+        var captures = 0; var items = 0;
+        using var hotkeys = new GlobalHotKey(receiver, () => captures++, message => throw new InvalidOperationException(message),
+            () => items++, w => w == gameHandle);
+        var custom = new HotkeyBindings(new(0, 0x75), new(6, 0x51));
+        if (!hotkeys.TryApply(custom, out var error)) throw new InvalidOperationException(error!.Text);
+        await Gesture(HotkeyBindings.Default.Item);
+        await Gesture(HotkeyBindings.Default.Capture);
+        if (captures != 0 || items != 0) throw new InvalidOperationException("Old shortcuts remained registered.");
+        await Gesture(custom.Item);
+        foreach (var chord in custom.CaptureGestures) await Gesture(chord);
+        if (captures != 2 || items != 1) throw new InvalidOperationException("Custom hotkeys or capture with Alt did not fire.");
+
+        // A different native owner represents a conflicting application.
+        const int conflictId = 0x6F11;
+        var conflict = new HotkeyChord(3, 0x7A);
+        if (!RegisterHotKey(gameHandle, conflictId, conflict.Modifiers | 0x4000, conflict.Key))
+            throw new InvalidOperationException("Could not reserve diagnostic conflict.");
+        try
+        {
+            if (hotkeys.TryApply(custom with { Item = conflict }, out error) || error?.Key != "Shell.HotkeyBusy" || hotkeys.Bindings != custom)
+                throw new InvalidOperationException("Conflicting hotkey replaced working settings.");
+            await Gesture(custom.Item);
+            if (items != 2) throw new InvalidOperationException("Conflict rollback lost previous shortcut.");
+        }
+        finally { UnregisterHotKey(gameHandle, conflictId); }
+        receiver.Activate(); await Task.Delay(200);
+        if (!RegisterHotKey(receiverHandle, conflictId, custom.Item.Modifiers | 0x4000, custom.Item.Key))
+            throw new InvalidOperationException("Shortcut is still globally reserved outside the game.");
+        UnregisterHotKey(receiverHandle, conflictId);
+        game.Activate(); await Task.Delay(200);
+        if (!hotkeys.TryApply(HotkeyBindings.Default, out error)) throw new InvalidOperationException(error!.Text);
+        await Gesture(custom.Item); await Gesture(HotkeyBindings.Default.Item);
+        if (items != 3) throw new InvalidOperationException("Reset did not replace custom shortcut with default.");
+    }
+
+    internal static async Task Gesture(HotkeyChord chord)
+    {
+        var keys = new List<CopyKey>();
+        if ((chord.Modifiers & HotkeyChord.Control) != 0) keys.Add(new(0xA2));
+        if ((chord.Modifiers & HotkeyChord.Alt) != 0) keys.Add(new(0xA4));
+        if ((chord.Modifiers & HotkeyChord.Shift) != 0) keys.Add(new(0xA0));
+        keys.Add(new((ushort)chord.Key));
+        try
+        {
+            if (ItemClipboard.SendKeys(keys) != keys.Count) throw new InvalidOperationException("Hotkey injection failed.");
+            await Task.Delay(100); // Callback must fire while modifiers are still held.
+        }
+        finally { _ = ItemClipboard.SendKeys(keys.AsEnumerable().Reverse().Select(k => k with { Up = true }).ToArray()); }
+        await Task.Delay(100);
+    }
+    [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
+    [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
 
     internal static string LastGameClickEvidence { get; private set; } = "No game click injected.";
 

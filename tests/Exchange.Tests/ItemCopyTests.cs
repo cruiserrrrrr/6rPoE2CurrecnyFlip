@@ -27,6 +27,28 @@ public sealed class ItemCopyTests
             Assert.Empty(held);
         }
     }
+    [Theory]
+    [InlineData(true, false)] [InlineData(false, true)] [InlineData(true, true)]
+    public void ShiftGesturesRestoreHeldKeysEvenOnPartialInput(bool left, bool right)
+    {
+        var initial = new HashSet<ushort>();
+        if (left) initial.Add(0xA0);
+        if (right) initial.Add(0xA1);
+        var keys = ItemCopyGesture.Create(false, false, left, right);
+        for (var sent = 0; sent <= keys.Count; sent++)
+        {
+            var held = new HashSet<ushort>(initial);
+            foreach (var key in keys.Take(sent).Concat(ItemCopyGesture.ReleasePending(keys, sent)))
+                if (key.Up) held.Remove(key.Code); else held.Add(key.Code);
+            Assert.True(held.SetEquals(initial));
+        }
+        var duringCopy = new HashSet<ushort>(initial);
+        foreach (var key in keys.TakeWhile(k => k.Code != 0x43))
+            if (key.Up) duringCopy.Remove(key.Code); else duringCopy.Add(key.Code);
+        Assert.DoesNotContain((ushort)0xA0, duringCopy); Assert.DoesNotContain((ushort)0xA1, duringCopy);
+        Assert.Contains((ushort)0x11, duringCopy); Assert.Contains((ushort)0x12, duringCopy);
+    }
+
     [Fact] public async Task FreshItemIsCopiedOnceAndReadOnce()
     {
         var platform = new Platform();

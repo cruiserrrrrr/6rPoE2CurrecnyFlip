@@ -10,7 +10,7 @@
   <data name="Price.ReturnGame" xml:space="preserve"><value>Back to game · Esc</value></data>
   <data name="Price.Hide" xml:space="preserve"><value>Hide price checker</value></data>
   <data name="Price.HoverItem" xml:space="preserve"><value>Hover over an item</value></data>
-  <data name="Price.PressHotkey" xml:space="preserve"><value>Press Ctrl+D in game</value></data>
+  <data name="Price.PressHotkey" xml:space="preserve"><value>Press {ItemHotkey} in game</value></data>
   <data name="Price.Min" xml:space="preserve"><value>Min</value></data>
   <data name="Price.Max" xml:space="preserve"><value>Max</value></data>
   <data name="Price.PriceColumn" xml:space="preserve"><value>Price</value></data>
@@ -22,7 +22,7 @@
   <data name="Price.ValueProfile" xml:space="preserve"><value>From value</value></data>
   <data name="Price.ValueProfileHint" xml:space="preserve"><value>Minimum: the modifier value on your item</value></data>
   <data name="Price.RangeProfileHint" xml:space="preserve"><value>Lower the minimum of selected modifiers by 10% of the item value</value></data>
-  <data name="Price.HotkeyHint" xml:space="preserve"><value>Ctrl+D over an item in game</value></data>
+  <data name="Price.HotkeyHint" xml:space="preserve"><value>{ItemHotkey} over an item in game</value></data>
   <data name="Price.RefreshSearch" xml:space="preserve"><value>Refresh search</value></data>
   <data name="Price.Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Price.OpenTrade" xml:space="preserve"><value>Open trade</value></data>

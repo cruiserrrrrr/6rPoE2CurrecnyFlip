@@ -2,6 +2,12 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.1.24
+
+- Change item price-check and order-book capture shortcuts in Settings → Hotkeys. New keys apply immediately and are saved between launches.
+- Conflicting shortcuts keep the previous binding. Restore defaults or cancel recording with Esc.
+- Hints follow your shortcuts; custom Shift combinations preserve item copying.
+
 ## 0.1.23
 
 - Price-check modifiers, sidebar minimums and pseudo-stats now include the magnitude shown in advanced item text, including catalyst quality.

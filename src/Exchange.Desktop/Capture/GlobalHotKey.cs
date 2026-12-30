@@ -1,3 +1,4 @@
+using Exchange.Core;
 using Exchange.Core.Localization;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -12,22 +13,23 @@ internal sealed class GlobalHotKey : IDisposable
     private readonly Action pressed;
     private readonly Action? itemPressed;
     private readonly Func<nint, bool> isGame;
-    private const int ItemId = 0x6F02;
-    private bool itemRegistered;
-    private const int Id = 0x6F01;
     private readonly WinEventCallback foregroundChanged;
     private readonly Action<string> warning;
+    private readonly Dictionary<int, HotkeyChord> registered = new();
+    private const int CaptureId = 0x6F01, ItemId = 0x6F02, CaptureAltId = 0x6F03;
     private IntPtr eventHook;
-    private bool registered;
     private bool disposed;
-    internal string? WarningKey { get; private set; }
+    internal HotkeyBindings Bindings { get; private set; }
+    internal LocalizedMessage? Warning { get; private set; }
 
-    public GlobalHotKey(Window window, Action pressed, Action<string> warning, Action? itemPressed = null, Func<nint, bool>? isGame = null)
+    public GlobalHotKey(Window window, Action pressed, Action<string> warning, Action? itemPressed = null,
+        Func<nint, bool>? isGame = null, HotkeyBindings? bindings = null)
     {
         this.pressed = pressed;
         this.itemPressed = itemPressed;
         this.isGame = isGame ?? GameWindow.IsGame;
         this.warning = warning;
+        Bindings = bindings ?? HotkeyBindings.Default;
         source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle)!;
         foregroundChanged = (_, _, _, _, _, _, _) => source.Dispatcher.BeginInvoke(UpdateRegistration);
         eventHook = SetWinEventHook(3, 3, IntPtr.Zero, foregroundChanged, 0, 0, 0);
@@ -36,30 +38,64 @@ internal sealed class GlobalHotKey : IDisposable
         UpdateRegistration();
     }
 
-    private void Warn(string key) { WarningKey = key; warning(L10n.Get(key)); }
+    // Probe while the settings window is focused, too. Never save a conflicting
+    // shortcut; restore the entire old set if any of the new registrations fail.
+    internal bool TryApply(HotkeyBindings next, out LocalizedMessage? error)
+    {
+        error = next.ValidationKey is { } key ? new(key) : null;
+        if (error is not null) return false;
+        var previous = Bindings;
+        Unregister(); Bindings = next;
+        error = RegisterAll();
+        if (error is not null)
+        {
+            Unregister(); Bindings = previous;
+            UpdateRegistration();
+            return false;
+        }
+        Warning = null;
+        if (!isGame(GetForegroundWindow())) Unregister();
+        return true;
+    }
+
+    private IEnumerable<(int Id, HotkeyChord Chord)> Gestures()
+    {
+        yield return (CaptureId, Bindings.Capture);
+        if ((Bindings.Capture.Modifiers & HotkeyChord.Alt) == 0)
+            yield return (CaptureAltId, Bindings.Capture with { Modifiers = Bindings.Capture.Modifiers | HotkeyChord.Alt });
+        if (itemPressed is not null) yield return (ItemId, Bindings.Item);
+    }
+
+    private LocalizedMessage? RegisterAll()
+    {
+        LocalizedMessage? error = null;
+        foreach (var (id, chord) in Gestures())
+        {
+            if (registered.ContainsKey(id)) continue;
+            if (RegisterHotKey(source.Handle, id, chord.Modifiers | 0x4000, chord.Key)) registered.Add(id, chord);
+            else error ??= new("Shell.HotkeyBusy", chord.Display);
+        }
+        return error;
+    }
 
     private void UpdateRegistration()
     {
         if (disposed) return;
-        var inGame = isGame(GetForegroundWindow());
-        if (!inGame) { Unregister(); return; }
-        if (itemPressed is not null && !itemRegistered)
-        {
-            itemRegistered = RegisterHotKey(source.Handle, ItemId, 0x4002, 0x44);
-            if (!itemRegistered) Warn("Shell.ItemHotkeyBusy");
-        }
-        if (registered) return;
-        // Alt is already held to expose both sides of the exchange tooltip.
-        // VK_V also selects the physical М key in the Russian layout. Outside
-        // the game this binding is removed; MOD_NOREPEAT prevents repeat scans.
-        if (!RegisterHotKey(source.Handle, Id, 0x4001, 0x56))
-        { Warn("Shell.CaptureHotkeyBusy"); return; }
-        registered = true;
+        if (!isGame(GetForegroundWindow())) { Unregister(); return; }
+        Warning = RegisterAll();
+        if (Warning is not null) warning(Warning.Text);
     }
     private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == 0x0312 && wParam.ToInt32() == ItemId) { handled = true; if (isGame(GetForegroundWindow())) itemPressed?.Invoke(); }
-        if (message == 0x0312 && wParam.ToInt32() == Id) { handled = true; pressed(); }
+        if (message != 0x0312 || !registered.TryGetValue(wParam.ToInt32(), out var chord)) return IntPtr.Zero;
+        // Ignore queued notifications from an old binding or a lost game focus.
+        var value = unchecked((uint)lParam.ToInt64());
+        if ((value & 0xF) != chord.Modifiers || (value >> 16) != chord.Key) return IntPtr.Zero;
+        handled = true;
+        if (isGame(GetForegroundWindow()))
+        {
+            if (wParam.ToInt32() == ItemId) itemPressed?.Invoke(); else pressed();
+        }
         return IntPtr.Zero;
     }
     public void Dispose()
@@ -72,10 +108,8 @@ internal sealed class GlobalHotKey : IDisposable
     }
     private void Unregister()
     {
-        if (itemRegistered) { UnregisterHotKey(source.Handle, ItemId); itemRegistered = false; }
-        if (!registered) return;
-        UnregisterHotKey(source.Handle, Id);
-        registered = false;
+        foreach (var id in registered.Keys) UnregisterHotKey(source.Handle, id);
+        registered.Clear();
     }
     private delegate void WinEventCallback(IntPtr hook, uint type, IntPtr hwnd, int objectId, int childId, uint threadId, uint time);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
