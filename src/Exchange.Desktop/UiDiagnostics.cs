@@ -170,7 +170,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic", "language-persistence", "language-default-english", "language-preserves-draft", "language-preserves-route-selection", "language-preserves-price-filters", "language-preserves-results", "language-no-extra-fetch", "english-russian-layout" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-small-estimate-rounding", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic", "language-persistence", "language-default-english", "language-preserves-draft", "language-preserves-route-selection", "language-preserves-price-filters", "language-preserves-results", "language-no-extra-fetch", "english-russian-layout" }
             }));
             return 0;
         }
@@ -491,6 +491,7 @@ internal static class UiDiagnostics
         secondResponse.SetResult(Result("current", 5)); await second;
         firstResponse.SetResult(Result("stale", 999)); await first;
         if (!price.Estimate.Text.Contains("5") || price.Estimate.Text.Contains("999")) throw new InvalidOperationException("Stale price response replaced the new result.");
+        await CheckSmallPriceEstimate(price, directory);
         var listingRows = price.Listings.ItemsSource;
         var displayedPrice = price.Estimate.Text;
         L10n.SetLanguage("ru"); await Idle(price);
@@ -606,6 +607,41 @@ internal static class UiDiagnostics
         price.LoadItem(item, catalog, catalog.Leagues[0]);
         if (!price.FilterRows.Any(r => r.IsFractured && r.SelectedMatch?.Id == exact))
             throw new InvalidOperationException("New item did not restore its original fracture type.");
+    }
+
+    private static async Task CheckSmallPriceEstimate(PriceCheckWindow price, string directory)
+    {
+        const decimal amount = 0.0012312150124812m;
+        var originalProvider = price.EstimateProvider;
+        var originalLanguage = L10n.Language;
+        var originalListings = price.Listings.ItemsSource;
+        try
+        {
+            foreach (var language in new[] { "en", "ru" })
+            foreach (var median in new decimal?[] { amount, null })
+            {
+                L10n.SetLanguage(language);
+                price.EstimateProvider = _ => [new("divine", 3, median, 0.000012312150124812m, 0.009999m)];
+                price.RefreshEstimate();
+                var prefix = median is not null ? "≈ " : L10n.Get("Price.FromPrice");
+                var displayed = median is not null ? "0.00123" : "0.0000123";
+                var full = median is not null ? "0.0012312150124812" : "0.000012312150124812";
+                if (!price.Estimate.Text.StartsWith(prefix + displayed + " ", StringComparison.Ordinal) ||
+                    !price.PriceNote.Text.StartsWith("0.0000123–0.01 ", StringComparison.Ordinal) ||
+                    !Equals(price.Estimate.ToolTip, full + " divine") ||
+                    !Equals(price.PriceNote.ToolTip, "0.000012312150124812–0.009999 divine") ||
+                    !ReferenceEquals(price.Listings.ItemsSource, originalListings))
+                    throw new InvalidOperationException("Small estimates must round in the summary and range, preserve full tooltips, and leave listings unchanged.");
+                if (language == "en" && median is not null)
+                    await CaptureAsync(price, Path.Combine(directory, "price-small-estimate.png"));
+            }
+        }
+        finally
+        {
+            price.EstimateProvider = originalProvider;
+            L10n.SetLanguage(originalLanguage);
+            price.RefreshEstimate();
+        }
     }
 
     private static void AssertNoMaximum(JsonElement element)

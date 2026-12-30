@@ -2,6 +2,10 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.1.22
+
+- Small item-price estimates and ranges now round to three significant digits instead of displaying long decimals. Full values remain available on hover.
+
 ## 0.1.21
 
 - English and Russian interfaces, with a language selector in global settings.
