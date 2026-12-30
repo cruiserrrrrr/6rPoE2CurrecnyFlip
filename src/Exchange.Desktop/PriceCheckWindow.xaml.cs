@@ -226,7 +226,7 @@ public partial class PriceCheckWindow : Window
             if (profile == 0) row.Toggle.IsChecked = false;
             if (profile == 1) row.Toggle.IsChecked = row.Group != "pseudo" && row.SelectedMatch is not null;
             if (row.SelectedMatch?.Value is { } value && (profile == 1 || profile == 2 && row.Enabled))
-            { var delta = profile == 2 ? Math.Abs(value) * .1m : 0; row.SetRange(value - delta, value + delta); }
+            { var delta = profile == 2 ? Math.Abs(value) * .1m : 0; row.Minimum.Text = Format(value - delta); }
         }
         building = false; Schedule();
     }

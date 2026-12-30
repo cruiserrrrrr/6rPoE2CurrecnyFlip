@@ -51,8 +51,8 @@
   <StackPanel Name="ActionsPanel" Grid.Row="5" Margin="12,0,12,12">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Button Name="BaseProfile" Content="По базе" Click="BaseClick" Padding="6,4" MinHeight="28" FontSize="12" Margin="0,0,4,0"/>
-    <Button Name="ExactProfile" Grid.Column="1" Content="Точно" Click="ExactClick" Padding="6,4" MinHeight="28" FontSize="12" Margin="0,0,4,0"/>
-    <Button Name="RangeProfile" Grid.Column="2" Content="±10%" Click="RangeClick" Padding="6,4" MinHeight="28" FontSize="12" ToolTip="Диапазон ±10% вокруг значений выбранных модов"/>
+    <Button Name="ExactProfile" Grid.Column="1" Content="От значения" Click="ExactClick" Padding="6,4" MinHeight="28" FontSize="12" Margin="0,0,4,0" ToolTip="Нижняя граница — значение мода на предмете"/>
+    <Button Name="RangeProfile" Grid.Column="2" Content="−10%" Click="RangeClick" Padding="6,4" MinHeight="28" FontSize="12" ToolTip="Уменьшить нижнюю границу выбранных модов на 10% от значения на предмете"/>
    </Grid>
    <TextBlock Name="Status" Text="Ctrl+D над предметом в игре" Style="{StaticResource Caption}" FontSize="11" Margin="0,6,0,6"/>
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>

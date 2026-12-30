@@ -119,7 +119,7 @@ public sealed class ItemTradeClient(HttpClient http, Func<DateTimeOffset>? clock
     {
         CheckBlocked(policy);
         using var request = new HttpRequestMessage(method, Api + path);
-        request.Headers.UserAgent.ParseAdd("6rFlip/0.1.18 (+https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip)");
+        request.Headers.UserAgent.ParseAdd("6rFlip/0.1.19 (+https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip)");
         request.Headers.Accept.ParseAdd("application/json");
         if (body is not null) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);

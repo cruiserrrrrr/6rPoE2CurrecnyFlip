@@ -48,7 +48,7 @@ internal sealed class ItemFilterRow
             }
             AutomationProperties.SetName(Minimum, label + " — минимум"); AutomationProperties.SetName(Maximum, label + " — максимум");
             Grid.SetColumn(Maximum, 2); right.Children.Add(Minimum); right.Children.Add(Maximum);
-            SetRange(value, value);
+            SetRange(value, null);
         }
         void UpdateEnabled() { right.IsEnabled = Enabled; right.Opacity = Enabled ? 1 : .45; }
         Toggle.Checked += (_, _) => { UpdateEnabled(); changed(); };

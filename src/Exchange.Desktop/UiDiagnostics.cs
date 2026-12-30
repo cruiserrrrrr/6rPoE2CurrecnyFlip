@@ -152,7 +152,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles" }
             }));
             return 0;
         }
@@ -317,6 +317,19 @@ internal static class UiDiagnostics
             price.LoadItem(parsed, catalog, catalog.Leagues[0]);
             var request = price.ReadSearch();
             if (parsed.Rarity == "unique" && request.Name != parsed.Name) throw new InvalidOperationException("Unique item name is missing from query.");
+            foreach (var row in price.FilterRows.Where(r => r.Original is not null))
+            {
+                if (row.Maximum.Text.Length != 0 || row.Range() != new TradeRange(row.Original))
+                    throw new InvalidOperationException("Numeric filter has an automatic upper bound: " + name + ": " + row.Toggle.Content);
+                var enabled = row.Enabled;
+                row.Toggle.IsChecked = false; row.Toggle.IsChecked = true;
+                if (row.Maximum.Text.Length != 0 || row.Range() != new TradeRange(row.Original))
+                    throw new InvalidOperationException("Enabling a filter changed its minimum-only range.");
+                row.Toggle.IsChecked = enabled;
+            }
+            using (var json = JsonDocument.Parse(TradeQuery.Build(price.ReadSearch(), catalog)))
+                AssertNoMaximum(json.RootElement);
+            if (name == "gloves") CheckManualPriceMaximum(price, catalog);
             await Idle(price);
             foreach(var row in price.FilterRows.Where(r => r.Kind == "stat" && r.Group != "pseudo"))
             {
@@ -357,7 +370,7 @@ internal static class UiDiagnostics
         if (price.ReadSearch().Stats.Any(s => s.Id == life.Id)) throw new InvalidOperationException("Disabled invalid values still filter search.");
         life.Toggle.IsChecked = true;
         try { price.ReadSearch(); throw new InvalidOperationException("Invalid values were accepted."); } catch (InvalidDataException) { }
-        life.Toggle.IsChecked = false; life.SetRange(105, 105);
+        life.Toggle.IsChecked = false; life.SetRange(105, null);
         var first = price.SearchAsync();
         var firstResponse = pending.Dequeue();
         price.ApplyProfile(0);
@@ -408,6 +421,44 @@ internal static class UiDiagnostics
         game.Activate(); await Task.Delay(350);
         if (price.IsVisible) throw new InvalidOperationException("Dismissed price check reopened on game focus.");
         price.Close();
+    }
+
+    private static void AssertNoMaximum(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+            foreach (var property in element.EnumerateObject())
+            {
+                if (property.Name == "max") throw new InvalidOperationException("Default trade request contains an upper bound.");
+                AssertNoMaximum(property.Value);
+            }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var child in element.EnumerateArray()) AssertNoMaximum(child);
+    }
+
+    private static void CheckManualPriceMaximum(PriceCheckWindow price, TradeCatalog catalog)
+    {
+        var armour = price.FilterRows.Single(r => Equals(r.Toggle.Content, "+35% of Armour also applies to Elemental Damage"));
+        void Check(decimal min, decimal? max)
+        {
+            using var json = JsonDocument.Parse(TradeQuery.Build(price.ReadSearch(), catalog));
+            var value = json.RootElement.GetProperty("query").GetProperty("stats").EnumerateArray()
+                .SelectMany(g => g.GetProperty("filters").EnumerateArray())
+                .Single(f => f.GetProperty("id").GetString() == armour.SelectedMatch!.Id).GetProperty("value");
+            if (value.GetProperty("min").GetDecimal() != min ||
+                (value.TryGetProperty("max", out var upper) ? upper.GetDecimal() : (decimal?)null) != max)
+                throw new InvalidOperationException("Armour filter does not use the requested lower/manual upper bounds.");
+        }
+        Check(35, null);
+        price.ApplyProfile(2); Check(31.5m, null);
+        price.ApplyProfile(1); Check(35, null);
+        armour.Maximum.Text = "40";
+        armour.Toggle.IsChecked = false; armour.Toggle.IsChecked = true;
+        Check(35, 40);
+        price.ApplyProfile(2); Check(31.5m, 40);
+        price.ApplyProfile(0); price.ApplyProfile(1); Check(35, 40);
+        armour.Maximum.Text = ""; Check(35, null);
+        using var defaults = JsonDocument.Parse(TradeQuery.Build(price.ReadSearch(), catalog));
+        AssertNoMaximum(defaults.RootElement);
     }
 
     private static async Task CheckGameLifecycle(MainWindow main, Window game)
