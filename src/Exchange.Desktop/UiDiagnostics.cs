@@ -170,7 +170,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-small-estimate-rounding", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic", "language-persistence", "language-default-english", "language-preserves-draft", "language-preserves-route-selection", "language-preserves-price-filters", "language-preserves-results", "language-no-extra-fetch", "english-russian-layout" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-small-estimate-rounding", "price-catalyst-quality", "price-fractured-crafted", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic", "language-persistence", "language-default-english", "language-preserves-draft", "language-preserves-route-selection", "language-preserves-price-filters", "language-preserves-results", "language-no-extra-fetch", "english-russian-layout" }
             }));
             return 0;
         }
@@ -380,7 +380,7 @@ internal static class UiDiagnostics
         var price = new PriceCheckWindow((_, _, _) => { var next = new TaskCompletionSource<TradeSearchResult>(); pending.Enqueue(next); return next.Task; }, diagnostics: true)
         { Left = game.Left + 20, Top = game.Top + 20 };
         price.Present();
-        foreach (var name in new[] { "shyaba", "gloves", "helmet", "khanda", "headhunter", "ring", "flask" })
+        foreach (var name in new[] { "shyaba", "gloves", "helmet", "khanda", "headhunter", "ring", "flask", "quality-ring" })
         {
             var parsed = ItemTextParser.Parse(File.ReadAllText("tests/Fixtures/items/" + name + ".txt"));
             price.LoadItem(parsed, catalog, catalog.Leagues[0]);
@@ -394,6 +394,7 @@ internal static class UiDiagnostics
             if (name == "khanda" && (request.Properties.SingleOrDefault()?.Id != "pdps" || request.Stats.Count(s => s.Id.StartsWith("fractured.")) != 2))
                 throw new InvalidOperationException("Initial weapon search lost its DPS or fractured affix.");
             if (name is "khanda" or "shyaba") CheckWeaponProperties(price, name);
+            if (name == "quality-ring") CheckQualityRing(price, parsed, catalog);
             CheckFracturedFilter(price, parsed, catalog);
             if (parsed.Rarity != "unique" && price.FilterRows.Any(r => r.Kind == "name"))
                 throw new InvalidOperationException("Rare random name is still exposed as a price filter.");
@@ -586,6 +587,36 @@ internal static class UiDiagnostics
         if (!main.IsVisible || price.IsVisible || settings.IsVisible || OverlayWindowController.GetForegroundWindow() != foreground)
             throw new InvalidOperationException("Capture did not restore currency overlay without activating it.");
         main.EstimateCurrency.SelectedValue = "divine"; main.CurrencyNames.IsChecked = false;
+    }
+
+    private static void CheckQualityRing(PriceCheckWindow price, ParsedItem item, TradeCatalog catalog)
+    {
+        var quality = price.FilterRows.Single(r => r.Kind == "property" && r.Id == "quality");
+        if (quality.Original != 40) throw new InvalidOperationException("Catalyst quality is absent from the sidebar.");
+        quality.Toggle.IsChecked = true;
+        var expected = new Dictionary<string, decimal>
+        {
+            ["desecrated.stat_2337295272"] = 35, ["explicit.stat_1854213750"] = 47,
+            ["explicit.stat_1423639565"] = 30, ["explicit.stat_491450213"] = 50,
+            ["fractured.stat_2039822488"] = 20
+        };
+        foreach (var (id, value) in expected)
+        {
+            var row = price.FilterRows.Single(r => r.SelectedMatch?.Id == id);
+            row.Toggle.IsChecked = true;
+            if (row.Original != value || row.Range() != new TradeRange(value))
+                throw new InvalidOperationException("Quality-adjusted modifier is not used as the sidebar minimum: " + id);
+        }
+        var query = price.ReadSearch();
+        if (!query.Properties.Any(p => p.Id == "quality" && p.Range == new TradeRange(40)) ||
+            expected.Any(pair => !query.Stats.Any(s => s.Id == pair.Key && s.Range == new TradeRange(pair.Value))))
+            throw new InvalidOperationException("Trade query lost catalyst quality or boosted modifier values.");
+        using (var json = JsonDocument.Parse(TradeQuery.Build(query, catalog))) AssertNoMaximum(json.RootElement);
+        price.ApplyProfile(2);
+        foreach (var (id, value) in expected)
+            if (price.FilterRows.Single(r => r.SelectedMatch?.Id == id).Range() != new TradeRange(value * .9m))
+                throw new InvalidOperationException("Broader search did not start from the quality-adjusted value.");
+        price.LoadItem(item, catalog, catalog.Leagues[0]);
     }
 
     private static void CheckFracturedFilter(PriceCheckWindow price, ParsedItem item, TradeCatalog catalog)

@@ -1,5 +1,7 @@
-# 0.1.22 · Price rounding
+# 0.1.23 · Catalyst quality
 
 **English** · [Русский](RELEASE-NOTES.ru.md)
 
-Fixed long decimals in small item-price estimates and ranges: `0.0012312150124812` now displays as `0.00123`. Full values remain available on hover.
+Price checks now apply modifier increases from advanced item text. Catalyst quality is reflected in the displayed modifiers, sidebar minimums and pseudo-stat totals.
+
+Typed jewellery quality and fractured crafted modifiers are recognized correctly. Already-final trade values are not boosted a second time.

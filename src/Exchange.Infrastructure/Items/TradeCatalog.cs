@@ -105,6 +105,42 @@ public sealed class TradeCatalog
         return result.DistinctBy(m => (m.Id, m.Option)).ToArray();
     }
 
+    internal string ApplyModifierMagnitude(string text, string family, decimal increase)
+    {
+        var normalized = Normalize(text);
+        if (increase == 0) return normalized;
+        var candidates = Match(text, family);
+        if (candidates.Count == 0) return normalized;
+        const string numberPattern = @"[+-]?\d+(?:[.,]\d+)?";
+        bool[] VariableNumbers(StatMatch candidate) => Regex.Matches(Normalize(candidate.Text), "#|" + numberPattern)
+            .Select(m => m.Value == "#").ToArray();
+        var variables = VariableNumbers(candidates[0]);
+        // Catalogue placeholders distinguish rolls from literal numbers such as
+        // "per 5 Player levels". Ambiguous templates must not change constants.
+        if (variables.Length != Regex.Matches(normalized, numberPattern).Count ||
+            candidates.Skip(1).Any(c => !VariableNumbers(c).SequenceEqual(variables))) return normalized;
+        var index = 0;
+        var rollPattern = "(?<value>" + numberPattern + @")(?:\([+-]?\d+(?:\.\d+)?(?:-[+-]?\d+(?:\.\d+)?)?\))?";
+        return string.Join('\n', text.Split('\n').Select(line =>
+        {
+            var unscalable = line.Contains("Unscalable Value", StringComparison.OrdinalIgnoreCase);
+            return Regex.Replace(Normalize(line, removeRollRanges: false), rollPattern, match =>
+            {
+                var variable = variables[index++];
+                var source = match.Groups["value"].Value.Replace(',', '.');
+                if (!variable || unscalable) return source;
+                var value = decimal.Parse(source, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+                // Fractional stats use hundredths even when the copied roll has
+                // trailing zeroes omitted. Ranges also identify a fractional roll
+                // whose current value happens to be an integer.
+                var precision = Regex.Matches(match.Value, @"[.,](\d+)").Select(m => m.Groups[1].Length).DefaultIfEmpty(0).Max();
+                if (precision > 0) precision = Math.Min(28, Math.Max(2, precision));
+                var scaled = decimal.Round(value * (1 + increase / 100m), precision, MidpointRounding.ToZero);
+                return (source.StartsWith('+') && scaled >= 0 ? "+" : "") + PriceDisplay.Full(scaled);
+            });
+        }));
+    }
+
     public string? ResolveBase(string text, string rarity)
     {
         var exact = Items.Where(i => i.Type.Equals(text, StringComparison.OrdinalIgnoreCase)).Select(i => i.Type).Distinct().ToArray();
@@ -115,11 +151,13 @@ public sealed class TradeCatalog
         return found.Length > 0 && (found.Length == 1 || found[0].Length > found[1].Length) ? found[0] : null;
     }
 
-    public static string Normalize(string text)
+    public static string Normalize(string text) => Normalize(text, removeRollRanges: true);
+
+    private static string Normalize(string text, bool removeRollRanges)
     {
         text = Regex.Replace(text, @"\[([^\]|]+)\|([^\]]+)\]", "$2");
         text = Regex.Replace(text, @"\[([^\]]+)\]", "$1");
-        text = Regex.Replace(text, @"(?<=\d)\([+-]?\d+(?:\.\d+)?(?:-[+-]?\d+(?:\.\d+)?)?\)", "");
+        if (removeRollRanges) text = Regex.Replace(text, @"(?<=\d)\([+-]?\d+(?:\.\d+)?(?:-[+-]?\d+(?:\.\d+)?)?\)", "");
         text = Regex.Replace(text, @"\s*—\s*Unscalable Value", "", RegexOptions.IgnoreCase);
         text = Regex.Replace(text, @"\s*\((?:implicit|enchant|rune|augment|crafted|fractured|desecrated|augmented)\)", "", RegexOptions.IgnoreCase);
         return Regex.Replace(text.Replace('−', '-'), @"\s+", " ").Trim();

@@ -13,6 +13,7 @@ public sealed class ItemContextTests
     [InlineData("khanda")]
     [InlineData("headhunter")]
     [InlineData("ring")]
+    [InlineData("quality-ring")]
     [InlineData("flask")]
     public void EveryProvidedItemModifierCanBeUsedAsATradeFilter(string name)
     {

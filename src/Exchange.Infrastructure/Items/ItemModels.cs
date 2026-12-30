@@ -6,7 +6,10 @@ public sealed record StatMatch(string Id, string Text, string Family, decimal? V
 {
     public string? Hint => HintMessage?.Text;
 }
-public sealed record ItemModifier(string Text, string Family, int Group, string? Affix, int? Tier, IReadOnlyList<StatMatch> Matches);
+public sealed record ItemModifier(string Text, string Family, int Group, string? Affix, int? Tier, IReadOnlyList<StatMatch> Matches)
+{
+    public bool IsCrafted { get; init; } = Family == "crafted";
+}
 public sealed record ParsedItem(string Raw, string ItemClass, string Rarity, string Name, string BaseType,
     IReadOnlyList<ItemProperty> Properties, IReadOnlyList<ItemModifier> Modifiers,
     IReadOnlyDictionary<string, bool> Flags, IReadOnlyList<string> OtherLines);

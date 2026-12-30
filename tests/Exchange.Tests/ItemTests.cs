@@ -13,6 +13,7 @@ public sealed class ItemTests
     [InlineData("khanda", "Honour Thirst", "Khanda", 10)]
     [InlineData("headhunter", "Headhunter", "Heavy Belt", 6)]
     [InlineData("ring", "Phoenix Grasp", "Sapphire Ring", 7)]
+    [InlineData("quality-ring", "Carrion Loop", "Pearl Ring", 7)]
     [InlineData("flask", "Substantial Transcendent Life Flask of the Constant", "Transcendent Life Flask", 2)]
     public void ReadsAllUserItems(string fixture, string name, string type, int modifiers)
     {

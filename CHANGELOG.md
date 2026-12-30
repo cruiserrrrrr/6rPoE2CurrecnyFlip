@@ -2,6 +2,11 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.1.23
+
+- Price-check modifiers, sidebar minimums and pseudo-stats now include the magnitude shown in advanced item text, including catalyst quality.
+- Recognizes typed quality on jewellery and preserves fractured crafted modifiers. Already-final trade values and unscalable stats keep their original values.
+
 ## 0.1.22
 
 - Small item-price estimates and ranges now round to three significant digits instead of displaying long decimals. Full values remain available on hover.

@@ -1,0 +1,28 @@
+Item Class: Rings
+Rarity: Rare
+Carrion Loop
+Pearl Ring
+--------
+Quality (Minion Modifiers): +40% (augmented)
+--------
+Requires: Level 64
+--------
+Item Level: 80
+--------
+{ Implicit Modifier — Caster, Speed }
+8(7-10)% increased Cast Speed
+--------
+{ Fractured Crafted Prefix Modifier "Breachlord's" (Tier: 1) }
++20% to Maximum Quality — Unscalable Value
+{ Prefix Modifier "Elusory" (Tier: 2) — Evasion }
++177(175-202) to Evasion Rating
+{ Desecrated Prefix Modifier "Amanamu's" (Tier: 1) — Damage, Minion — 40% Increased }
+Minions deal 25(15-25)% increased Damage if you've Hit Recently
+{ Suffix Modifier "of Extinction" (Tier: 1) — Damage, Minion, Critical — 40% Increased }
+Minions have 34(31-35)% increased Critical Damage Bonus
+{ Suffix Modifier "of Acclimatisation" (Tier: 1) — Elemental, Fire, Cold, Lightning, Resistance, Minion — 40% Increased }
+Minions have +22(20-22)% to all Elemental Resistances
+{ Suffix Modifier "of Puncturing" (Tier: 1) — Minion, Critical — 40% Increased }
+Minions have 36(29-36)% increased Critical Hit Chance
+--------
+Fractured Item

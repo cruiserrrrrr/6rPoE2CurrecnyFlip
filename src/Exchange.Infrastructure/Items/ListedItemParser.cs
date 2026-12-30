@@ -22,7 +22,7 @@ public static class ListedItemParser
                 properties.Add(new(name + (values.Length > 0 ? ": " + values : ""), group));
                 if (group == "requirements" && name == "Level") required = (int?)Number(values);
                 if (group != "properties") continue;
-                if (name == "Quality") quality = Number(values);
+                if (ItemTextParser.IsQualityProperty(name)) quality = Number(values);
                 if (name == "Attacks per Second") aps = Number(values);
                 if (name is "Physical Damage" or "Elemental Damage" or "Fire Damage" or "Cold Damage" or "Lightning Damage" or "Chaos Damage")
                     foreach (Match range in Regex.Matches(values, @"(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)"))

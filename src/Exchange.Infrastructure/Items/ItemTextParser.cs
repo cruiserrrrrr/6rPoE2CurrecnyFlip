@@ -53,18 +53,24 @@ public static class ItemTextParser
             {
                 if (pending.Count == 0) return;
                 var family = Family(header ?? string.Join(' ', pending));
-                var whole = string.Join('\n', pending); var matching = catalog.Match(whole, family);
+                var magnitude = header is null ? Match.Empty : Regex.Match(header, @"—\s*(\d+(?:\.\d+)?)%\s+(Increased|Reduced)\s*}$", RegexOptions.IgnoreCase);
+                var increase = magnitude.Success ? decimal.Parse(magnitude.Groups[1].Value, CultureInfo.InvariantCulture)
+                    * (magnitude.Groups[2].Value.Equals("Reduced", StringComparison.OrdinalIgnoreCase) ? -1 : 1) : 0;
+                var whole = catalog.ApplyModifierMagnitude(string.Join('\n', pending), family, increase);
+                var matching = catalog.Match(whole, family);
                 var affix = header?.Contains("Prefix Modifier", StringComparison.Ordinal) == true ? "prefix" : header?.Contains("Suffix Modifier", StringComparison.Ordinal) == true ? "suffix" : null;
                 var tierText = header is null ? "" : Regex.Match(header, @"Tier: (\d+)").Groups[1].Value;
                 int? tier = int.TryParse(tierText, out var tierValue) ? tierValue : null;
+                var crafted = family == "crafted" || header is not null && HeaderFamily(header, "crafted");
                 group++;
-                if (matching.Count > 0) mods.Add(new(TradeCatalog.Normalize(whole), family, group, affix, tier, matching));
+                if (matching.Count > 0) mods.Add(new(TradeCatalog.Normalize(whole), family, group, affix, tier, matching) { IsCrafted = crafted });
                 else foreach (var line in pending)
                 {
                     var actualFamily = header is null ? Family(line) : family;
-                    var found = catalog.Match(line, actualFamily);
+                    var scaled = catalog.ApplyModifierMagnitude(line, actualFamily, increase);
+                    var found = catalog.Match(scaled, actualFamily);
                     if (header is not null || found.Count > 0 || line.Contains(" (rune)", StringComparison.Ordinal) || line.StartsWith("Grants Skill:", StringComparison.Ordinal))
-                        mods.Add(new(TradeCatalog.Normalize(line), actualFamily, group, affix, tier, found));
+                        mods.Add(new(TradeCatalog.Normalize(scaled), actualFamily, group, affix, tier, found) { IsCrafted = crafted || actualFamily == "crafted" });
                     else other.Add(line);
                 }
                 pending.Clear();
@@ -79,7 +85,9 @@ public static class ItemTextParser
                     props.Add(new("equipment_filters", "total_augment_sockets", "Rune sockets", count)); continue;
                 }
                 var separator = line.IndexOf(':');
-                if (header is null && separator > 0 && PropertyMap.TryGetValue(line[..separator], out var property))
+                var propertyName = separator > 0 ? line[..separator] : "";
+                var propertyKey = IsQualityProperty(propertyName) ? "Quality" : propertyName;
+                if (header is null && separator > 0 && PropertyMap.TryGetValue(propertyKey, out var property))
                 {
                     Flush(); var value = Number(line[(separator + 1)..]);
                     if (value is not null) props.Add(new(property.Group, property.Id, line[..separator], value.Value));
@@ -141,8 +149,16 @@ public static class ItemTextParser
     }
     private static string Family(string text)
     {
+        // A fracture remains a fracture even when its source is crafted/desecrated.
+        if (text.StartsWith('{') && HeaderFamily(text, "fractured")) return "fractured";
         foreach (var family in new[] { "implicit", "crafted", "fractured", "desecrated", "enchant", "rune" })
             if (text.Contains(family + " Modifier", StringComparison.OrdinalIgnoreCase) || text.Contains(family + " Prefix", StringComparison.OrdinalIgnoreCase) || text.Contains(family + " Suffix", StringComparison.OrdinalIgnoreCase) || text.Contains("(" + family + ")", StringComparison.OrdinalIgnoreCase)) return family;
         return text.StartsWith("Grants Skill:", StringComparison.Ordinal) ? "skill" : "explicit";
     }
+
+    private static bool HeaderFamily(string header, string family) =>
+        Regex.IsMatch(header.Split("Modifier", 2, StringSplitOptions.None)[0], @"\b" + family + @"\b", RegexOptions.IgnoreCase);
+
+    internal static bool IsQualityProperty(string name) =>
+        name == "Quality" || Regex.IsMatch(name, @"^Quality \([^()]+\)$");
 }

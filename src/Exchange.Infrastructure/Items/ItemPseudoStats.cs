@@ -41,7 +41,7 @@ public static class ItemPseudoStats
         // Header groups, not displayed lines: one hybrid prefix can have several lines.
         var groups = item.Modifiers.DistinctBy(m => m.Group).ToArray();
         foreach (var family in new[] { "implicit", "enchant", "crafted", "fractured", "desecrated" })
-            Add("number_of_" + family + "_mods", groups.Count(m => m.Family == family));
+            Add("number_of_" + family + "_mods", groups.Count(m => family == "crafted" ? m.IsCrafted : m.Family == family));
         if (groups.Any(g => g.Affix is not null))
         {
             Add("number_of_prefix_mods", groups.Count(g => g.Affix == "prefix"));
