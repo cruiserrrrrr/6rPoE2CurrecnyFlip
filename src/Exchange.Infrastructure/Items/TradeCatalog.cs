@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json;
@@ -30,7 +31,7 @@ public sealed class TradeCatalog
         foreach (var entry in group.GetProperty("entries").EnumerateArray())
         {
             var stat = new TradeStat(entry.GetProperty("id").GetString()!, entry.GetProperty("text").GetString()!, group.GetProperty("id").GetString()!, ReadOptions(entry));
-            if (!Regex.IsMatch(stat.Id, @"^[a-z_]+\.[a-zA-Z0-9_]+(?:\|[0-9]+)?$")) throw new InvalidDataException("Invalid trade stat id: " + stat.Id);
+            if (!Regex.IsMatch(stat.Id, @"^[a-z_]+\.[a-zA-Z0-9_]+(?:\|[0-9]+)?$")) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeStatInvalid", stat.Id);
             stats.Add(stat);
             if (stat.Family == "pseudo") continue;
             if (stat.Options.Count > 0)
@@ -53,7 +54,7 @@ public sealed class TradeCatalog
             keys.Add(key); options[key] = ReadOptions(filter);
         }
         Options = options; PropertyKeys = keys;
-        if (Stats.Count < 100 || Items.Count < 100 || Leagues.Count == 0) throw new InvalidDataException("Trade catalog is incomplete.");
+        if (Stats.Count < 100 || Items.Count < 100 || Leagues.Count == 0) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeCatalogIncomplete");
     }
 
     private static IReadOnlyList<TradeOption> ReadOptions(JsonElement entry) => entry.TryGetProperty("option", out var option) && option.TryGetProperty("options", out var values)
@@ -99,7 +100,7 @@ public sealed class TradeCatalog
             var numbers = match.Groups.Cast<Group>().Skip(1).Select(g => decimal.Parse(g.Value.Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)).ToArray();
             decimal? value = numbers.Length == 1 ? numbers[0] * sign : candidate.Range && numbers.Length == 2 ? numbers.Average() : null;
             result.Add(new(candidate.Stat.Id, candidate.Display, family, value, candidate.Option,
-                numbers.Length > 1 ? candidate.Range ? "Среднее минимального и максимального урона" : "По наличию мода: несколько числовых значений" : null));
+                numbers.Length > 1 ? new LocalizedMessage(candidate.Range ? "Engine.AverageDamageHint" : "Engine.MultiValueHint") : null));
         }
         return result.DistinctBy(m => (m.Id, m.Option)).ToArray();
     }

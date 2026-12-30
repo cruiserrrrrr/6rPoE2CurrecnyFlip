@@ -1,3 +1,5 @@
+using Exchange.Desktop.Localization;
+using Exchange.Core.Localization;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
@@ -69,7 +71,7 @@ public partial class MainWindow
     {
         if (historyService is null || historyBusy || automationLifetime.IsCancellationRequested) return;
         historyBusy = true; HistoryRefreshButton.IsEnabled = false;
-        HistoryStatus.Text = "Проверяю историю GGG…";
+        Loc.Text(HistoryStatus, () => L10n.Get("Shell.CheckingHistory"));
         try
         {
             var result = await historyService.RefreshAsync(DateTimeOffset.UtcNow, automationLifetime.Token);
@@ -81,15 +83,15 @@ public partial class MainWindow
             RefreshItemEstimate();
             PopulateHistoryLeagues();
             var hour = historyHours.FirstOrDefault()?.Hour;
-            HistoryStatus.Text = (result.Error is null ? "" : result.Error + ". ") +
-                (hour is { } time ? $"Сводка {time.LocalDateTime:dd.MM HH:mm}–{time.AddHours(1).LocalDateTime:HH:mm}. " : "Сводки ещё нет. ") +
-                $"Следующая проверка {result.NextCheck.LocalDateTime:HH:mm}.";
+            Loc.Text(HistoryStatus, () => (result.Error is null ? "" : result.Error + ". ") +
+                (hour is { } time ? L10n.Get("Shell.HistoryPeriod", time.LocalDateTime, time.AddHours(1).LocalDateTime) : L10n.Get("Shell.NoHistorySummary")) +
+                L10n.Get("Shell.NextHistoryCheck", result.NextCheck.LocalDateTime));
             await RefreshScanPlanAsync();
             // History changes the scan queue; executable route inputs remain confirmed books only.
             if (document is not null) ScheduleCalculation();
         }
         catch (OperationCanceledException) when (automationLifetime.IsCancellationRequested) { }
-        catch (Exception ex) { HistoryStatus.Text = "Не удалось обновить историю: " + ex.Message; }
+        catch (Exception ex) { Loc.Text(HistoryStatus, () => L10n.Get("Shell.HistoryFailed") + LocalizedError.Message(ex)); }
         finally { historyBusy = false; HistoryRefreshButton.IsEnabled = true; }
     }
 
@@ -120,7 +122,7 @@ public partial class MainWindow
                 Directory.CreateDirectory(Path.GetDirectoryName(AutomationPath)!);
                 await File.WriteAllTextAsync(AutomationPath, preferredLeague);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { HistoryStatus.Text = "Лига выбрана, но настройка не сохранена."; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Loc.Text(HistoryStatus, () => L10n.Get("Shell.LeagueSaveFailed")); }
         await RefreshScanPlanAsync();
     }
 
@@ -139,23 +141,24 @@ public partial class MainWindow
             var rows = plan.Candidates.Select(c => new ScanRow(c)).ToArray();
             ScanQueue.ItemsSource = rows;
             ScanQueue.SelectedItem = rows.FirstOrDefault(r => r.Candidate.Id == selected) ?? rows.FirstOrDefault();
-            ScanQueueLabel.Text = $"Что проверить · {rows.Length}";
-            ScanCoverage.Text = $"Активных рынков: {plan.ActiveMarkets}" + (plan.UnmappedMarkets > 0 ? $" · без названий: {plan.UnmappedMarkets}" : "");
-            ScanEmpty.Text = history.Count == 0 ? "История пока недоступна. Снимки можно добавлять во вкладке «Пары»." :
-                plan.ActiveMarkets == 0 ? "Нет свежей истории активных рынков этой лиги. Сохранённые стаканы доступны во вкладке «Пары»." :
-                "Очередь проверена. Новые подсказки появятся после обновления истории или устаревания снимков.";
+            Loc.Text(ScanQueueLabel, () => L10n.Get("Shell.ScanCount", rows.Length));
+            Loc.Text(ScanCoverage, () => L10n.Get("Shell.MarketCount", plan.ActiveMarkets) + (plan.UnmappedMarkets > 0 ? L10n.Get("Shell.UnmappedCount", plan.UnmappedMarkets) : ""));
+            Loc.Text(ScanEmpty, () => history.Count == 0 ? L10n.Get("Shell.HistoryUnavailable") :
+                plan.ActiveMarkets == 0 ? L10n.Get("Shell.NoActiveHistory") :
+                L10n.Get("Shell.QueueComplete"));
             UpdateActiveScan();
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { ScanEmpty.Text = "Не удалось составить очередь: " + ex.Message; }
+        catch (Exception ex) { Loc.Text(ScanEmpty, () => L10n.Get("Shell.QueueFailed") + LocalizedError.Message(ex)); }
         finally { if (ReferenceEquals(planning, current)) planning = null; }
     }
 
-    private sealed record ScanRow(ScanCandidate Candidate)
+    private sealed class ScanRow(ScanCandidate candidate) : LocalizedRow
     {
+        public ScanCandidate Candidate { get; } = candidate;
         public string[] Names => Candidate.Path.Select(c => c.Name).ToArray();
         public string Reason => Candidate.Reason;
-        public string Progress => $"Снимков осталось: {Candidate.Steps.Count} · {Candidate.HistoryHour.LocalDateTime:HH:mm}–{Candidate.HistoryHour.AddHours(1).LocalDateTime:HH:mm}";
+        public string Progress => L10n.Get("Shell.ScansRemaining", Candidate.Steps.Count, Candidate.HistoryHour.LocalDateTime, Candidate.HistoryHour.AddHours(1).LocalDateTime);
     }
 
     private void StartScanClick(object sender, RoutedEventArgs e)
@@ -173,7 +176,7 @@ public partial class MainWindow
         if (activeScan is null)
         {
             ActiveScanPanel.Visibility = Visibility.Collapsed;
-            NextScanButton.Content = "Выбрать следующую пару для проверки";
+            Loc.Content(NextScanButton, () => L10n.Get("Shell.NextPair"));
             return;
         }
         bool Captured(ScanPair pair) => document is { } d && d.League == activeScanLeague && d.Snapshots.Any(s =>
@@ -183,13 +186,14 @@ public partial class MainWindow
         if (next is null)
         {
             activeScan = null; ActiveScanPanel.Visibility = Visibility.Collapsed;
-            NextScanButton.Content = "Проверка завершена · выбрать следующую";
+            Loc.Content(NextScanButton, () => L10n.Get("Shell.ScanComplete"));
             return;
         }
         ActiveScanPanel.Visibility = Visibility.Visible;
         ActiveHave.CurrencyName = next.Have.Name; ActiveWant.CurrencyName = next.Want.Name;
-        ActiveScanHint.Text = $"Шаг {activeScan.Steps.Count(p => Captured(p)) + 1} из {activeScan.Steps.Count}: выбери пару в игре, зажми Alt над курсом и нажми V. Затем подтверди снимок.";
-        NextScanButton.Content = "Продолжить проверку выбранной связки";
+        var currentScan = activeScan;
+        Loc.Text(ActiveScanHint, () => L10n.Get("Shell.ScanStep", currentScan.Steps.Count(p => Captured(p)) + 1, currentScan.Steps.Count));
+        Loc.Content(NextScanButton, () => L10n.Get("Shell.ContinueScan"));
     }
 
     internal bool DiagnosticHistoryStarted => historyService is not null || historyTimer.IsEnabled;

@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -5,9 +6,10 @@ using System.Text.Json;
 
 namespace Exchange.Infrastructure.Items;
 
-public sealed class TradeRateLimitException(DateTimeOffset retryAt) : Exception("Трейд ограничил запросы. Следующая попытка в " + retryAt.LocalDateTime.ToString("HH:mm:ss"))
+public sealed class TradeRateLimitException(DateTimeOffset retryAt) : Exception(L10n.Get("Engine.TradeRateLimited", retryAt.LocalDateTime))
 {
     public DateTimeOffset RetryAt { get; } = retryAt;
+    public override string Message => L10n.Get("Engine.TradeRateLimited", RetryAt.LocalDateTime);
 }
 
 // Isolated adapter for the trade website, not the supported OAuth API. No account
@@ -76,10 +78,10 @@ public sealed class ItemTradeClient(HttpClient http, Func<DateTimeOffset>? clock
             using var search = await SendAsync("search", HttpMethod.Post, "search/poe2/" + Uri.EscapeDataString(query.League), body, token);
             var root = search.RootElement;
             var id = root.GetProperty("id").GetString();
-            if (string.IsNullOrEmpty(id) || id.Length > 8192) throw new InvalidDataException("Трейд вернул некорректный поиск.");
+            if (string.IsNullOrEmpty(id) || id.Length > 8192) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeSearchInvalid");
             var total = root.GetProperty("total").GetInt32();
             var ids = root.GetProperty("result").EnumerateArray().Take(10).Select(e => e.GetString()!).ToArray();
-            if (ids.Any(v => v.Length != 64 || !v.All(char.IsAsciiHexDigit))) throw new InvalidDataException("Трейд вернул некорректные идентификаторы лотов.");
+            if (ids.Any(v => v.Length != 64 || !v.All(char.IsAsciiHexDigit))) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeListingsInvalid");
             var listings = new List<TradeListing>();
             if (ids.Length > 0)
             {
@@ -132,23 +134,23 @@ public sealed class ItemTradeClient(HttpClient http, Func<DateTimeOffset>? clock
             throw new TradeRateLimitException(retry);
         }
         if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized || (int)response.StatusCode is >= 300 and < 400)
-            throw new HttpRequestException("Трейд требует проверку или вход. Открой официальный сайт; автоматический обход проверки не выполняется.");
+            throw LocalizedError.Create(text => new HttpRequestException(text), "Engine.TradeLoginRequired");
         using var buffer = new MemoryStream();
-        if (response.Content.Headers.ContentLength > 12_000_000) throw new InvalidDataException("Слишком большой ответ трейда.");
+        if (response.Content.Headers.ContentLength > 12_000_000) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeResponseTooLarge");
         await using var stream = await response.Content.ReadAsStreamAsync(token);
         var bytes = new byte[81920]; int read;
         while ((read = await stream.ReadAsync(bytes, token)) != 0)
         {
-            if (buffer.Length + read > 12_000_000) throw new InvalidDataException("Слишком большой ответ трейда.");
+            if (buffer.Length + read > 12_000_000) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeResponseTooLarge");
             buffer.Write(bytes, 0, read);
         }
         buffer.Position = 0;
-        if (response.Content.Headers.ContentType?.MediaType != "application/json") throw new HttpRequestException("Трейд вернул страницу проверки вместо данных. Открой поиск в браузере.");
+        if (response.Content.Headers.ContentType?.MediaType != "application/json") throw LocalizedError.Create(text => new HttpRequestException(text), "Engine.TradeVerificationPage");
         var json = await JsonDocument.ParseAsync(buffer, cancellationToken: token);
         if (!response.IsSuccessStatusCode || json.RootElement.TryGetProperty("error", out _))
         {
             var message = json.RootElement.TryGetProperty("error", out var error) && error.TryGetProperty("message", out var text) ? text.GetString() : "HTTP " + (int)response.StatusCode;
-            json.Dispose(); throw new HttpRequestException("Поиск трейда: " + message);
+            json.Dispose(); throw LocalizedError.Create(text => new HttpRequestException(text), "Engine.TradeSearchError", message);
         }
         return json;
     }

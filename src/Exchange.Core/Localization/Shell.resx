@@ -1,0 +1,781 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data xml:space="preserve" name="Shell.AddPair">
+    <value>Enter pair</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AllCycles">
+    <value>All cycles (2–5 trades)</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AllExecution">
+    <value>All methods (including mixed)</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AppProcessChanged">
+    <value>The application process has changed.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ApplyRegions">
+    <value>Apply regions</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ApplyingFilters">
+    <value>Applying search filters</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutoCalculation">
+    <value>Recalculates automatically when data changes</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutomaticFound">
+    <value>currencies and order book found automatically; numbers checked across OCR passes.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutomaticHistory">
+    <value>GGG history · automatic updates</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutomaticRegions">
+    <value>Currency regions and order book detected automatically.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BackRoutes">
+    <value>Back to routes</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BetaVersion">
+    <value>Beta · {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BookAge">
+    <value>Order book age, seconds</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BookCapture">
+    <value>Capture order book</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BookFileFilter">
+    <value>6rFlip order books (*.json)|*.json</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BooksLoaded">
+    <value>Order books loaded</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Budget">
+    <value>Budget</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BudgetSizingStatus">
+    <value>Trade sizes match the selected budget.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Calculating">
+    <value>Calculating…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalculatingRoutes">
+    <value>Calculating trade sizes and routes…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalculationDetails">
+    <value>Calculation details</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalibrateGuide">
+    <value>Use if the exchange area was not detected automatically</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalibrateNext">
+    <value>Calibrate next capture</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalibrationCancelled">
+    <value>Calibration cancelled · order book not added</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Cancel">
+    <value>Cancel</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Cancelled">
+    <value>Cancelled</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureAge">
+    <value>Capture age</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureAllocationFailed">
+    <value>Could not allocate the capture.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureGap">
+    <value>Capture gap</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureGapSeconds">
+    <value>Capture gap, seconds</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureGuide">
+    <value>Hold Alt over the exchange rate and press V. The capture appears here without leaving the game.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureHotkeyBusy">
+    <value>Alt+V is already used by another application.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureRead">
+    <value>Capture read · review the data and confirm the pair</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureReceived">
+    <value>Capture received · finding the pair and order book…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureShortcut">
+    <value>Alt+V in game — capture order book</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureTimestamp">
+    <value>{0:MMM d HH:mm:ss} · {1}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureUncertain">
+    <value>Could not read the currencies and order book confidently. Hold Alt over the rate and press Alt+V again. Use manual calibration only if automatic detection fails.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CellConsensus">
+    <value> Cells checked across multiple OCR passes; review the rows.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Check">
+    <value>Check</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckEnabledLimit">
+    <value>Check the enabled limit</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckFilter">
+    <value>Check filter</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckHistoryUpdate">
+    <value>Check for history updates</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckUpdates">
+    <value>Check for updates</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckingHistory">
+    <value>Checking GGG history…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckingReleases">
+    <value>Checking GitHub releases…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ChooseCycle">
+    <value>Select a route to see its exchange steps.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ChooseRoute">
+    <value>Select a route to see its exchange steps</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ClearScan">
+    <value>Clear selected scan</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CloseActive">
+    <value>Close active window</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CloseSettings">
+    <value>Close settings</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CollapsePanel">
+    <value>Collapse panel</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ColumnsMissing">
+    <value> Ratio / Stock columns not found; check the raw OCR text.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ConfirmedMarker">
+    <value>confirmed</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ContinueScan">
+    <value>Continue scanning the selected route</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CurrencyNames">
+    <value>Show names beside currency icons</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CurrencyNamesGuide">
+    <value>Currency labels in prices and trade steps</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Data">
+    <value>Data</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DataFolder">
+    <value>Open data folder</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DataFolderGuide">
+    <value>Pairs, captures and backups</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DecimalError">
+    <value>{0}: enter a number from {1} to {2}, or disable this limit.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DefaultFilters">
+    <value>All currencies by default. Trade sizes account for rounding; budget and gold do not limit the search.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Demo">
+    <value>Demo</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DemoMarker">
+    <value>demo</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DemoPrefix">
+    <value>Demo data · </value>
+  </data>
+  <data xml:space="preserve" name="Shell.DemoStatus">
+    <value>Demo. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.DownloadUpdate">
+    <value>Download update</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DownloadingUpdate">
+    <value>Downloading {0} · {1}%</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DragGuide">
+    <value>Drag windows by the top bar. They become translucent while moving.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DragPanel">
+    <value>Drag panel</value>
+  </data>
+  <data xml:space="preserve" name="Shell.EmptyUpdatePlan">
+    <value>Empty update plan.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ErrorPrefix">
+    <value>Error: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.EstimateCurrency">
+    <value>Estimate currency</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExchangeRoutes">
+    <value>Exchange routes</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExchangeStep">
+    <value>{0}. Give {1:N0} {2} → receive {3:N0} {4}; gold {5}; {6}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExchangeTitle">
+    <value>6rFlip · Currency overlay</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Execution">
+    <value>Execution</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExecutionAndCurrency">
+    <value>Execution and starting currency</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Exit">
+    <value>Exit 6rFlip</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExitTray">
+    <value>Exit 6rFlip</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExpandPanel">
+    <value>Expand panel</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExportJson">
+    <value>Export JSON</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExportSaved">
+    <value>Export saved.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FallbackOcr">
+    <value>Fallback OCR. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.FillBook">
+    <value>Fill in the order book and confirm</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Filters">
+    <value>Filters</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FindingBook">
+    <value>Finding currencies and order book in the capture…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FirstBook">
+    <value>Add your first order book</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FirstBookGuide">
+    <value>After you confirm a pair, routes across all your currencies appear here</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FirstPair">
+    <value>Start with a pair in game</value>
+  </data>
+  <data xml:space="preserve" name="Shell.GameCaptureFailed">
+    <value>Could not capture the game window.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.GameSizeFailed">
+    <value>Could not determine the game window size.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.General">
+    <value>General</value>
+  </data>
+  <data xml:space="preserve" name="Shell.GoldLimit">
+    <value>Gold limit</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HaveLabel">
+    <value>I Have</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HaveUncertain">
+    <value> Could not read I Have confidently — enter the name manually.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryFailed">
+    <value>Could not update history: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryGuide">
+    <value>These suggestions use past trades. Scan current order books to check profit. One Alt tooltip shows both sides.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryPeriod">
+    <value>Summary {0:MMM d HH:mm}–{1:HH:mm}. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistorySchedule">
+    <value>History loads at startup and updates every 30 minutes.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryUnavailable">
+    <value>History is not available yet. Add captures in the Pairs tab.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HotkeyGuide">
+    <value>Hotkeys use physical keys. Use Alt+V to capture a book and Ctrl+D to check an item. Unbind these shortcuts in other overlays.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Hotkeys">
+    <value>Hotkeys</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImageFileFilter">
+    <value>Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImageOver30Mb">
+    <value>Image exceeds 30 MB.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImageTooLarge">
+    <value>Image is too large.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImmediateOrder">
+    <value>existing order</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImmediateOrders">
+    <value>Existing orders</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImmediateOrdersLower">
+    <value>existing orders</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImportJson">
+    <value>Import JSON</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InGameNow">
+    <value>In game now</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InitialMods">
+    <value>Initial mods</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InitialModsGuide">
+    <value>Applies to the next item. Current filters stay unchanged.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InitialModsHint">
+    <value>Mods selected when opening an item</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InstallRestart">
+    <value>Install and restart</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InstallZip">
+    <value>Install from ZIP</value>
+  </data>
+  <data xml:space="preserve" name="Shell.IntegerError">
+    <value>{0}: enter a valid whole number or disable this limit.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.IntegerRange">
+    <value> Range: {0:N0}–{1:N0}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InvalidInstallFolder">
+    <value>Invalid installation folder.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InvalidItemSize">
+    <value>Invalid item text size.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InvalidItemText">
+    <value>Invalid item text.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ItemCopyRejected">
+    <value>The game did not accept the item copy. Run the game and 6rFlip with the same permissions.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ItemHotkeyBusy">
+    <value>Ctrl+D is already used by another application.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ItemPrice">
+    <value>Item price</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Language">
+    <value>Interface language</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LanguageSaveFailed">
+    <value>Language changed, but the setting could not be saved: {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LaunchGame">
+    <value>Start Path of Exile 2. The overlay will appear over the game.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.League">
+    <value>League</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LeagueHint">
+    <value>League for history and price check</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LeagueSaveFailed">
+    <value>League selected, but the setting could not be saved.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LoadBooksFailed">
+    <value>Could not load saved order books: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.LoadBooksFirst">
+    <value>Load order books first.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LoadingHistory">
+    <value>Loading GGG history…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LongChain">
+    <value>Chain of 4–5 trades</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MarketCount">
+    <value>Active markets: {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MaximumHops">
+    <value>Maximum trades (2–5)</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MaximumWaiting">
+    <value>Of these, orders with a wait</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MissingLineRows">
+    <value>Row-by-row OCR missed rows. Check the capture.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MissingRows">
+    <value>OCR missed visible rows. Check the capture.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MyBooks">
+    <value>My order books</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NeedThreeRegions">
+    <value>Select all three regions.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NewPair">
+    <value>New pair</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NewVersionLaunchFailed">
+    <value>Could not start the new version.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NewVersionNoAck">
+    <value>The new version did not confirm startup.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NextCalibration">
+    <value>Select the three regions again on your next Alt+V or PNG import.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NextHistoryCheck">
+    <value>Next check at {0:HH:mm}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NextPair">
+    <value>Choose the next pair to scan</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoActiveHistory">
+    <value>No recent active-market history for this league. Saved order books are in the Pairs tab.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoCaptures">
+    <value>No captures yet</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoFullCycle">
+    <value>No data for a complete trade cycle</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoHistorySummary">
+    <value>No summary yet. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoNumericRows">
+    <value>Could not read numeric order book rows.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoRoutes">
+    <value>No routes found</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoUpdateManifest">
+    <value>Update manifest is missing.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.OptionalLimits">
+    <value>Limits · optional</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Overlay">
+    <value>Overlay</value>
+  </data>
+  <data xml:space="preserve" name="Shell.OverlayOpacity">
+    <value>Overlay opacity</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PairConfirmed">
+    <value>Pair confirmed · routes recalculated</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PairSpread">
+    <value>Single-pair spread</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Pairs">
+    <value>Pairs</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PairsSummary">
+    <value>Available: {0} · Competing: {1}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ParametersChanged">
+    <value>Parameters changed</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PassiveOrder">
+    <value>your order</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PassiveOrders">
+    <value>Your orders</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PositionReset">
+    <value>Panel position reset: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.PositionSaveFailed">
+    <value>Could not save panel position: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.PriceListings">
+    <value>Price check listings</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PriceLots">
+    <value>Price check listings</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PricePreferencesFailed">
+    <value>Could not save price check settings: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.Profit">
+    <value>Profit</value>
+  </data>
+  <data xml:space="preserve" name="Shell.QueueComplete">
+    <value>Queue checked. More suggestions appear when history updates or captures become stale.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.QueueFailed">
+    <value>Could not build the scan queue: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.RapidUnavailable">
+    <value>RapidOCR is unavailable: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.RapidUnconfirmed">
+    <value>RapidOCR could not confirm all fields. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.RateBuffer">
+    <value>Rate buffer</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReadPng">
+    <value>Read PNG</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReadingCapture">
+    <value>Reading saved capture…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReadingItem">
+    <value>Reading item…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Ready">
+    <value>Ready</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RefreshHistory">
+    <value>Refresh history</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RegionsReady">
+    <value>Regions ready. Apply to read this capture.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Releases">
+    <value>Releases</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ResidualsPrefix">
+    <value>Leftovers (not included in profit): </value>
+  </data>
+  <data xml:space="preserve" name="Shell.Return">
+    <value>Return</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReturnGame">
+    <value>Return to game</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Review">
+    <value>Review</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReviewPair">
+    <value>Review pair</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReviewPending">
+    <value>Review •</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteAmounts">
+    <value>{0:N0} → {1:N0} · gold {2}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteFilters">
+    <value>Route filters</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteKind">
+    <value>Route type</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteProfit">
+    <value>Profit: {0:N0} {1} / {2:F2}%. Oldest capture: {3:T}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteStatus">
+    <value>{0} · {1:+0.##;-0.##;0}%
+Variants: {2} · {3:MMM d HH:mm:ss}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Routes">
+    <value>Routes</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RoutesCount">
+    <value>Routes · {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RoutesRecalculate">
+    <value>Routes recalculate automatically.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RoutesRecalculateShort">
+    <value>Routes recalculate automatically</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SavedRegions">
+    <value>Saved regions used.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanComplete">
+    <value>Scan complete · choose next</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanCount">
+    <value>What to scan · {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanQueue">
+    <value>What to scan</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanSelected">
+    <value>Scan selected route</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanStep">
+    <value>Step {0} of {1}: choose the pair in game, hold Alt over the rate and press V. Then confirm the capture.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanTab">
+    <value>Scan</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Scanning">
+    <value>Scanning…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScansRemaining">
+    <value>Captures left: {0} · {1:HH:mm}–{2:HH:mm}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SearchLimitStatus">
+    <value>Search limit reached. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.SeeCalculationDetails">
+    <value>See calculation details for the reasons.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectAgain">
+    <value>Select again</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectBook">
+    <value>3/3. Select the full Alt order book: Available + Competing, headings and both columns.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectHave">
+    <value>1/3. Select only the I Have currency name (what you give).</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectWant">
+    <value>2/3. Select only the I Want currency name (what you receive).</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectedSteps">
+    <value>Selected route steps</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectiveSizingStatus">
+    <value>Trade sizes sampled. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.SeparateInstall">
+    <value>Move the program files to a separate folder. Program files and user data must be stored separately.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Settings">
+    <value>Settings</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SettingsTitle">
+    <value>6rFlip · Settings</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SharedLeague">
+    <value>Shared by price check and exchange history</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ShowOverGame">
+    <value>Show over PoE 2</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SlippagePercent">
+    <value>Rate buffer for each immediate trade, %</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SourceSummary">
+    <value>{0}{1} · captures: {2}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.StartAmount">
+    <value>Start with {0:N0} {1}. {2}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.StartingUpdate">
+    <value>Starting installation…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SwitchToGame">
+    <value>Switch to Path of Exile 2 and press Alt+V. Use Read PNG to test a saved capture. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.TradeCount">
+    <value>Trade count</value>
+  </data>
+  <data xml:space="preserve" name="Shell.TrayTip">
+    <value>6rFlip · Alt+V — currency · Ctrl+D — item</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Triangle">
+    <value>Triangle</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Unknown">
+    <value>unknown</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UnmappedCount">
+    <value> · unnamed: {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpToDate">
+    <value>You have the latest available version.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateAvailable">
+    <value>Available: {0} · {1:N0} MB</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateCancelled">
+    <value>Update cancelled. Your data is safe.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateDataPreserved">
+    <value>Pairs and captures are kept when updating.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateFileFilter">
+    <value>6rFlip Windows package (*.zip)|*.zip</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateReady">
+    <value>Version {0} is ready. Click Install and restart. Your data will be kept.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdaterLaunchFailed">
+    <value>Could not start the updater.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdaterNotStarted">
+    <value>The updater did not start. Your current version and data are safe. Details: data folder → updates.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Updates">
+    <value>Updates</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseBudget">
+    <value>Limit budget in the selected currency</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseFreshness">
+    <value>Limit capture age and time gap</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseGold">
+    <value>Limit gold cost</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseHops">
+    <value>Limit number of trades</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UsePercent">
+    <value>Minimum return, %</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseProfit">
+    <value>Minimum profit in the selected currency</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseStart">
+    <value>Start only with the selected currency</value>
+  </data>
+  <data xml:space="preserve" name="Shell.VariantsStatus">
+    <value>Execution variants are grouped under each route.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.VerifyingUpdate">
+    <value>Verifying update files…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.VerifyingZip">
+    <value>Verifying selected ZIP…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WaitForCapture">
+    <value>Wait for the current capture to finish</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WaitingOrders">
+    <value>Orders with a wait</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WantLabel">
+    <value>I Want</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WantUncertain">
+    <value> Could not read I Want confidently — enter the name manually.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowModeGuide">
+    <value>Use windowed or borderless mode in game.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowOpacity">
+    <value>Window opacity</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowsOcrUnavailable">
+    <value>Windows OCR is unavailable. Install English text recognition in Windows language settings.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowsUpdateOnly">
+    <value>Updating is available in the installed Windows build.</value>
+  </data>
+</root>

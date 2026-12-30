@@ -1,11 +1,12 @@
 using System.Text.Json;
+using Exchange.Core.Localization;
 
 namespace Exchange.Infrastructure.Items;
 
 public sealed record PriceCheckPreferences(string Availability = "securable", string InitialSelection = "important", string EstimateCurrency = "divine", bool CurrencyNames = false)
 {
-    public static IReadOnlyList<TradeOption> AvailabilityOptions { get; } = [new("securable", "Мгновенный выкуп"), new("available", "Все доступные"), new("online", "Онлайн"), new("any", "Любой статус")];
-    public static IReadOnlyList<TradeOption> InitialSelectionOptions { get; } = [new("important", "Важные"), new("all", "Все"), new("manual", "Вручную")];
+    public static IReadOnlyList<TradeOption> AvailabilityOptions => [new("securable", L10n.Get("Price.AvailabilityInstant")), new("available", L10n.Get("Price.AvailabilityAvailable")), new("online", L10n.Get("Price.AvailabilityOnline")), new("any", L10n.Get("Price.AvailabilityAny"))];
+    public static IReadOnlyList<TradeOption> InitialSelectionOptions => [new("important", L10n.Get("Price.SelectionImportant")), new("all", L10n.Get("Price.SelectionAll")), new("manual", L10n.Get("Price.SelectionManual"))];
     public static IReadOnlyList<TradeOption> EstimateCurrencyOptions { get; } = [new("divine", "Divine Orb"), new("chaos", "Chaos Orb"), new("exalted", "Exalted Orb")];
     public static PriceCheckPreferences Load(string path)
     {
@@ -22,9 +23,9 @@ public sealed record PriceCheckPreferences(string Availability = "securable", st
     }
     public void Save(string path)
     {
-        if (!AvailabilityOptions.Any(o => o.Id == Availability)) throw new InvalidDataException("Недоступный статус лотов.");
-        if (!InitialSelectionOptions.Any(o => o.Id == InitialSelection)) throw new InvalidDataException("Недоступный режим выбора модов.");
-        if (!EstimateCurrencyOptions.Any(o => o.Id == EstimateCurrency)) throw new InvalidDataException("Недоступная валюта оценки.");
+        if (!AvailabilityOptions.Any(o => o.Id == Availability)) throw LocalizedError.Create(text => new InvalidDataException(text), "Price.InvalidAvailability");
+        if (!InitialSelectionOptions.Any(o => o.Id == InitialSelection)) throw LocalizedError.Create(text => new InvalidDataException(text), "Price.InvalidSelection");
+        if (!EstimateCurrencyOptions.Any(o => o.Id == EstimateCurrency)) throw LocalizedError.Create(text => new InvalidDataException(text), "Price.InvalidEstimateCurrency");
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(this)); File.Move(temporary, path, true);

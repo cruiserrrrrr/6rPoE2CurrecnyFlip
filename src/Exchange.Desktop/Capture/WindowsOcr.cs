@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -19,7 +20,7 @@ internal static class WindowsOcr
         double requestedScale = 2, bool lightText = false, bool goldText = false, int lightThreshold = 130)
     {
         var engine = OcrEngine.TryCreateFromLanguage(new Language("en-US")) ?? OcrEngine.TryCreateFromUserProfileLanguages()
-            ?? throw new InvalidOperationException("Windows OCR недоступен. Установи компонент распознавания текста английского языка в параметрах языка Windows.");
+            ?? throw new WindowsOcrUnavailableException();
         var prepared = Prepare(source, region, requestedScale, lightText, goldText, lightThreshold);
         var pixels = prepared.Pixels;
         var image = prepared;
@@ -74,3 +75,8 @@ internal static class WindowsOcr
 }
 
 internal sealed record PreparedOcrImage(int Width, int Height, byte[] Pixels);
+
+internal sealed class WindowsOcrUnavailableException : InvalidOperationException
+{
+    public override string Message => L10n.Get("Shell.WindowsOcrUnavailable");
+}

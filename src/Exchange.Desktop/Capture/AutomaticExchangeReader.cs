@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Windows.Media.Imaging;
 using Exchange.Infrastructure;
 
@@ -19,15 +20,15 @@ internal static class AutomaticExchangeReader
         {
             var rapid = await RapidCaptureReader.TryReadAsync(image, inspect);
             if (rapid is not null) return rapid;
-            fallback = "RapidOCR не подтвердил все поля. ";
+            fallback = L10n.Get("Shell.RapidUnconfirmed");
         }
         catch (Exception ex) when (ex is System.IO.IOException or System.ComponentModel.Win32Exception or
             OperationCanceledException or System.Text.Json.JsonException)
         {
-            fallback = "Модуль RapidOCR недоступен: " + ex.Message + " ";
+            fallback = L10n.Get("Shell.RapidUnavailable") + LocalizedError.Message(ex) + " ";
         }
         var legacy = await ReadLegacyAsync(image, inspect);
-        return legacy is null ? null : legacy with { Note = fallback + "Резервный OCR. " + legacy.Note };
+        return legacy is null ? null : legacy with { Note = fallback + L10n.Get("Shell.FallbackOcr") + legacy.Note };
     }
 
     private static async Task<ExchangeRead?> ReadLegacyAsync(BitmapSource image, Action<IReadOnlyList<OcrWordBox>>? inspect)
@@ -102,9 +103,9 @@ internal static class AutomaticExchangeReader
         layout ??= ExchangeScreenLocator.LocateTable(words, image.PixelWidth, image.PixelHeight);
         var text = OcrLayoutReader.ReconstructRows(words);
         var attempts = new List<OcrAttempt>();
-        var note = profile.Manual ? "Использованы сохранённые области." : "Области валют и стакан найдены автоматически.";
-        if (have.Length == 0) note += " Не удалось уверенно прочитать I Have — введи название вручную.";
-        if (want.Length == 0) note += " Не удалось уверенно прочитать I Want — введи название вручную.";
+        var note = profile.Manual ? L10n.Get("Shell.SavedRegions") : L10n.Get("Shell.AutomaticRegions");
+        if (have.Length == 0) note += L10n.Get("Shell.HaveUncertain");
+        if (want.Length == 0) note += L10n.Get("Shell.WantUncertain");
         if (layout is not null)
         {
             var left = layout.Bounds.X;
@@ -132,9 +133,9 @@ internal static class AutomaticExchangeReader
                     try
                     {
                         var parsed = OcrBookReader.Read(layout, ratios, stocks, markers);
-                        if (!parsed.Text.Any(char.IsDigit)) throw new FormatException("Не прочитаны числовые строки стакана.");
+                        if (!parsed.Text.Any(char.IsDigit)) throw LocalizedError.Create(text => new FormatException(text), "Shell.NoNumericRows");
                         if (parsed.Text.Split('\n').Length - 2 != referenceRows.Length)
-                            throw new FormatException("Распознавание потеряло видимые строки. Проверь снимок.");
+                            throw LocalizedError.Create(text => new FormatException(text), "Shell.MissingRows");
                         attempts.Add(new(scale, lightText, OcrLayoutReader.ReconstructRows(ratios), OcrLayoutReader.ReconstructRows(stocks), null, threshold));
                     }
                     catch (FormatException error)
@@ -202,7 +203,7 @@ internal static class AutomaticExchangeReader
                             var parsed = OcrBookReader.Read(layout,
                                 rowWords.Where(w => w.X + w.Width <= split).ToArray(), rowWords.Where(w => w.X >= split).ToArray());
                             if (rows.Length == 0 || parsed.Text.Split('\n').Length - 2 != rows.Length)
-                                throw new FormatException("Построчное распознавание потеряло строки. Проверь снимок.");
+                                throw LocalizedError.Create(text => new FormatException(text), "Shell.MissingLineRows");
                             attempts.Add(new(scale, !grayscale, Ratios(), Stocks(), null, threshold, Method: method));
                         }
                         catch (FormatException error)
@@ -220,7 +221,7 @@ internal static class AutomaticExchangeReader
                     try
                     {
                         text = consensus.Read(markers).Text;
-                        note += " Ячейки сверены по нескольким проходам OCR; проверь строки.";
+                        note += L10n.Get("Shell.CellConsensus");
                         attempts.Add(new(0, false, text, "", null, Method: "Per-cell agreement"));
                         failure = null;
                     }
@@ -232,7 +233,7 @@ internal static class AutomaticExchangeReader
                 }
             }
         }
-        else note += " Не найдены колонки Ratio / Stock; проверь исходный OCR-текст.";
+        else note += L10n.Get("Shell.ColumnsMissing");
         return new(have, want, text, note, profile, words, attempts, currencyAttempts);
     }
 

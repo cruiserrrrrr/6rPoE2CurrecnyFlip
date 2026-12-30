@@ -1,3 +1,5 @@
+using Exchange.Core.Localization;
+using Exchange.Desktop.Localization;
 using System.Windows;
 using System.Globalization;
 using System.IO;
@@ -20,6 +22,7 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        L10n.SetLanguage(e.Args.Any(a => a.EndsWith("self-test", StringComparison.Ordinal)) ? "en" : ApplicationPreferences.Load().Language);
         if (e.Args.Length == 2 && e.Args[0] == "--apply-update")
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -187,7 +190,7 @@ public partial class App : Application
                 }
                 await File.WriteAllTextAsync(output, JsonSerializer.Serialize(new { status = "passed", read.Have, read.Want, text, read.Note }));
             }
-            catch (InvalidOperationException ex) when (ex.Message.StartsWith("Windows OCR недоступен"))
+            catch (WindowsOcrUnavailableException ex)
             {
                 await File.WriteAllTextAsync(output, JsonSerializer.Serialize(new { status = "unavailable", reason = ex.Message }));
                 exitCode = 1;

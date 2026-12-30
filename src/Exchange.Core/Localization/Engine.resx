@@ -1,0 +1,393 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Engine.AggregateConflict" xml:space="preserve">
+    <value>Conflicting aggregate-row signs.</value>
+  </data>
+  <data name="Engine.AggregateDisagreement" xml:space="preserve">
+    <value>Aggregate-row sign recognition disagrees. Check the screenshot.</value>
+  </data>
+  <data name="Engine.AggregateLiquidity" xml:space="preserve">
+    <value>Aggregate tails &lt; / &gt; and unknown volumes are not used as available liquidity.</value>
+  </data>
+  <data name="Engine.AggregateUnconfirmed" xml:space="preserve">
+    <value>The aggregate-row sign is unconfirmed.</value>
+  </data>
+  <data name="Engine.AverageDamageHint" xml:space="preserve">
+    <value>Average of minimum and maximum damage</value>
+  </data>
+  <data name="Engine.BackupExists" xml:space="preserve">
+    <value>The update backup folder already exists.</value>
+  </data>
+  <data name="Engine.BookHeaders" xml:space="preserve">
+    <value>Both table headers are required.</value>
+  </data>
+  <data name="Engine.BookLineInvalid" xml:space="preserve">
+    <value>Unrecognized row “{0}”. Format: ratio : ratio, then Stock. Example: 28.1 : 1 1 200. Check unclear digits against the screenshot.</value>
+  </data>
+  <data name="Engine.BooksExcluded" xml:space="preserve">
+    <value>Excluded order books: {0}. Check enabled freshness/currency limits, capture times and data confirmation.</value>
+  </data>
+  <data name="Engine.BothSidesRequired" xml:space="preserve">
+    <value>Both order-book sides are required.</value>
+  </data>
+  <data name="Engine.BudgetNeeded" xml:space="preserve">
+    <value>Required budget: at least {0} {1}; selected budget: {2}.</value>
+  </data>
+  <data name="Engine.BudgetSampled" xml:space="preserve">
+    <value>For large enabled budgets, trade sizes are sampled; the best tested size is shown.</value>
+  </data>
+  <data name="Engine.CaptureGap" xml:space="preserve">
+    <value>Some routes were excluded by the capture-time gap limit.</value>
+  </data>
+  <data name="Engine.CatalogRequired" xml:space="preserve">
+    <value>Currency catalog and snapshots are required.</value>
+  </data>
+  <data name="Engine.CatalogSize" xml:space="preserve">
+    <value>Invalid currency catalog size.</value>
+  </data>
+  <data name="Engine.ClipboardNotItem" xml:space="preserve">
+    <value>The clipboard does not contain PoE2 item text.</value>
+  </data>
+  <data name="Engine.ClosingLead" xml:space="preserve">
+    <value>{0}-exchange chain: {1} checked, {2} left. Check the closing pair.</value>
+  </data>
+  <data name="Engine.CopiedNotItem" xml:space="preserve">
+    <value>The copied text is not a PoE2 item. Hover over an item in the English game client and press Ctrl+D.</value>
+  </data>
+  <data name="Engine.CopyFocusLost" xml:space="preserve">
+    <value>Copy cancelled: the game lost focus. Press Ctrl+D again in the game.</value>
+  </data>
+  <data name="Engine.CurrenciesSame" xml:space="preserve">
+    <value>I Have and I Want must be different currencies. Check both sides against the screenshot.</value>
+  </data>
+  <data name="Engine.CurrencyIds" xml:space="preserve">
+    <value>Currency IDs must be unique and nonempty.</value>
+  </data>
+  <data name="Engine.CurrencyInvalid" xml:space="preserve">
+    <value>Invalid currency name or gold tariff.</value>
+  </data>
+  <data name="Engine.CurrencyUnconfirmed" xml:space="preserve">
+    <value>The currency name is unconfirmed. The captured order book has been kept.</value>
+  </data>
+  <data name="Engine.CycleLead" xml:space="preserve">
+    <value>{0}-exchange chain: {1} checked, {2} left. Hourly average rates differ between markets; check the order books.</value>
+  </data>
+  <data name="Engine.DownloadAddressInvalid" xml:space="preserve">
+    <value>Unexpected GitHub download address.</value>
+  </data>
+  <data name="Engine.DownloadDigestMismatch" xml:space="preserve">
+    <value>The download checksum does not match.</value>
+  </data>
+  <data name="Engine.DownloadIncomplete" xml:space="preserve">
+    <value>The update download is incomplete.</value>
+  </data>
+  <data name="Engine.DownloadSizeMismatch" xml:space="preserve">
+    <value>The download size differs from the release.</value>
+  </data>
+  <data name="Engine.EstimateConverted" xml:space="preserve">
+    <value>Converted using recent captures / hourly history</value>
+  </data>
+  <data name="Engine.EstimateRateMissing" xml:space="preserve">
+    <value>No recent rate for {0} · original currencies</value>
+  </data>
+  <data name="Engine.FieldUnconfirmed" xml:space="preserve">
+    <value>Unconfirmed field: “{0}”. Replace ? with the value from the screenshot.</value>
+  </data>
+  <data name="Engine.FieldsKept" xml:space="preserve">
+    <value> Captured fields have been kept; replace ? using the screenshot before confirming.</value>
+  </data>
+  <data name="Engine.GitHubLimited" xml:space="preserve">
+    <value>GitHub temporarily limited downloads. Try later or download the ZIP from the releases page.</value>
+  </data>
+  <data name="Engine.GitHubTooLarge" xml:space="preserve">
+    <value>The GitHub response is too large.</value>
+  </data>
+  <data name="Engine.GoldNeeded" xml:space="preserve">
+    <value>Required gold: {0:N0}; enabled limit: {1:N0}.</value>
+  </data>
+  <data name="Engine.GoldRateNeeded" xml:space="preserve">
+    <value>Set gold costs to use a gold limit: {0}.</value>
+  </data>
+  <data name="Engine.HaveRequired" xml:space="preserve">
+    <value>I Have is empty. Enter the English name from the game, e.g. Divine Orb, or its ID: divine. The order book is kept in the form.</value>
+  </data>
+  <data name="Engine.HistoryHourInvalid" xml:space="preserve">
+    <value>Only completed, UTC-aligned hours can be requested.</value>
+  </data>
+  <data name="Engine.HistoryRateLimited" xml:space="preserve">
+    <value>GGG rate limit</value>
+  </data>
+  <data name="Engine.HistoryResponseInvalid" xml:space="preserve">
+    <value>Invalid GGG history response.</value>
+  </data>
+  <data name="Engine.HistoryTooLarge" xml:space="preserve">
+    <value>GGG history is too large.</value>
+  </data>
+  <data name="Engine.HistoryUnavailable" xml:space="preserve">
+    <value>GGG history is temporarily unavailable</value>
+  </data>
+  <data name="Engine.HourlyLead" xml:space="preserve">
+    <value>Hourly volume: {0:N0} {1} / {2:N0} {3}. Rate spread: {4:F1}%. Active in {5} of {6} hours.</value>
+  </data>
+  <data name="Engine.HoverItem" xml:space="preserve">
+    <value>Hover over an item in Path of Exile 2 and press Ctrl+D.</value>
+  </data>
+  <data name="Engine.InsufficientVolume" xml:space="preserve">
+    <value>Not enough volume for a whole exchange.</value>
+  </data>
+  <data name="Engine.InsufficientWholeUnit" xml:space="preserve">
+    <value>Some routes lack enough available volume to receive one whole unit.</value>
+  </data>
+  <data name="Engine.ItemNameUnknown" xml:space="preserve">
+    <value>Could not determine the item name.</value>
+  </data>
+  <data name="Engine.ItemNotCopied" xml:space="preserve">
+    <value>The item was not copied. Hover over the item and press Ctrl+D. Old clipboard text is not used.</value>
+  </data>
+  <data name="Engine.ItemNotFound" xml:space="preserve">
+    <value>No item found. Hover over an item in the English PoE2 client and press Ctrl+D again.</value>
+  </data>
+  <data name="Engine.LeagueRequired" xml:space="preserve">
+    <value>League is required.</value>
+  </data>
+  <data name="Engine.LimitsInvalid" xml:space="preserve">
+    <value>Invalid limits: budget must be 1–1,000,000,000 in the selected currency; route length must be 2–5.</value>
+  </data>
+  <data name="Engine.ManifestEmpty" xml:space="preserve">
+    <value>The manifest is empty.</value>
+  </data>
+  <data name="Engine.ManifestEntryInvalid" xml:space="preserve">
+    <value>Invalid manifest entry.</value>
+  </data>
+  <data name="Engine.ManifestInvalid" xml:space="preserve">
+    <value>Invalid 6rFlip manifest.</value>
+  </data>
+  <data name="Engine.ManifestMismatch" xml:space="preserve">
+    <value>The ZIP contents do not match the manifest.</value>
+  </data>
+  <data name="Engine.ManifestTooLarge" xml:space="preserve">
+    <value>The manifest is too large.</value>
+  </data>
+  <data name="Engine.MixedDemo" xml:space="preserve">
+    <value>Demo and real snapshots cannot be mixed.</value>
+  </data>
+  <data name="Engine.MultiValueHint" xml:space="preserve">
+    <value>Match modifier presence: multiple numeric values</value>
+  </data>
+  <data name="Engine.NoCycle" xml:space="preserve">
+    <value>No complete cycle for this route type/execution. Every exchange and the return to the starting currency need order-book data.</value>
+  </data>
+  <data name="Engine.OcrNoConsensus" xml:space="preserve">
+    <value>No agreed reading for {0} in row {1}. Check the screenshot.</value>
+  </data>
+  <data name="Engine.OcrNoResponse" xml:space="preserve">
+    <value>The OCR module stopped without responding.</value>
+  </data>
+  <data name="Engine.OcrResponseId" xml:space="preserve">
+    <value>Invalid OCR response ID.</value>
+  </data>
+  <data name="Engine.OcrRowLost" xml:space="preserve">
+    <value>OCR verification lost a row. Check the screenshot.</value>
+  </data>
+  <data name="Engine.OcrRowsMissing" xml:space="preserve">
+    <value>No rows were found for OCR verification.</value>
+  </data>
+  <data name="Engine.OcrStartFailed" xml:space="preserve">
+    <value>The OCR module could not start.</value>
+  </data>
+  <data name="Engine.OriginalRatioInvalid" xml:space="preserve">
+    <value>Invalid original ratio operands.</value>
+  </data>
+  <data name="Engine.PassiveLimit" xml:space="preserve">
+    <value>Some routes were excluded by the limit on orders requiring a wait.</value>
+  </data>
+  <data name="Engine.PassiveProfit" xml:space="preserve">
+    <value>Own orders: profit assumes execution; waiting time is not predicted.</value>
+  </data>
+  <data name="Engine.ProfitLimit" xml:space="preserve">
+    <value>Some routes do not meet the enabled profit limit.</value>
+  </data>
+  <data name="Engine.RangeInvalid" xml:space="preserve">
+    <value>Check the range: minimum must not exceed maximum.</value>
+  </data>
+  <data name="Engine.RangeRequired" xml:space="preserve">
+    <value>Enter a minimum or maximum for the enabled property.</value>
+  </data>
+  <data name="Engine.RarityUnknown" xml:space="preserve">
+    <value>Unknown item rarity: {0}</value>
+  </data>
+  <data name="Engine.RatioAmbiguous" xml:space="preserve">
+    <value>Ambiguous ratio “{0}”. Use a format like “28.1 : 1”; digits are not changed automatically.</value>
+  </data>
+  <data name="Engine.RatioField" xml:space="preserve">
+    <value>ratio</value>
+  </data>
+  <data name="Engine.RatioInvalid" xml:space="preserve">
+    <value>Invalid ratio, stock or uncertainty.</value>
+  </data>
+  <data name="Engine.RatioPositive" xml:space="preserve">
+    <value>Ratio must be positive.</value>
+  </data>
+  <data name="Engine.RatioPrecision" xml:space="preserve">
+    <value>Ratio precision is insufficient; confirm larger integer quantities.</value>
+  </data>
+  <data name="Engine.RatioRowMissing" xml:space="preserve">
+    <value>A ratio row is missing in {0}. Capture again.</value>
+  </data>
+  <data name="Engine.RatiosMissing" xml:space="preserve">
+    <value>Stock was read in {0}, but ratios are missing.</value>
+  </data>
+  <data name="Engine.RestoreFailed" xml:space="preserve">
+    <value>The app could not be fully restored. Backup files: {0}</value>
+  </data>
+  <data name="Engine.SearchPartial" xml:space="preserve">
+    <value>Partial search: the computation limit was reached. Found routes are shown; narrow the route type to continue.</value>
+  </data>
+  <data name="Engine.SeparatorRepaired" xml:space="preserve">
+    <value>Separator restored: {0} → {1}</value>
+  </data>
+  <data name="Engine.SizingPartial" xml:space="preserve">
+    <value>Minimum-size calculation hit the computation limit for some routes; results are incomplete.</value>
+  </data>
+  <data name="Engine.SnapshotDepth" xml:space="preserve">
+    <value>Invalid snapshot confidence or depth.</value>
+  </data>
+  <data name="Engine.SnapshotIds" xml:space="preserve">
+    <value>Snapshot IDs must be unique.</value>
+  </data>
+  <data name="Engine.SnapshotInvalid" xml:space="preserve">
+    <value>Invalid snapshot identity, league or currencies.</value>
+  </data>
+  <data name="Engine.StartCurrencyMissing" xml:space="preserve">
+    <value>The selected currency is not present in the loaded order books.</value>
+  </data>
+  <data name="Engine.StockAlignment" xml:space="preserve">
+    <value>Could not match ratio “{0}” to Stock. Capture again or correct the row manually.</value>
+  </data>
+  <data name="Engine.StockUnrecognized" xml:space="preserve">
+    <value>Unrecognized Stock: “{0}”.</value>
+  </data>
+  <data name="Engine.TooManyMods" xml:space="preserve">
+    <value>Use no more than 32 modifiers per search.</value>
+  </data>
+  <data name="Engine.TooManySnapshots" xml:space="preserve">
+    <value>Too many snapshots in one workspace.</value>
+  </data>
+  <data name="Engine.TradeAlternatives" xml:space="preserve">
+    <value>Too many modifier alternatives.</value>
+  </data>
+  <data name="Engine.TradeBaseMissing" xml:space="preserve">
+    <value>Base type not found in the trade catalog: {0}</value>
+  </data>
+  <data name="Engine.TradeCatalogIncomplete" xml:space="preserve">
+    <value>Trade catalog is incomplete.</value>
+  </data>
+  <data name="Engine.TradeFilterMissing" xml:space="preserve">
+    <value>Filter not available in the current trade catalog: {0}</value>
+  </data>
+  <data name="Engine.TradeLeague" xml:space="preserve">
+    <value>Select an available trade league.</value>
+  </data>
+  <data name="Engine.TradeListingsInvalid" xml:space="preserve">
+    <value>Trade returned invalid listing IDs.</value>
+  </data>
+  <data name="Engine.TradeLoginRequired" xml:space="preserve">
+    <value>Trade requires verification or sign-in. Open the official website to continue.</value>
+  </data>
+  <data name="Engine.TradeModUnknown" xml:space="preserve">
+    <value>Unknown trade modifier.</value>
+  </data>
+  <data name="Engine.TradeNameMissing" xml:space="preserve">
+    <value>That name was not found for this base. For rare items, use the base type instead of the random name.</value>
+  </data>
+  <data name="Engine.TradeOptionUnknown" xml:space="preserve">
+    <value>Unknown modifier option.</value>
+  </data>
+  <data name="Engine.TradeRateLimited" xml:space="preserve">
+    <value>Trade requests are limited. Try again at {0:HH:mm:ss}.</value>
+  </data>
+  <data name="Engine.TradeResponseTooLarge" xml:space="preserve">
+    <value>The trade response is too large.</value>
+  </data>
+  <data name="Engine.TradeSearchError" xml:space="preserve">
+    <value>Trade search: {0}</value>
+  </data>
+  <data name="Engine.TradeSearchInvalid" xml:space="preserve">
+    <value>Trade returned an invalid search.</value>
+  </data>
+  <data name="Engine.TradeStatInvalid" xml:space="preserve">
+    <value>Invalid trade stat id: {0}</value>
+  </data>
+  <data name="Engine.TradeValueUnavailable" xml:space="preserve">
+    <value>Unavailable filter value: {0}</value>
+  </data>
+  <data name="Engine.TradeVerificationPage" xml:space="preserve">
+    <value>Trade returned a verification page instead of data. Open the search in your browser.</value>
+  </data>
+  <data name="Engine.UnknownGold" xml:space="preserve">
+    <value>Some currencies have unknown gold costs. Routes remain visible while the gold limit is off.</value>
+  </data>
+  <data name="Engine.UpdateDigestMissing" xml:space="preserve">
+    <value>GitHub did not provide a checksum for the new version.</value>
+  </data>
+  <data name="Engine.UpdateFileDamaged" xml:space="preserve">
+    <value>Damaged update file: {0}</value>
+  </data>
+  <data name="Engine.UpdateManifestMissing" xml:space="preserve">
+    <value>The ZIP has no update manifest. Choose the new 6rFlip Windows package, not Source code.</value>
+  </data>
+  <data name="Engine.UpdateNotFound" xml:space="preserve">
+    <value>Could not check for updates. Try later or open the releases page.</value>
+  </data>
+  <data name="Engine.UpdatePathEscape" xml:space="preserve">
+    <value>The path is outside the app folder.</value>
+  </data>
+  <data name="Engine.UpdatePathInvalid" xml:space="preserve">
+    <value>Invalid update path: {0}</value>
+  </data>
+  <data name="Engine.UpdateSizeInvalid" xml:space="preserve">
+    <value>Invalid update size.</value>
+  </data>
+  <data name="Engine.UpdateStagingExists" xml:space="preserve">
+    <value>The update staging folder already exists.</value>
+  </data>
+  <data name="Engine.UpdateSymlink" xml:space="preserve">
+    <value>Updating through a symbolic link is not supported.</value>
+  </data>
+  <data name="Engine.UpdateTooLarge" xml:space="preserve">
+    <value>The update package is too large.</value>
+  </data>
+  <data name="Engine.UpdateVersionInvalid" xml:space="preserve">
+    <value>Invalid update version.</value>
+  </data>
+  <data name="Engine.UpdateVersionMismatch" xml:space="preserve">
+    <value>The ZIP does not match the selected new version.</value>
+  </data>
+  <data name="Engine.UpdateZipDigest" xml:space="preserve">
+    <value>The ZIP checksum does not match. The update was not installed.</value>
+  </data>
+  <data name="Engine.UpdateZipDuplicate" xml:space="preserve">
+    <value>Duplicate path or link in the ZIP.</value>
+  </data>
+  <data name="Engine.UpdateZipSize" xml:space="preserve">
+    <value>Invalid update ZIP size.</value>
+  </data>
+  <data name="Engine.WantRequired" xml:space="preserve">
+    <value>I Want is empty. Enter the English name from the game, e.g. Chaos Orb, or its ID: chaos. The order book is kept in the form.</value>
+  </data>
+  <data name="Engine.WorkspaceEmpty" xml:space="preserve">
+    <value>Empty workspace.</value>
+  </data>
+  <data name="Engine.WorkspaceSchema" xml:space="preserve">
+    <value>Unsupported workspace schema.</value>
+  </data>
+  <data name="Engine.WorkspaceTooLarge" xml:space="preserve">
+    <value>Workspace exceeds 20 MB.</value>
+  </data>
+</root>

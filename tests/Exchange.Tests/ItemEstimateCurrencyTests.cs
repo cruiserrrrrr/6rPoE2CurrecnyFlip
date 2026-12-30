@@ -34,7 +34,7 @@ public sealed class ItemEstimateCurrencyTests
         Assert.Equal("chaos", price.Currency);
         Assert.Equal(1000, price.Median); Assert.Equal(800, price.Minimum); Assert.Equal(1400, price.Maximum); Assert.Equal(3, price.Sellers);
         Assert.Equal(original, JsonSerializer.Serialize(result));
-        Assert.Contains("часовой истории", converted.Notice);
+        Assert.Contains("hourly history", converted.Notice);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class ItemEstimateCurrencyTests
         {
             var converted = ItemEstimateCurrency.Convert(Result((5, "divine", "A")), "chaos", [], value, Now);
             Assert.Equal("divine", Assert.Single(converted.Prices).Currency);
-            Assert.Contains("Нет свежего курса", converted.Notice);
+            Assert.Contains("No recent rate", converted.Notice);
         }
     }
 
@@ -83,7 +83,7 @@ public sealed class ItemEstimateCurrencyTests
     {
         var result = Result((5, "divine", "A"), (2, "unmapped-currency", "B"));
         var converted = ItemEstimateCurrency.Convert(result, "chaos", [Hour(Market())], null, Now);
-        Assert.Equal(result.Prices, converted.Prices); Assert.Contains("Нет свежего курса", converted.Notice);
+        Assert.Equal(result.Prices, converted.Prices); Assert.Contains("No recent rate", converted.Notice);
         foreach (var hour in new[] { Hour(Market()) with { Hour = Now.AddHours(-7) }, Hour(Market()) with { Hour = Now }, Hour(Market(league: "Other")) })
             Assert.Equal("divine", Assert.Single(ItemEstimateCurrency.Convert(Result((5, "divine", "A")), "chaos", [hour], null, Now).Prices).Currency);
     }
@@ -95,7 +95,7 @@ public sealed class ItemEstimateCurrencyTests
         Assert.Null(identity.Notice); Assert.Equal(5, Assert.Single(identity.Prices).Minimum);
         var result = Result((decimal.MaxValue, "divine", "A"));
         var overflow = ItemEstimateCurrency.Convert(result, "chaos", [Hour(Market())], null, Now);
-        Assert.Equal(result.Prices, overflow.Prices); Assert.Contains("Нет свежего курса", overflow.Notice);
+        Assert.Equal(result.Prices, overflow.Prices); Assert.Contains("No recent rate", overflow.Notice);
     }
 
     [Theory]

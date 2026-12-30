@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Diagnostics;
 
 namespace Exchange.Infrastructure.Items;
@@ -46,7 +47,7 @@ public static class ItemCopyOperation
     {
         token.ThrowIfCancellationRequested();
         var game = platform.ForegroundWindow;
-        if (game == 0 || !platform.IsGame(game)) throw new InvalidOperationException("Наведи курсор на предмет в Path of Exile 2 и нажми Ctrl+D.");
+        if (game == 0 || !platform.IsGame(game)) throw LocalizedError.Create(text => new InvalidOperationException(text), "Engine.HoverItem");
         var sequence = platform.ClipboardSequence;
         CheckFocus();
         platform.SendCopy();
@@ -72,12 +73,12 @@ public static class ItemCopyOperation
                 finally { platform.CloseClipboard(); }
             await Task.Delay(20, token);
         } while (elapsed.Elapsed < limit);
-        throw new InvalidOperationException("Предмет не скопирован. Наведи курсор на сам предмет и нажми Ctrl+D. Старый текст буфера не используется.");
+        throw LocalizedError.Create(text => new InvalidOperationException(text), "Engine.ItemNotCopied");
 
         void CheckFocus()
         {
             token.ThrowIfCancellationRequested();
-            if (platform.ForegroundWindow != game) throw new InvalidOperationException("Копирование отменено: игра потеряла фокус. Повтори Ctrl+D в игре.");
+            if (platform.ForegroundWindow != game) throw LocalizedError.Create(text => new InvalidOperationException(text), "Engine.CopyFocusLost");
         }
     }
 
@@ -85,6 +86,6 @@ public static class ItemCopyOperation
     {
         if (text.Length is < 20 or > 100_000 || text.Contains('\0') || !text.StartsWith("Item Class: ", StringComparison.Ordinal) ||
             !text.Replace("\r", "").Split('\n').Any(l => l.StartsWith("Rarity: ", StringComparison.Ordinal)))
-            throw new InvalidDataException("Скопирован не предмет PoE2. Наведи курсор на предмет в английском клиенте игры и нажми Ctrl+D.");
+            throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.CopiedNotItem");
     }
 }

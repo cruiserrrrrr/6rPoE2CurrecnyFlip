@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -14,9 +15,9 @@ internal static class WindowCapture
     {
         var window = GetForegroundWindow();
         if (!GameWindow.IsGame(window))
-            throw new InvalidOperationException("Переключись в окно Path of Exile 2 и нажми Alt+V (М). Для теста сохранённого снимка есть «OCR из PNG». ");
+            throw LocalizedError.Create(text => new InvalidOperationException(text), "Shell.SwitchToGame");
         if (!GetClientRect(window, out var rect) || rect.Right < 100 || rect.Bottom < 100 || (long)rect.Right * rect.Bottom > 40_000_000)
-            throw new InvalidOperationException("Не удалось определить размер окна игры.");
+            throw LocalizedError.Create(text => new InvalidOperationException(text), "Shell.GameSizeFailed");
         var origin = new PointNative();
         if (!ClientToScreen(window, ref origin)) throw new Win32Exception();
         var now = DateTimeOffset.UtcNow;
@@ -28,7 +29,7 @@ internal static class WindowCapture
             if (bitmap != IntPtr.Zero) DeleteObject(bitmap);
             if (memory != IntPtr.Zero) DeleteDC(memory);
             if (screen != IntPtr.Zero) ReleaseDC(IntPtr.Zero, screen);
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Не удалось выделить снимок.");
+            throw LocalizedError.Create(text => new Win32Exception(Marshal.GetLastWin32Error(), text), "Shell.CaptureAllocationFailed");
         }
         var previous = SelectObject(memory, bitmap);
         try
@@ -36,7 +37,7 @@ internal static class WindowCapture
             // Exactly ONE screen read per invocation. No polling, PrintWindow fallback,
             // keystroke injection, game memory access or automatic retry.
             if (!BitBlt(memory, 0, 0, rect.Right, rect.Bottom, screen, origin.X, origin.Y, 0x40CC0020))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Не удалось снять окно игры.");
+                throw LocalizedError.Create(text => new Win32Exception(Marshal.GetLastWin32Error(), text), "Shell.GameCaptureFailed");
             var image = Imaging.CreateBitmapSourceFromHBitmap(bitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             image.Freeze();
             return new(image, now);

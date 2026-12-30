@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -24,20 +25,20 @@ public static class ItemTextParser
     public static ParsedItem Parse(string raw, TradeCatalog? catalog = null)
     {
         catalog ??= TradeCatalog.Bundled;
-        if (raw.Length is < 20 or > 100_000 || raw.Contains('\0')) throw new InvalidDataException("Буфер не содержит текст предмета PoE2.");
+        if (raw.Length is < 20 or > 100_000 || raw.Contains('\0')) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.ClipboardNotItem");
         var lines = raw.Replace("\r", "").Split('\n').Select(l => l.Trim()).ToArray();
         if (!lines[0].StartsWith("Item Class: ", StringComparison.Ordinal) || !lines.Any(l => l.StartsWith("Rarity: ", StringComparison.Ordinal)))
-            throw new InvalidDataException("Не найден предмет. Наведи курсор на предмет в английском клиенте PoE2 и повтори Ctrl+D.");
+            throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.ItemNotFound");
         var itemClass = lines[0][12..];
         var rarityIndex = Array.FindIndex(lines, l => l.StartsWith("Rarity: ", StringComparison.Ordinal));
         var rarity = lines[rarityIndex][8..].ToLowerInvariant();
         if (rarity is not ("normal" or "magic" or "rare" or "unique" or "gem" or "currency" or "divination card"))
-            throw new InvalidDataException("Неизвестная редкость предмета: " + rarity);
+            throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.RarityUnknown", rarity);
         var title = new List<string>();
         var start = rarityIndex + 1;
         while (start < lines.Length && (lines[start].Length == 0 || lines[start] == "--------" || lines[start].StartsWith("You cannot use this item.", StringComparison.Ordinal))) start++;
         while (start < lines.Length && lines[start] != "--------") title.Add(lines[start++]);
-        if (title.Count is < 1 or > 3) throw new InvalidDataException("Не удалось определить название предмета.");
+        if (title.Count is < 1 or > 3) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.ItemNameUnknown");
         var baseText = title[^1];
         var baseType = catalog.ResolveBase(baseText, rarity) ?? baseText;
         var name = rarity is "unique" or "rare" && title.Count > 1 ? title[0] : rarity == "magic" ? title[0] : baseType;
@@ -75,7 +76,7 @@ public static class ItemTextParser
                 if (header is null && line.StartsWith("Sockets: ", StringComparison.Ordinal))
                 {
                     Flush(); var count = Regex.Matches(line[9..], @"[A-Z]").Count;
-                    props.Add(new("equipment_filters", "total_augment_sockets", "Сокеты", count)); continue;
+                    props.Add(new("equipment_filters", "total_augment_sockets", "Rune sockets", count)); continue;
                 }
                 var separator = line.IndexOf(':');
                 if (header is null && separator > 0 && PropertyMap.TryGetValue(line[..separator], out var property))
@@ -87,7 +88,7 @@ public static class ItemTextParser
                 if (header is null && (line.StartsWith("Requires:", StringComparison.Ordinal) || line.StartsWith("Requirements:", StringComparison.Ordinal)))
                 {
                     Flush(); var level = Regex.Match(line, @"Level (\d+)");
-                    if (level.Success) props.Add(new("req_filters", "lvl", "Требуемый уровень", decimal.Parse(level.Groups[1].Value, CultureInfo.InvariantCulture)));
+                    if (level.Success) props.Add(new("req_filters", "lvl", "Required level", decimal.Parse(level.Groups[1].Value, CultureInfo.InvariantCulture)));
                     continue;
                 }
                 if (header is null && DamageKind(line) is not null)

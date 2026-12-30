@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -38,14 +39,14 @@ public static partial class OcrBookReader
                     .Where(r => !usedStocks.Contains(r.Index) && r.Distance <= layout.FontHeight * .8)
                     .OrderBy(r => r.Distance).ToArray();
                 if (candidates.Length != 1)
-                    throw new FormatException($"Не удалось однозначно связать курс «{text}» с колонкой Stock. Повтори снимок или исправь строку вручную.");
+                    throw LocalizedError.Create(text => new FormatException(text), "Engine.StockAlignment", text);
                 usedStocks.Add(candidates[0].Index);
                 var stock = string.Join(" ", candidates[0].Row.Select(w => w.Text)).Trim();
-                if (!Stock().IsMatch(stock)) throw new FormatException($"Не распознан Stock: «{stock}».");
+                if (!Stock().IsMatch(stock)) throw LocalizedError.Create(text => new FormatException(text), "Engine.StockUnrecognized", stock);
                 var ratio = NormalizeRatioCell(text, out var repaired);
                 ratio = PreserveAggregateMarker(ratio, (knownMarkers ?? [])
                     .Where(w => Math.Abs(CenterY(w) - y) <= layout.FontHeight * .7));
-                if (repaired) repairs.Add($"Восстановлен разделитель: {text} → {ratio}");
+                if (repaired) repairs.Add(L10n.Get("Engine.SeparatorRepaired", text, ratio));
                 output.Add($"{ratio} {stock}");
                 count++;
                 previousY = y;
@@ -53,10 +54,10 @@ public static partial class OcrBookReader
             }
             // A stock-only row means OCR lost a ratio, not that that level is absent.
             if (count == 0 && rightRows.Any(r => string.Join("", r.Select(w => w.Text)).Any(char.IsDigit)))
-                throw new FormatException($"В {title} прочитан Stock, но потеряны курсы.");
+                throw LocalizedError.Create(text => new FormatException(text), "Engine.RatiosMissing", title);
             if (count > 0 && rightRows.Select((r, i) => (r, i)).Any(x => !usedStocks.Contains(x.i) &&
                 x.r.Average(CenterY) <= previousY + (tailSeen ? 0 : layout.FontHeight * 3) && string.Join("", x.r.Select(w => w.Text)).Any(char.IsDigit)))
-                throw new FormatException($"В {title} потеряна строка курса. Повтори снимок.");
+                throw LocalizedError.Create(text => new FormatException(text), "Engine.RatioRowMissing", title);
         }
     }
 
@@ -71,7 +72,7 @@ public static partial class OcrBookReader
             repaired = true;
             return $"{missing.Groups[1].Value}{missing.Groups[2].Value} : {missing.Groups[3].Value}";
         }
-        throw new FormatException($"Неоднозначный курс «{cell}». Нужен вид «28.1 : 1»; цифры автоматически не меняются.");
+        throw LocalizedError.Create(text => new FormatException(text), "Engine.RatioAmbiguous", cell);
     }
 
     public static string PreserveAggregateMarker(string ratio, IEnumerable<OcrWordBox> originalCell)
@@ -81,14 +82,14 @@ public static partial class OcrBookReader
         // never infer an aggregate from row number, repeated price or stock size.
         var words = originalCell.OrderBy(w => w.X).ToArray();
         var markers = AggregateMarkers(words).Select(w => w.Text).Distinct().ToArray();
-        if (markers.Length > 1) throw new FormatException("Распознавание значка агрегированной строки расходится. Проверь снимок.");
+        if (markers.Length > 1) throw LocalizedError.Create(text => new FormatException(text), "Engine.AggregateDisagreement");
         var marker = markers.SingleOrDefault() ?? "";
         if (marker.Length == 0) return ratio;
         var text = ratio.Trim();
         if (text.StartsWith('<') || text.StartsWith('>'))
         {
             if (!text.StartsWith(marker, StringComparison.Ordinal))
-                throw new FormatException("Распознавание значка агрегированной строки расходится. Проверь снимок.");
+                throw LocalizedError.Create(text => new FormatException(text), "Engine.AggregateDisagreement");
             return text;
         }
         return marker + text;

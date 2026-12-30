@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Price.Title" xml:space="preserve"><value>6rFlip · Item price</value></data>
+  <data name="Price.Drag" xml:space="preserve"><value>Move price checker</value></data>
+  <data name="Price.Settings" xml:space="preserve"><value>Global settings</value></data>
+  <data name="Price.ReturnGame" xml:space="preserve"><value>Back to game · Esc</value></data>
+  <data name="Price.Hide" xml:space="preserve"><value>Hide price checker</value></data>
+  <data name="Price.HoverItem" xml:space="preserve"><value>Hover over an item</value></data>
+  <data name="Price.PressHotkey" xml:space="preserve"><value>Press Ctrl+D in game</value></data>
+  <data name="Price.Min" xml:space="preserve"><value>Min</value></data>
+  <data name="Price.Max" xml:space="preserve"><value>Max</value></data>
+  <data name="Price.PriceColumn" xml:space="preserve"><value>Price</value></data>
+  <data name="Price.AccountColumn" xml:space="preserve"><value>Account</value></data>
+  <data name="Price.AgeColumn" xml:space="preserve"><value>Listed</value></data>
+  <data name="Price.Listings" xml:space="preserve"><value>Trade listings</value></data>
+  <data name="Price.ShowItem" xml:space="preserve"><value>Show item</value></data>
+  <data name="Price.BaseProfile" xml:space="preserve"><value>Base</value></data>
+  <data name="Price.ValueProfile" xml:space="preserve"><value>From value</value></data>
+  <data name="Price.ValueProfileHint" xml:space="preserve"><value>Minimum: the modifier value on your item</value></data>
+  <data name="Price.RangeProfileHint" xml:space="preserve"><value>Lower the minimum of selected modifiers by 10% of the item value</value></data>
+  <data name="Price.HotkeyHint" xml:space="preserve"><value>Ctrl+D over an item in game</value></data>
+  <data name="Price.RefreshSearch" xml:space="preserve"><value>Refresh search</value></data>
+  <data name="Price.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Price.OpenTrade" xml:space="preserve"><value>Open trade</value></data>
+  <data name="Price.ItemPrice" xml:space="preserve"><value>Item price</value></data>
+  <data name="Price.PreviousPseudo" xml:space="preserve"><value>Previous pseudo stats</value></data>
+  <data name="Price.NextPseudo" xml:space="preserve"><value>Next pseudo stats</value></data>
+  <data name="Price.PseudoPage" xml:space="preserve"><value>Pseudo stats · {0}/{1}</value></data>
+  <data name="Price.UnknownMods" xml:space="preserve"><value>Unrecognized modifiers: {0}</value></data>
+  <data name="Price.FiltersChanged" xml:space="preserve"><value>Filters changed · updating search…</value></data>
+  <data name="Price.CopyFirst" xml:space="preserve"><value>Copy an item in game first.</value></data>
+  <data name="Price.Searching" xml:space="preserve"><value>Searching listings…</value></data>
+  <data name="Price.ResultStatus" xml:space="preserve"><value>Showing {0} of {1} · {2:HH:mm:ss}</value></data>
+  <data name="Price.ExcludedMods" xml:space="preserve"><value> · excluding {0} modifiers that need checking</value></data>
+  <data name="Price.NoListings" xml:space="preserve"><value>No listings</value></data>
+  <data name="Price.NoEstimateRate" xml:space="preserve"><value>No exchange rate for estimate</value></data>
+  <data name="Price.FromPrice" xml:space="preserve"><value>from </value></data>
+  <data name="Price.Sellers" xml:space="preserve"><value> · sellers: {0}</value></data>
+  <data name="Price.WidenSearch" xml:space="preserve"><value>Disable some modifiers or widen the range</value></data>
+  <data name="Price.EstimateMethod" xml:space="preserve"><value>Lower-sample median · asking prices</value></data>
+  <data name="Price.FewListings" xml:space="preserve"><value>Too few listings to estimate</value></data>
+  <data name="Price.AgeNow" xml:space="preserve"><value>now</value></data>
+  <data name="Price.AgeMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Price.AgeHours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Price.AgeDays" xml:space="preserve"><value>{0} d</value></data>
+  <data name="Price.ModNotFound" xml:space="preserve"><value>Modifier not found in the trade catalogue yet</value></data>
+  <data name="Price.OrdinaryNotFound" xml:space="preserve"><value>Ordinary variant not found in the trade catalogue yet</value></data>
+  <data name="Price.OrdinaryMod" xml:space="preserve"><value>Ordinary modifier · no fractured restriction</value></data>
+  <data name="Price.MinimumLabel" xml:space="preserve"><value>{0} — minimum</value></data>
+  <data name="Price.MaximumLabel" xml:space="preserve"><value>{0} — maximum</value></data>
+  <data name="Price.ModNotFoundError" xml:space="preserve"><value>Modifier not found in trade yet.</value></data>
+  <data name="Price.CheckNumbers" xml:space="preserve"><value>Check the numeric values of enabled filters.</value></data>
+  <data name="Price.AvailabilityInstant" xml:space="preserve"><value>Instant buyout</value></data>
+  <data name="Price.AvailabilityAvailable" xml:space="preserve"><value>All available</value></data>
+  <data name="Price.AvailabilityOnline" xml:space="preserve"><value>Online</value></data>
+  <data name="Price.AvailabilityAny" xml:space="preserve"><value>Any status</value></data>
+  <data name="Price.SelectionImportant" xml:space="preserve"><value>Important</value></data>
+  <data name="Price.SelectionAll" xml:space="preserve"><value>All</value></data>
+  <data name="Price.SelectionManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Price.InvalidAvailability" xml:space="preserve"><value>Unsupported listing availability.</value></data>
+  <data name="Price.InvalidSelection" xml:space="preserve"><value>Unsupported modifier selection mode.</value></data>
+  <data name="Price.InvalidEstimateCurrency" xml:space="preserve"><value>Unsupported estimate currency.</value></data>
+  <data name="Price.EditorTitle" xml:space="preserve"><value>Check the scan</value></data>
+  <data name="Price.EditorSubtitle" xml:space="preserve"><value>Check the pair, ratios and stock before calculating</value></data>
+  <data name="Price.EditorHave" xml:space="preserve"><value>I Have</value></data>
+  <data name="Price.EditorWant" xml:space="preserve"><value>I Want</value></data>
+  <data name="Price.CurrencyHint" xml:space="preserve"><value>English in-game name or ID</value></data>
+  <data name="Price.RatiosStock" xml:space="preserve"><value>Ratios and stock</value></data>
+  <data name="Price.RatiosHint" xml:space="preserve"><value>Ratio I Want : I Have, then Stock. Keep the &lt; and &gt; signs.</value></data>
+  <data name="Price.EditorDetails" xml:space="preserve"><value>League, time and gold cost</value></data>
+  <data name="Price.GoldPerUnit" xml:space="preserve"><value>Gold to receive one unit</value></data>
+  <data name="Price.League" xml:space="preserve"><value>League</value></data>
+  <data name="Price.CapturedAt" xml:space="preserve"><value>Scan time · UTC</value></data>
+  <data name="Price.OcrDiagnostics" xml:space="preserve"><value>Recognition diagnostics</value></data>
+  <data name="Price.FullFrame" xml:space="preserve"><value>Full frame</value></data>
+  <data name="Price.Zoom" xml:space="preserve"><value>Image zoom</value></data>
+  <data name="Price.Screenshot" xml:space="preserve"><value>Scan</value></data>
+  <data name="Price.BackToFields" xml:space="preserve"><value>Back to fields</value></data>
+  <data name="Price.ConfirmPair" xml:space="preserve"><value>Confirm pair</value></data>
+  <data name="Price.EmptyBook" xml:space="preserve"><value>Enter at least one order-book level.</value></data>
+  <data name="Price.UnconfirmedFields" xml:space="preserve"><value>Some fields are unconfirmed (?). Check them against the scan.</value></data>
+  <data name="Price.Property.ilvl" xml:space="preserve"><value>Item level</value></data>
+  <data name="Price.Property.quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="Price.Property.ar" xml:space="preserve"><value>Armour</value></data>
+  <data name="Price.Property.ev" xml:space="preserve"><value>Evasion rating</value></data>
+  <data name="Price.Property.es" xml:space="preserve"><value>Energy shield</value></data>
+  <data name="Price.Property.spirit" xml:space="preserve"><value>Spirit</value></data>
+  <data name="Price.Property.block" xml:space="preserve"><value>Block chance</value></data>
+  <data name="Price.Property.crit" xml:space="preserve"><value>Critical hit chance</value></data>
+  <data name="Price.Property.aps" xml:space="preserve"><value>Attacks per second</value></data>
+  <data name="Price.Property.gem_level" xml:space="preserve"><value>Gem level</value></data>
+  <data name="Price.Property.map_tier" xml:space="preserve"><value>Waystone tier</value></data>
+  <data name="Price.Property.area_level" xml:space="preserve"><value>Area level</value></data>
+  <data name="Price.Property.total_augment_sockets" xml:space="preserve"><value>Rune sockets</value></data>
+  <data name="Price.Property.lvl" xml:space="preserve"><value>Required level</value></data>
+  <data name="Price.Property.dps" xml:space="preserve"><value>DPS</value></data>
+  <data name="Price.Property.pdps" xml:space="preserve"><value>Physical DPS</value></data>
+  <data name="Price.Property.edps" xml:space="preserve"><value>Elemental DPS</value></data>
+</root>

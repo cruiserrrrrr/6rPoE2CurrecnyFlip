@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 namespace Exchange.Infrastructure.Updates;
 
 // Replace only manifest-owned files, never the whole installation directory.
@@ -9,7 +10,7 @@ public sealed class UpdateInstallation(PreparedUpdate update, string target, str
     public async Task ApplyAsync(CancellationToken token = default)
     {
         await UpdatePackage.VerifyAsync(update, token);
-        if (Directory.Exists(backup)) throw new IOException("Резервная папка обновления уже существует.");
+        if (Directory.Exists(backup)) throw LocalizedError.Create(text => new IOException(text), "Engine.BackupExists");
         Directory.CreateDirectory(backup);
         // Validate every destination before the first replacement.
         var files = update.Manifest.Files.Select(f => f.Path).Append(UpdatePackage.ManifestName).ToArray();
@@ -48,7 +49,7 @@ public sealed class UpdateInstallation(PreparedUpdate update, string target, str
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { errors.Add(ex); }
         }
-        if (errors.Count != 0) throw new AggregateException("Не удалось полностью восстановить программу. Резервные файлы: " + backup, errors);
+        if (errors.Count != 0) throw LocalizedError.Create(text => new AggregateException(text, errors), "Engine.RestoreFailed", backup);
         changed.Clear();
     }
 }

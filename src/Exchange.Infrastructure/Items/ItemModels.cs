@@ -1,7 +1,11 @@
+using Exchange.Core.Localization;
 namespace Exchange.Infrastructure.Items;
 
 public sealed record ItemProperty(string Group, string Id, string Label, decimal Value);
-public sealed record StatMatch(string Id, string Text, string Family, decimal? Value, string? Option = null, string? Hint = null);
+public sealed record StatMatch(string Id, string Text, string Family, decimal? Value, string? Option = null, LocalizedMessage? HintMessage = null)
+{
+    public string? Hint => HintMessage?.Text;
+}
 public sealed record ItemModifier(string Text, string Family, int Group, string? Affix, int? Tier, IReadOnlyList<StatMatch> Matches);
 public sealed record ParsedItem(string Raw, string ItemClass, string Rarity, string Name, string BaseType,
     IReadOnlyList<ItemProperty> Properties, IReadOnlyList<ItemModifier> Modifiers,

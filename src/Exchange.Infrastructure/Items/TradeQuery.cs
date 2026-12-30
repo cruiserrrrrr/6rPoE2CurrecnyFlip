@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Globalization;
 using System.Text.Json;
 
@@ -7,10 +8,10 @@ public static class TradeQuery
 {
     public static string Build(ItemSearch search, TradeCatalog catalog)
     {
-        if (!catalog.Leagues.Contains(search.League)) throw new InvalidDataException("Выбери доступную лигу трейда.");
+        if (!catalog.Leagues.Contains(search.League)) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeLeague");
 
-        if (search.BaseType is { } type && !catalog.Items.Any(i => i.Type == type)) throw new InvalidDataException("База не найдена в каталоге трейда: " + type);
-        if (search.Name is { } name && !catalog.Items.Any(i => i.Name == name && (search.BaseType is null || i.Type == search.BaseType))) throw new InvalidDataException("Название не найдено у этой базы. Для редких предметов используй базу, а не случайное имя.");
+        if (search.BaseType is { } type && !catalog.Items.Any(i => i.Type == type)) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeBaseMissing", type);
+        if (search.Name is { } name && !catalog.Items.Any(i => i.Name == name && (search.BaseType is null || i.Type == search.BaseType))) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeNameMissing");
         var query = new Dictionary<string, object> { ["status"] = new { option = search.Status } };
         if (search.Name is not null) query["name"] = search.Name;
         if (search.BaseType is not null) query["type"] = search.BaseType;
@@ -18,7 +19,7 @@ public static class TradeQuery
         var groups = new Dictionary<string, Dictionary<string, object>>();
         void Set(string group, string id, object value)
         {
-            if (!catalog.PropertyKeys.Contains(group + "." + id)) throw new InvalidDataException("Фильтр отсутствует в текущем трейде: " + id);
+            if (!catalog.PropertyKeys.Contains(group + "." + id)) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeFilterMissing", id);
             if (!groups.TryGetValue(group, out var filters)) groups[group] = filters = [];
             filters[id] = value;
         }
@@ -26,7 +27,7 @@ public static class TradeQuery
         if (search.Rarity is not null) { ValidateOption("type_filters.rarity", search.Rarity); Set("type_filters", "rarity", new { option = search.Rarity }); }
         foreach (var filter in search.Properties)
         {
-            if (filter.Range.Min is null && filter.Range.Max is null) throw new InvalidDataException("Укажи минимум или максимум включённого свойства.");
+            if (filter.Range.Min is null && filter.Range.Max is null) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.RangeRequired");
             Set(filter.Group, filter.Id, Range(filter.Range));
         }
         foreach (var flag in search.Flags) Set("misc_filters", flag.Key, new { option = flag.Value ? "true" : "false" });
@@ -37,14 +38,14 @@ public static class TradeQuery
         Set("trade_filters", "collapse", new { option = "true" });
         var stats = new List<object>();
         var statGroups = new List<object>();
-        if (search.Stats.Count > 32) throw new InvalidDataException("Оставь не больше 32 модов за один поиск.");
+        if (search.Stats.Count > 32) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TooManyMods");
         object Filter(TradeStatFilter filter)
         {
-            var definition = catalog.Stats.FirstOrDefault(s => s.Id == filter.Id) ?? throw new InvalidDataException("Неизвестный мод трейда.");
+            var definition = catalog.Stats.FirstOrDefault(s => s.Id == filter.Id) ?? throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeModUnknown");
             var value = Range(filter.Range);
             if (filter.Option is { } option)
             {
-                if (!definition.Options.Any(o => o.Id == option)) throw new InvalidDataException("Неизвестный вариант мода.");
+                if (!definition.Options.Any(o => o.Id == option)) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeOptionUnknown");
                 value["option"] = long.TryParse(option, NumberStyles.Integer, CultureInfo.InvariantCulture, out var numeric) ? numeric : option;
             }
             return new { id = filter.Id, value };
@@ -53,7 +54,7 @@ public static class TradeQuery
         {
             if (filter.Alternatives is { Count: > 0 } alternatives)
             {
-                if (alternatives.Count > 16 || alternatives.Any(a => a.Alternatives is not null)) throw new InvalidDataException("Слишком много вариантов мода.");
+                if (alternatives.Count > 16 || alternatives.Any(a => a.Alternatives is not null)) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeAlternatives");
                 statGroups.Add(new { type = "count", value = new { min = 1 }, filters = new[] { filter }.Concat(alternatives).Select(Filter).ToArray() });
             }
             else stats.Add(Filter(filter));
@@ -65,14 +66,14 @@ public static class TradeQuery
 
         void ValidateOption(string key, string value)
         {
-            if (!catalog.Options.TryGetValue(key, out var options) || !options.Any(o => o.Id == value)) throw new InvalidDataException("Недоступное значение фильтра: " + value);
+            if (!catalog.Options.TryGetValue(key, out var options) || !options.Any(o => o.Id == value)) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.TradeValueUnavailable", value);
         }
     }
 
     private static Dictionary<string, object> Range(TradeRange range)
     {
         if (range.Min is < -1_000_000_000 or > 1_000_000_000 || range.Max is < -1_000_000_000 or > 1_000_000_000 || range.Min > range.Max)
-            throw new InvalidDataException("Проверь диапазон: минимум не должен превышать максимум.");
+            throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.RangeInvalid");
         var result = new Dictionary<string, object>();
         if (range.Min is { } min) result["min"] = min;
         if (range.Max is { } max) result["max"] = max;

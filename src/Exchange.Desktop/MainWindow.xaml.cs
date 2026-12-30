@@ -1,3 +1,5 @@
+using Exchange.Desktop.Localization;
+using Exchange.Core.Localization;
 using System.Globalization;
 using System.Text;
 using System.Windows;
@@ -24,16 +26,17 @@ public partial class MainWindow : Window
     internal MainWindow(bool diagnosticMode)
     {
         InitializeComponent();
-        Language = XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag);
+        Language = XmlLanguage.GetLanguage(L10n.Culture.IetfLanguageTag);
         InitializeOverlay(diagnosticMode);
         InitializeSearchFilters();
         InitializeUpdates();
         InitializeAutomation();
         InitializePricePreferences(diagnosticMode);
+        InitializeLocalization();
         if (diagnosticMode) return;
         SourceInitialized += (_, _) =>
         {
-            try { hotkey = new GlobalHotKey(this, async () => await CaptureGameAsync(), message => StatusLabel.Text = message, async () => await PriceHoveredItemAsync()); }
+            try { hotkey = new GlobalHotKey(this, async () => await CaptureGameAsync(), message => Loc.Text(StatusLabel, () => hotkey?.WarningKey is { } key ? L10n.Get(key) : message), async () => await PriceHoveredItemAsync()); }
             catch (Exception ex) { Error(ex); }
         };
         Loaded += async (_, _) =>
@@ -42,7 +45,7 @@ public partial class MainWindow : Window
             {
                 if (System.IO.File.Exists(workspacePath)) { SetDocument(await WorkspaceStore.ReadAsync(workspacePath)); await RunSearch(automatic: true); }
             }
-            catch (Exception ex) { StatusLabel.Text = "Не удалось загрузить сохранённые стаканы: " + ex.Message; }
+            catch (Exception ex) { Loc.Text(StatusLabel, () => L10n.Get("Shell.LoadBooksFailed") + LocalizedError.Message(ex)); }
             await StartAutomationAsync();
         };
         Closed += (_, _) => { itemLifetime.Cancel(); search?.Cancel(); hotkey?.Dispose(); };
@@ -69,20 +72,15 @@ public partial class MainWindow : Window
         StartCurrency.SelectedValue = value.Currencies.Any(c => c.Id == selectedCurrency) ? selectedCurrency : value.Currencies.Any(c => c.Id == "chaos") ? "chaos" : value.Currencies[0].Id;
         PairsList.ItemsSource = value.Snapshots.GroupBy(s => ScanPlanner.PairKey(s.Have, s.Want))
             .Select(g => g.OrderByDescending(s => s.CapturedAt).First()).OrderByDescending(s => s.CapturedAt)
-            .Select(s => new
-            {
-                Names = new[] { value.Currencies.First(c => c.Id == s.Have).Name, value.Currencies.First(c => c.Id == s.Want).Name },
-                Summary = $"Доступно: {s.Available.Count} · Конкуренты: {s.Competing.Count}",
-                Timestamp = $"{s.CapturedAt.LocalDateTime:dd.MM HH:mm:ss} · {(s.Source == SnapshotSource.Demo ? "учебный пример" : "подтверждено") }"
-            }).ToArray();
+            .Select(snapshot => new PairRow(snapshot, value)).ToArray();
         var demo = value.Snapshots.Any(s => s.Source == SnapshotSource.Demo);
-        SourceLabel.Text = $"{(demo ? "Учебные данные · " : "")}{value.League} · снимков: {value.Snapshots.Count}";
+        Loc.Text(SourceLabel, () => L10n.Get("Shell.SourceSummary", demo ? L10n.Get("Shell.DemoPrefix") : "", value.League, value.Snapshots.Count));
         searchDirty = true;
         ResultsGrid.ItemsSource = null;
-        ResultsLabel.Text = "Маршруты обмена";
-        EmptyTitle.Text = "Стаканы загружены";
-        EmptyHint.Text = "Связки пересчитываются автоматически.";
-        ResetDetails("Выбери связку, чтобы увидеть шаги обмена.");
+        Loc.Text(ResultsLabel, () => L10n.Get("Shell.ExchangeRoutes"));
+        Loc.Text(EmptyTitle, () => L10n.Get("Shell.BooksLoaded"));
+        Loc.Text(EmptyHint, () => L10n.Get("Shell.RoutesRecalculate"));
+        ResetDetails(() => L10n.Get("Shell.ChooseCycle"));
         changingDocument = false;
         PopulateHistoryLeagues();
         if (string.IsNullOrEmpty(preferredLeague))
@@ -104,7 +102,7 @@ public partial class MainWindow : Window
 
     private async void ImportClick(object sender, RoutedEventArgs e)
     {
-        var picker = new OpenFileDialog { Filter = "Стаканы 6rFlip (*.json)|*.json" };
+        var picker = new OpenFileDialog { Filter = L10n.Get("Shell.BookFileFilter") };
         if (picker.ShowDialog(DialogOwner) != true) return;
         try
         {
@@ -118,10 +116,10 @@ public partial class MainWindow : Window
 
     private async void ExportClick(object sender, RoutedEventArgs e)
     {
-        if (document is null) { StatusLabel.Text = "Сначала загрузите стаканы."; return; }
+        if (document is null) { Loc.Text(StatusLabel, () => L10n.Get("Shell.LoadBooksFirst")); return; }
         var picker = new SaveFileDialog { Filter = "JSON (*.json)|*.json", FileName = "6rflip-books.json" };
         if (picker.ShowDialog(DialogOwner) != true) return;
-        try { await WorkspaceStore.WriteAsync(picker.FileName, document); StatusLabel.Text = "Экспорт сохранён."; }
+        try { await WorkspaceStore.WriteAsync(picker.FileName, document); Loc.Text(StatusLabel, () => L10n.Get("Shell.ExportSaved")); }
         catch (Exception ex) { Error(ex); }
     }
 
@@ -132,7 +130,7 @@ public partial class MainWindow : Window
         SetSettingsOpen(false);
         SetCollapsed(false);
         OverlayTabs.SelectedItem = ReviewTab;
-        SetOverlayStatus("Новая пара", "Заполни стакан и подтверди данные");
+        SetOverlayStatus(() => L10n.Get("Shell.NewPair"), () => L10n.Get("Shell.FillBook"));
     }
 
     private async Task<bool> AcceptBookAsync(BookEditor editor, BookSnapshot item)
@@ -162,14 +160,14 @@ public partial class MainWindow : Window
             await RunSearch(automatic: true);
             return true;
         }
-        catch (Exception ex) { editor.ErrorLabel.Text = ex.Message; Error(ex); return false; }
+        catch (Exception ex) { Loc.Text(editor.ErrorLabel, () => LocalizedError.Message(ex)); Error(ex); return false; }
     }
 
     internal async Task RunSearch(bool automatic = false)
     {
         recalculateTimer.Stop();
         if (automationLifetime.IsCancellationRequested) return;
-        if (document is null) { if (!automatic) StatusLabel.Text = "Сначала загрузите стаканы."; return; }
+        if (document is null) { if (!automatic) Loc.Text(StatusLabel, () => L10n.Get("Shell.LoadBooksFirst")); return; }
         search?.Cancel();
         var currentSearch = new CancellationTokenSource();
         search = currentSearch;
@@ -181,36 +179,36 @@ public partial class MainWindow : Window
             FilterError.Text = "";
             var data = document;
             SearchButton.IsEnabled = false;
-            if (!captureBusy) SetOverlayStatus("Считаю…", "Считаю объёмы и маршруты…");
+            if (!captureBusy) SetOverlayStatus(() => L10n.Get("Shell.Calculating"), () => L10n.Get("Shell.CalculatingRoutes"));
             var selectedRoute = (ResultsGrid.SelectedItem as ResultRow)?.Group.Key;
             var report = await Task.Run(() => new RouteSearch().Find(data, options, DateTimeOffset.UtcNow, currentSearch.Token));
             if (currentSearch.IsCancellationRequested) return;
-            if (!captureBusy) CompactStatus.Text = "Готов";
+            if (!captureBusy) Loc.Text(CompactStatus, () => L10n.Get("Shell.Ready"));
             var groups = RouteGrouping.Create(report.Routes);
             ResultsGrid.ItemsSource = groups.Select(g => new ResultRow(g, data)).ToArray();
-            ResultsLabel.Text = $"Маршруты · {groups.Count}";
-            EmptyTitle.Text = "Связки не найдены";
-            NoticesText.Text = string.Join("\n\n", report.Notices);
-            EmptyHint.Text = report.Routes.Count == 0 ? report.Notices.FirstOrDefault(n =>
-                !n.StartsWith("Суммарные хвосты")) ?? "Нет данных для полного цикла обменов" : "";
+            Loc.Text(ResultsLabel, () => L10n.Get("Shell.RoutesCount", groups.Count));
+            Loc.Text(EmptyTitle, () => L10n.Get("Shell.NoRoutes"));
+            Loc.Text(NoticesText, () => string.Join("\n\n", report.Notices));
+            Loc.Text(EmptyHint, () => report.Routes.Count == 0 ? report.LocalizedNotices.FirstOrDefault(n => n.Key != "Engine.AggregateLiquidity")?.Text ?? L10n.Get("Shell.NoFullCycle") : "");
             if (!captureBusy)
             {
-                StatusLabel.Text = report.Routes.Any(r => r.Demo) ? "Учебный пример. " : "";
-                if (report.Truncated) StatusLabel.Text += "Достигнут лимит поиска. ";
-                if (options.Budget > 1000) StatusLabel.Text += "Объём подобран выборочно. ";
-                if (report.Routes.Count == 0) StatusLabel.Text += "Причины — в подробностях расчёта.";
-                else StatusLabel.Text += options.Budget is null ? "Варианты одной связки собраны в её шагах." : "Объёмы подобраны под выбранный бюджет.";
+                Loc.Text(StatusLabel, () =>
+                    (report.Routes.Any(r => r.Demo) ? L10n.Get("Shell.DemoStatus") : "") +
+                    (report.Truncated ? L10n.Get("Shell.SearchLimitStatus") : "") +
+                    (options.Budget > 1000 ? L10n.Get("Shell.SelectiveSizingStatus") : "") +
+                    (report.Routes.Count == 0 ? L10n.Get("Shell.SeeCalculationDetails") :
+                        options.Budget is null ? L10n.Get("Shell.VariantsStatus") : L10n.Get("Shell.BudgetSizingStatus")));
             }
             if (report.Routes.Count > 0) ResultsGrid.SelectedItem = ResultsGrid.Items.OfType<ResultRow>().FirstOrDefault(r => r.Group.Key == selectedRoute) ?? ResultsGrid.Items[0];
         }
         catch (SearchFieldException ex)
         {
             searchDirty = false;
-            FilterError.Text = ex.Message;
+            Loc.Text(FilterError, () => LocalizedError.Message(ex));
             ResultsGrid.ItemsSource = null;
-            EmptyTitle.Text = "Проверь включённое ограничение";
-            EmptyHint.Text = ex.Message;
-            SetOverlayStatus("Проверь фильтр", ex.Message);
+            Loc.Text(EmptyTitle, () => L10n.Get("Shell.CheckEnabledLimit"));
+            Loc.Text(EmptyHint, () => LocalizedError.Message(ex));
+            SetOverlayStatus(() => L10n.Get("Shell.CheckFilter"), () => LocalizedError.Message(ex));
             if (!automatic)
             {
                 SetRouteFiltersOpen(true);
@@ -229,7 +227,7 @@ public partial class MainWindow : Window
         ExecutionVariants.ItemsSource = ResultsGrid.SelectedItem is ResultRow row
             ? row.Group.Variants.Select(r => new VariantRow(r, document!)).ToArray() : null;
         ExecutionVariants.SelectedIndex = 0;
-        if (ExecutionVariants.Items.Count == 0) ResetDetails("Выбери связку, чтобы увидеть шаги обмена.");
+        if (ExecutionVariants.Items.Count == 0) ResetDetails(() => L10n.Get("Shell.ChooseCycle"));
     }
 
     private void SelectedVariantChanged(object sender, SelectionChangedEventArgs e)
@@ -238,12 +236,14 @@ public partial class MainWindow : Window
         var r = variant.Result;
         var text = new StringBuilder();
         string Name(string id) => document!.Currencies.First(c => c.Id == id).Name;
-        text.AppendLine($"Начать с {r.StartingAmount:N0} {Name(r.Legs[0].From)}. {ExecutionLabel(r)}.");
+        text.AppendLine(L10n.Get("Shell.StartAmount", r.StartingAmount, Name(r.Legs[0].From), ExecutionLabel(r)));
         foreach (var (leg, index) in r.Legs.Select((l, i) => (l, i)))
-            text.AppendLine($"{index + 1}. Отдать {leg.Spent:N0} {Name(leg.From)} → получить {leg.Received:N0} {Name(leg.To)}; золото {leg.Gold?.ToString("N0") ?? "неизвестно"}; {(leg.Execution == LegExecution.Passive ? "своя заявка" : "встречные заявки")}");
-        text.AppendLine($"Прибыль: {r.Profit:N0} {Name(r.Legs[0].From)} / {r.ProfitPercent:F2}%. Старейший снимок: {r.OldestCapture.LocalDateTime:T}.");
-        if (r.Residuals.Count > 0) text.AppendLine("Остатки (в прибыль не включены): " + string.Join(", ", r.Residuals.Select(kv => $"{kv.Value} {document!.Currencies.First(c => c.Id == kv.Key).Name}")));
+            text.AppendLine(L10n.Get("Shell.ExchangeStep", index + 1, leg.Spent, Name(leg.From), leg.Received, Name(leg.To), leg.Gold?.ToString("N0", L10n.Culture) ?? L10n.Get("Shell.Unknown"), leg.Execution == LegExecution.Passive ? L10n.Get("Shell.PassiveOrder") : L10n.Get("Shell.ImmediateOrdersLower")));
+        text.AppendLine(L10n.Get("Shell.RouteProfit", r.Profit, Name(r.Legs[0].From), r.ProfitPercent, r.OldestCapture.LocalDateTime));
+        if (r.Residuals.Count > 0) text.AppendLine(L10n.Get("Shell.ResidualsPrefix") + string.Join(", ", r.Residuals.Select(kv => $"{kv.Value} {document!.Currencies.First(c => c.Id == kv.Key).Name}")));
         var description = text.ToString();
+        System.Windows.Data.BindingOperations.ClearBinding(Details, TextBlock.TextProperty);
+        System.Windows.Data.BindingOperations.ClearBinding(Details, System.Windows.Automation.AutomationProperties.NameProperty);
         Details.Inlines.Clear();
         System.Windows.Automation.AutomationProperties.SetName(Details, description);
         var names = r.Legs.SelectMany(l => new[] { Name(l.From), Name(l.To) })
@@ -257,23 +257,31 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ResetDetails(string text)
+    private void ResetDetails(Func<string> text)
     {
-        Details.Text = text;
-        System.Windows.Automation.AutomationProperties.SetName(Details, text);
+        Loc.Text(Details, text);
+        Loc.Set(Details, System.Windows.Automation.AutomationProperties.NameProperty, text);
     }
 
-    private void Error(Exception ex) => SetOverlayStatus("Проверь", "Ошибка: " + ex.Message);
+    private void Error(Exception ex) => SetOverlayStatus(() => L10n.Get("Shell.Check"), () => L10n.Get("Shell.ErrorPrefix") + LocalizedError.Message(ex));
     private static string ExecutionLabel(RouteResult result) => string.Join(" → ", result.Legs.Select(l =>
-        l.Execution == LegExecution.Passive ? "своя заявка" : "встречная заявка"));
+        l.Execution == LegExecution.Passive ? L10n.Get("Shell.PassiveOrder") : L10n.Get("Shell.ImmediateOrder")));
 
-    private sealed class VariantRow(RouteResult result, WorkspaceDocument document)
+    private sealed class PairRow(BookSnapshot snapshot, WorkspaceDocument document) : LocalizedRow
+    {
+        public string[] Names => [document.Currencies.First(c => c.Id == snapshot.Have).Name, document.Currencies.First(c => c.Id == snapshot.Want).Name];
+        public string Summary => L10n.Get("Shell.PairsSummary", snapshot.Available.Count, snapshot.Competing.Count);
+        public string Timestamp => L10n.Get("Shell.CaptureTimestamp", snapshot.CapturedAt.LocalDateTime,
+            L10n.Get(snapshot.Source == SnapshotSource.Demo ? "Shell.DemoMarker" : "Shell.ConfirmedMarker"));
+    }
+
+    private sealed class VariantRow(RouteResult result, WorkspaceDocument document) : LocalizedRow
     {
         public RouteResult Result { get; } = result;
         public string Label => $"{document.Currencies.First(c => c.Id == Result.Legs[0].From).Name}: {ExecutionLabel(Result)} · {Result.ProfitPercent:+0.##;-0.##;0}%";
     }
 
-    private sealed class ResultRow(RouteGroup group, WorkspaceDocument document)
+    private sealed class ResultRow(RouteGroup group, WorkspaceDocument document) : LocalizedRow
     {
         public RouteGroup Group { get; } = group;
         public RouteResult Result => Group.Preferred;
@@ -281,12 +289,12 @@ public partial class MainWindow : Window
         public string Route => string.Join(" → ", Result.Legs.Select(l => Name(l.From)).Append(Name(Result.Legs[^1].To)));
         public long Input => Result.StartingAmount;
         public long Output => Result.ReturnedAmount;
-        public string Profit => $"{(Result.Profit > 0 ? "+" : "")}{Result.Profit:N0}";
+        public string Profit => (Result.Profit > 0 ? "+" : "") + Result.Profit.ToString("N0", L10n.Culture);
         public string StartName => Name(Result.Legs[0].From);
         public string ProfitColor => Result.Profit > 0 ? "#10B981" : Result.Profit < 0 ? "#EF4444" : "#94A3B8";
-        public string Amounts => $"{Input:N0} → {Output:N0} · золото {Gold}";
-        public string Gold => Result.Gold?.ToString("N0") ?? "неизвестно";
-        public string Status => $"{ExecutionLabel(Result)} · {Result.ProfitPercent:+0.##;-0.##;0}%\nВариантов: {Group.Variants.Count} · {Result.OldestCapture.LocalDateTime:dd.MM HH:mm:ss}";
+        public string Amounts => L10n.Get("Shell.RouteAmounts", Input, Output, Gold);
+        public string Gold => Result.Gold?.ToString("N0", L10n.Culture) ?? L10n.Get("Shell.Unknown");
+        public string Status => L10n.Get("Shell.RouteStatus", ExecutionLabel(Result), Result.ProfitPercent, Group.Variants.Count, Result.OldestCapture.LocalDateTime);
         private string Name(string id) => document.Currencies.First(c => c.Id == id).Name;
     }
 }

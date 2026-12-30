@@ -9,7 +9,7 @@ public static class DemoData
     {
         return new(1, "DEMO — synthetic market",
         [new("chaos", "Chaos Orb", 160), new("divine", "Divine Orb", 800),
-         new("omen", "Учебный Omen", 1000), new("exalted", "Exalted Orb", 120)],
+         new("omen", "Demo Omen", 1000), new("exalted", "Exalted Orb", 120)],
         [Book("chaos", "omen", 0.1m, 0.12m, 25, 1000),
          Book("omen", "divine", 0.5m, 0.6m, 20, 200),
          Book("divine", "chaos", 24m, 25m, 2000, 100),

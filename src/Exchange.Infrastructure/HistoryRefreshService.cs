@@ -1,9 +1,13 @@
+using Exchange.Core.Localization;
 using System.Text.Json;
 
 namespace Exchange.Infrastructure;
 
 public sealed record HistoryHour(DateTimeOffset Hour, HistoryPage Page);
-public sealed record HistoryRefresh(IReadOnlyList<HistoryHour> Hours, string? Error, DateTimeOffset NextCheck);
+public sealed record HistoryRefresh(IReadOnlyList<HistoryHour> Hours, LocalizedMessage? ErrorMessage, DateTimeOffset NextCheck)
+{
+    public string? Error => ErrorMessage?.Text;
+}
 
 /// <summary>One request stream for startup, timer and manual refresh; last good data survives outages.</summary>
 public sealed class HistoryRefreshService(HistoryClient client, string directory)
@@ -12,7 +16,7 @@ public sealed class HistoryRefreshService(HistoryClient client, string directory
     private readonly object gate = new();
     private Task<HistoryRefresh>? pending;
     private DateTimeOffset retryAfter;
-    private string? lastError;
+    private LocalizedMessage? lastError;
     private readonly SortedDictionary<DateTimeOffset, HistoryHour> hours = new();
     private bool loaded;
 
@@ -84,7 +88,7 @@ public sealed class HistoryRefreshService(HistoryClient client, string directory
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or JsonException or TaskCanceledException or UnauthorizedAccessException)
         {
-            lastError = ex is HistoryRateLimitException ? "GGG просит подождать" : "История GGG временно недоступна";
+            lastError = new(ex is HistoryRateLimitException ? "Engine.HistoryRateLimited" : "Engine.HistoryUnavailable");
             retryAfter = ex is HistoryRateLimitException limited ? now + limited.Delay : now.AddMinutes(5);
         }
         return Result();

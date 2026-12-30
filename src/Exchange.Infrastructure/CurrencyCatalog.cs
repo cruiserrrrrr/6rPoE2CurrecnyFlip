@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Text.RegularExpressions;
 using Exchange.Core;
 
@@ -36,11 +37,11 @@ public static partial class CurrencyCatalog
         var have = FromRecognizedName(haveText);
         var want = FromRecognizedName(wantText);
         if (have.Id.Length == 0)
-            throw new FormatException("Не указана валюта I Have. Введи её английское название с игрового окна, например Divine Orb, или ID: divine. Стакан сохранён в форме.");
+            throw LocalizedError.Create(text => new FormatException(text), "Engine.HaveRequired");
         if (want.Id.Length == 0)
-            throw new FormatException("Не указана валюта I Want. Введи её английское название с игрового окна, например Chaos Orb, или ID: chaos. Стакан сохранён в форме.");
+            throw LocalizedError.Create(text => new FormatException(text), "Engine.WantRequired");
         if (have.Id == want.Id)
-            throw new FormatException("I Have и I Want должны быть разными валютами. Сверь обе стороны со снимком.");
+            throw LocalizedError.Create(text => new FormatException(text), "Engine.CurrenciesSame");
         return (have, want);
     }
     [GeneratedRegex(@"\s+")] private static partial Regex Spaces();

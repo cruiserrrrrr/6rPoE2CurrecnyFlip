@@ -1,3 +1,5 @@
+using Exchange.Core.Localization;
+
 namespace Exchange.Core;
 
 public enum SnapshotSource { Manual, Ocr, Demo }
@@ -59,4 +61,7 @@ public sealed record RouteResult(string Key, RouteKind Kind, IReadOnlyList<Route
     public decimal? ProfitPer100KGold => Gold is > 0 ? Profit * 100_000m / Gold.Value : null;
 }
 public sealed record SearchReport(IReadOnlyList<RouteResult> Routes,
-    IReadOnlyList<string> Notices, bool Truncated);
+    IReadOnlyList<LocalizedMessage> LocalizedNotices, bool Truncated)
+{
+    public IReadOnlyList<string> Notices => LocalizedNotices.Select(n => n.Text).ToArray();
+}

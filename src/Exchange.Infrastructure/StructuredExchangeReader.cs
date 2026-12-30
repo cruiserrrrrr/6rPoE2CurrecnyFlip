@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 namespace Exchange.Infrastructure;
 
 public sealed record StructuredExchangeRead(string Have, string Want, string Table,
@@ -136,22 +137,22 @@ public static class StructuredExchangeReader
                             // dim glyph is absent. Only actual signs can vote.
                             if (marked[0] is '<' or '>') observations.Add(marked[..1]);
                         }
-                        if (observations.Distinct().Count() > 1) throw new FormatException("Противоречивые знаки суммарной строки.");
+                        if (observations.Distinct().Count() > 1) throw LocalizedError.Create(text => new FormatException(text), "Engine.AggregateConflict");
                         if (observations.Count >= 2) break;
                     }
-                    if (observations.Count == 1) throw new FormatException("Не подтверждён знак суммарной строки.");
+                    if (observations.Count == 1) throw LocalizedError.Create(text => new FormatException(text), "Engine.AggregateUnconfirmed");
                     if (observations.Count >= 2)
                         markers.Add(new(observations[0], cell.X, y - refined.FontHeight / 2, 1, refined.FontHeight));
                 }
                 var result = agreement.Read(markers);
                 return new(have, want, result.Text, layout with { Table = refined }, combined,
-                    Warning: have.Length == 0 || want.Length == 0 ? "Не подтверждено название валюты. Прочитанный стакан сохранён." : null);
+                    Warning: have.Length == 0 || want.Length == 0 ? L10n.Get("Engine.CurrencyUnconfirmed") : null);
             }
             catch (FormatException error)
             {
                 if (passes.Count == 3)
                     return new(have, want, agreement.ReadDraft(markers), layout with { Table = refined }, combined,
-                        Warning: error.Message + " Прочитанные поля сохранены; замени ? по снимку перед подтверждением.");
+                        Warning: error.Message + L10n.Get("Engine.FieldsKept"));
             }
         }
         return null;

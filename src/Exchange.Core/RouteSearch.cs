@@ -1,3 +1,5 @@
+using Exchange.Core.Localization;
+
 namespace Exchange.Core;
 
 public sealed class RouteSearch
@@ -9,17 +11,17 @@ public sealed class RouteSearch
         options.Validate();
         var currencies = document.Currencies.ToDictionary(c => c.Id);
         if (options.StartCurrency is { } selected && !currencies.ContainsKey(selected))
-            throw new ArgumentException("Выбранной валюты нет в загруженных стаканах.");
-        var notices = new HashSet<string>();
+            throw LocalizedError.Create(text => new ArgumentException(text), "Engine.StartCurrencyMissing");
+        var notices = new HashSet<LocalizedMessage>();
         var latest = document.Snapshots.GroupBy(s => string.CompareOrdinal(s.Have, s.Want) < 0
             ? (s.Have, s.Want) : (s.Want, s.Have)).Select(g => g.OrderByDescending(s => s.CapturedAt).First()).ToArray();
         var eligible = latest.Where(s => (options.MaximumAge is null || now - s.CapturedAt <= options.MaximumAge) &&
             s.CapturedAt <= now && s.Confidence >= options.MinimumConfidence &&
             !options.ExcludedCurrencies.Contains(s.Have) && !options.ExcludedCurrencies.Contains(s.Want)).ToArray();
         if (eligible.Length < latest.Length)
-            notices.Add($"Исключено стаканов: {latest.Length - eligible.Length}. Проверь включённые ограничения свежести/валют, время снимков и подтверждение данных.");
+            notices.Add(new LocalizedMessage("Engine.BooksExcluded", latest.Length - eligible.Length));
         if (eligible.Any(s => s.Available.Concat(s.Competing).Any(r => r.Aggregate || r.Stock is null)))
-            notices.Add("Суммарные хвосты < / > и неизвестные объёмы не используются как доступная ликвидность.");
+            notices.Add(new LocalizedMessage("Engine.AggregateLiquidity"));
         var quotes = eligible.SelectMany(s => QuoteBuilder.Build(s, options))
             .Where(q => options.Mode == ExecutionMode.Mixed ||
                 (q.Execution == LegExecution.Immediate) == (options.Mode == ExecutionMode.Immediate))
@@ -39,11 +41,11 @@ public sealed class RouteSearch
             Walk(root, root, 0);
             if (truncated) break;
         }
-        if (cycles == 0) notices.Add("Нет замкнутой связки для выбранного типа/исполнения. Нужны данные для каждого обмена и возврата в начальную валюту.");
-        if (truncated || sizingTruncated) notices.Add("Поиск частичный: достигнут вычислительный лимит. Уже найденные связки показаны; сузь тип маршрута для продолжения.");
-        if (options.Budget > 1000) notices.Add("При включённом большом бюджете объём подбирается выборочно; показан лучший из проверенных размеров.");
-        if (results.Any(r => r.Conditional)) notices.Add("Свои заявки: прибыль при исполнении, время ожидания не прогнозируется.");
-        if (results.Any(r => r.Gold is null)) notices.Add("Для части валют тариф золота неизвестен. Это не скрывает связки, пока ограничение золота выключено.");
+        if (cycles == 0) notices.Add(new LocalizedMessage("Engine.NoCycle"));
+        if (truncated || sizingTruncated) notices.Add(new LocalizedMessage("Engine.SearchPartial"));
+        if (options.Budget > 1000) notices.Add(new LocalizedMessage("Engine.BudgetSampled"));
+        if (results.Any(r => r.Conditional)) notices.Add(new LocalizedMessage("Engine.PassiveProfit"));
+        if (results.Any(r => r.Gold is null)) notices.Add(new LocalizedMessage("Engine.UnknownGold"));
         // Raw profits in different currencies are not comparable. Percentage is.
         return new(results.OrderByDescending(r => r.ProfitPercent).ThenBy(r => r.Legs[0].From)
             .ThenBy(r => r.StartingAmount).ToArray(), notices.ToArray(), truncated || sizingTruncated);
@@ -56,7 +58,7 @@ public sealed class RouteSearch
             {
                 if (++expansions > options.MaximumExpansions) { truncated = true; return; }
                 var waits = passiveLegs + (edge.Execution == LegExecution.Passive ? 1 : 0);
-                if (waits > options.MaximumPassiveLegs) { notices.Add("Часть связок исключена ограничением количества заявок с ожиданием."); continue; }
+                if (waits > options.MaximumPassiveLegs) { notices.Add(new LocalizedMessage("Engine.PassiveLimit")); continue; }
                 path.Add(edge);
                 if (edge.To == root && path.Count >= 2)
                 {
@@ -64,7 +66,7 @@ public sealed class RouteSearch
                         (options.RequiredCurrency is null || path.Any(q => q.From == options.RequiredCurrency || q.To == options.RequiredCurrency)))
                     {
                         if (options.MaximumCaptureGap is { } gap && path.Max(q => q.CapturedAt) - path.Min(q => q.CapturedAt) > gap)
-                            notices.Add("Часть связок исключена ограничением разрыва времени снимков.");
+                            notices.Add(new LocalizedMessage("Engine.CaptureGap"));
                         else { cycles++; FindSize(); }
                     }
                 }
@@ -81,16 +83,16 @@ public sealed class RouteSearch
         void FindSize()
         {
             var minimum = StartingAmountForOutput(path, 1, options.MaximumPassiveReceive);
-            if (minimum is null) { notices.Add("Для части связок не хватает доступного объёма хотя бы на одну целую единицу результата."); return; }
+            if (minimum is null) { notices.Add(new LocalizedMessage("Engine.InsufficientWholeUnit")); return; }
             if (options.Budget is { } budget && minimum > budget)
             {
-                notices.Add($"Нужен бюджет от {minimum} {currencies[path[0].From].Name}; выбран бюджет {budget}.");
+                notices.Add(new LocalizedMessage("Engine.BudgetNeeded", minimum, currencies[path[0].From].Name, budget));
                 return;
             }
             if (options.Budget is { } limit)
             {
                 RouteResult? best = null;
-                string? reason = null;
+                LocalizedMessage? reason = null;
                 foreach (var amount in SizingCandidates(limit, minimum.Value))
                 {
                     if (++evaluations > 100_000) { truncated = true; break; }
@@ -137,7 +139,7 @@ public sealed class RouteSearch
                 candidate = Math.Max(candidate + 1, next.Value);
             }
             if (fallback is not null) results.Add(fallback);
-            notices.Add("Для части связок подбор минимального объёма остановлен по вычислительному лимиту; результат поиска неполный.");
+            notices.Add(new LocalizedMessage("Engine.SizingPartial"));
             sizingTruncated = true;
         }
     }
@@ -168,7 +170,7 @@ public sealed class RouteSearch
         return values.Where(i => i <= budget).Order();
     }
 
-    private sealed record Evaluation(RouteResult? Result, long Received, string? Reason = null, bool StopGrowing = false);
+    private sealed record Evaluation(RouteResult? Result, long Received, LocalizedMessage? Reason = null, bool StopGrowing = false);
 
     private static Evaluation Evaluate(List<DirectedQuote> quotes, long initial,
         Dictionary<string, Currency> currencies, SearchOptions options)
@@ -181,7 +183,7 @@ public sealed class RouteSearch
         foreach (var quote in quotes)
         {
             var fill = FillSimulator.Simulate(quote, current, currencies[quote.To].GoldPerUnit, options.MaximumPassiveReceive);
-            if (fill.Received == 0) return new(null, 0, "Недостаточно объёма для целого обмена.");
+            if (fill.Received == 0) return new(null, 0, new LocalizedMessage("Engine.InsufficientVolume"));
             if (fill.Unspent > 0) residuals[quote.From] = residuals.GetValueOrDefault(quote.From) + fill.Unspent;
             if (fill.Gold is null) unknownGold.Add(currencies[quote.To].Name);
             totalGold = totalGold is { } previous && fill.Gold is { } gold ? checked(previous + gold) : null;
@@ -189,16 +191,16 @@ public sealed class RouteSearch
             current = fill.Received;
         }
         if ((options.RequireKnownGold || options.MaximumGold.HasValue) && totalGold is null)
-            return new(null, current, "Для ограничения золота укажи тариф: " + string.Join(", ", unknownGold) + ".", true);
+            return new(null, current, new LocalizedMessage("Engine.GoldRateNeeded", string.Join(", ", unknownGold)), true);
         if (totalGold > options.MaximumGold)
-            return new(null, current, $"Нужен расход золота {totalGold:N0}; включён лимит {options.MaximumGold:N0}.", true);
+            return new(null, current, new LocalizedMessage("Engine.GoldNeeded", totalGold, options.MaximumGold), true);
         var start = quotes[0].From;
         var returned = checked(current + residuals.GetValueOrDefault(start));
         residuals.Remove(start);
         var profit = returned - initial;
         var percent = profit * 100m / initial;
         if (profit < options.MinimumProfit || percent < options.MinimumProfitPercent)
-            return new(null, current, "Часть связок не проходит включённое ограничение прибыли.");
+            return new(null, current, new LocalizedMessage("Engine.ProfitLimit"));
         var kind = quotes.Count == 2 ? RouteKind.Spread : quotes.Count == 3 ? RouteKind.Triangle : RouteKind.Chain;
         var key = string.Join("/", quotes.Select(q => $"{q.From}:{q.Execution}")) + "/" + start;
         return new(new(key, kind, legs, initial, returned, profit, percent, totalGold, residuals,

@@ -36,7 +36,7 @@ public sealed class DiscoveryTests
             StartCurrency = "divine", Budget = 2961, Mode = ExecutionMode.Passive
         }, Now);
         Assert.Empty(report.Routes);
-        Assert.Contains(report.Notices, n => n.Contains("2962") && n.Contains("бюджет", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(report.LocalizedNotices, n => n.Key == "Engine.BudgetNeeded" && n.Arguments.Contains(2962L));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class DiscoveryTests
             Mode = ExecutionMode.Passive, MaximumGold = 1_000_000
         }, Now);
         Assert.Empty(report.Routes);
-        Assert.Contains(report.Notices, n => n.Contains("Mirror of Kalandra") && n.Contains("золот", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(report.LocalizedNotices, n => n.Key == "Engine.GoldRateNeeded" && n.Arguments.Contains("Mirror of Kalandra"));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class DiscoveryTests
         Assert.NotEmpty(new RouteSearch().Find(market, new() { Mode = ExecutionMode.Passive }, Now).Routes);
         var filtered = new RouteSearch().Find(market, new() { Mode = ExecutionMode.Passive, MaximumAge = TimeSpan.FromMinutes(3) }, Now);
         Assert.Empty(filtered.Routes);
-        Assert.Contains(filtered.Notices, n => n.Contains("свеж", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(filtered.LocalizedNotices, n => n.Key == "Engine.BooksExcluded");
     }
 
     [Fact]

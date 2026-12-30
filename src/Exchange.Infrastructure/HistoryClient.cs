@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -18,7 +19,7 @@ public sealed record HistoryPage(
     [property: JsonPropertyName("next_change_id")] long NextChangeId,
     HistoricalMarket[] Markets);
 
-public sealed class HistoryRateLimitException(TimeSpan delay) : HttpRequestException("GGG rate limit")
+public sealed class HistoryRateLimitException(TimeSpan delay) : HttpRequestException(L10n.Get("Engine.HistoryRateLimited"))
 {
     public TimeSpan Delay { get; } = delay;
 }
@@ -35,7 +36,7 @@ public sealed class HistoryClient(HttpClient client)
         CancellationToken token = default)
     {
         if (hour.ToUnixTimeSeconds() % 3600 != 0 || hour > LatestCompletedHour(now))
-            throw new ArgumentException("Only completed, UTC-aligned hours can be requested.");
+            throw LocalizedError.Create(text => new ArgumentException(text), "Engine.HistoryHourInvalid");
         var url = $"https://web.poecdn.com/api/currency-exchange/poe2/{hour.ToUnixTimeSeconds()}";
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.UserAgent.ParseAdd("6rFlip/0.1.15");
@@ -46,18 +47,18 @@ public sealed class HistoryClient(HttpClient client)
             throw new HistoryRateLimitException(delay < TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(1) : delay);
         }
         response.EnsureSuccessStatusCode();
-        if (response.Content.Headers.ContentLength > MaximumBytes) throw new InvalidDataException("GGG history is too large.");
+        if (response.Content.Headers.ContentLength > MaximumBytes) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.HistoryTooLarge");
         await using var stream = await response.Content.ReadAsStreamAsync(token);
         using var buffer = new MemoryStream();
         var bytes = new byte[65536];
         int read;
         while ((read = await stream.ReadAsync(bytes, token)) > 0)
         {
-            if (buffer.Length + read > MaximumBytes) throw new InvalidDataException("GGG history is too large.");
+            if (buffer.Length + read > MaximumBytes) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.HistoryTooLarge");
             buffer.Write(bytes, 0, read);
         }
         var page = JsonSerializer.Deserialize<HistoryPage>(buffer.ToArray(), Json);
-        if (page is null || !IsValid(page)) throw new InvalidDataException("Invalid GGG history response.");
+        if (page is null || !IsValid(page)) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.HistoryResponseInvalid");
         return page;
     }
     internal static bool IsValid(HistoryPage page) => page.Markets is not null && page.Markets.All(m =>

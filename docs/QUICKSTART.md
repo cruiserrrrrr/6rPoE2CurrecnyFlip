@@ -8,11 +8,11 @@
 
 Download the Windows ZIP from [Releases](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/releases), extract the entire archive into its own folder, and run `6rFlip.exe`. No separate Python or .NET installation is needed.
 
-Set PoE2 to English and use windowed or borderless mode. The current app interface is in Russian; the labels below include their on-screen names.
+Set PoE2 to English and use windowed or borderless mode. Choose English or Russian under **Settings → General → Interface language**. The language changes immediately and is saved for the next launch.
 
 ## Choose what to scan
 
-GGG history loads at startup and checks for new data every 30 minutes. In **Scan («Проверить»)**, choose your league and a suggestion, then select **Check selected route («Проверить выбранную связку»)**. The panel shows I Have and I Want for the next capture.
+GGG history loads at startup and checks for new data every 30 minutes. Choose your league in global settings. In **Scan**, select a suggestion and **Scan selected route**. The panel shows I Have and I Want for the next capture.
 
 Suggestions consider market activity, the spread of hourly rates and pairs already checked. A pair that completes a cycle receives extra priority. Historical price variation is not guaranteed profit.
 
@@ -23,28 +23,28 @@ After you confirm a capture, the panel shows the next step. One Alt order book c
 1. Open a currency pair on Currency Exchange.
 2. Hover over the exchange rate and hold **Alt** to reveal the order book.
 3. While holding Alt, press **V** — the physical **М** key on a Russian keyboard layout.
-4. Wait for the result in **Review («Проверка»)**.
-5. Compare the currencies, prices and stock with the capture. Correct fields if needed, then select **Confirm pair («Подтвердить пару»)**.
+4. Wait for the result in **Review**.
+5. Compare the currencies, prices and stock with the capture. Correct fields if needed, then select **Confirm pair**.
 
-**Capture («Снимок»)** opens the original image. A `?` marks a field that needs correction.
+**Capture** opens the original image. A `?` marks a field that needs correction.
 
-Use **Recognize PNG («Распознать PNG»)** for a saved image or **Enter pair («Ввести пару»)** for manual input.
+Use **Recognize PNG** for a saved image or **Enter pair** for manual input.
 
 ## Read routes
 
-Routes recalculate automatically after a confirmed capture, data import or filter change. **Routes («Маршруты»)** shows the starting currency, required amount and profit. Select a route and expand **Selected route steps («Шаги выбранной связки»)** to see the exchanges in order.
+Routes recalculate automatically after a confirmed capture, data import or filter change. **Routes** shows the starting currency, required amount and profit. Select a route and expand **Selected route steps** to see the exchanges in order.
 
-By default, the search covers all added currencies and chooses the smallest complete trade for each route. Budget, gold, profit and freshness limits are optional controls in **Filters («Фильтры»)**.
+By default, the search covers all added currencies and chooses the smallest complete trade for each route. Budget, gold, profit and freshness limits are optional controls in **Filters**.
 
-**Own orders («Свои заявки»)** requires placing limit orders and waiting for them to fill. Existing orders use currently available offers. Refresh old captures before trading.
+**Own orders** requires placing limit orders and waiting for them to fill. Existing orders use currently available offers. Refresh old captures before trading.
 
 ## Check an item’s price
 
 Hover over an item in the game and press **Ctrl+D**. You do not need to release Ctrl first. The app copies the item text once and opens its card over the game.
 
-Click properties, modifiers and pseudo stats to toggle them. The separate right-hand panel edits each row’s minimum and maximum. **Base only («По базе»)** disables modifier filters. **From value («От значения»)** uses the item’s value as the minimum of selected modifiers. **−10%** lowers that minimum by 10% of the item’s value. Maximums are blank by default; manually entered maximums are preserved. Search updates automatically.
+Click properties, modifiers and pseudo stats to toggle them. The separate right-hand panel edits each row’s minimum and maximum. **Base only** disables modifier filters. **From value** uses the item’s value as the minimum of selected modifiers. **−10%** lowers that minimum by 10% of the item’s value. Maximums are blank by default; manually entered maximums are preserved. Search updates automatically.
 
-The first search selects important modifiers by default. Global settings also offer **All («Все»)** and **Manual («Вручную»)** modes. Weapons show total, physical and elemental DPS, critical hit chance and attack speed as separate filters.
+The first search selects important modifiers by default. Global settings also offer **All** and **Manual** modes. Weapons show total, physical and elemental DPS, critical hit chance and attack speed as separate filters.
 
 Toggle a unique item’s name, base type and rarity in the header. Rarity can be disabled but cannot be changed to another rarity. Local and global properties are resolved automatically.
 
@@ -64,9 +64,9 @@ Click the game or press **Esc** to close the price check. The gear opens a separ
 
 ## Updates and saved data
 
-In settings, select **Check for updates («Проверить обновления»)**, **Download update («Скачать обновление»)**, then **Install and restart («Установить и перезапустить»)**.
+In settings, select **Check for updates**, **Download update**, then **Install and restart**.
 
-You can also download the Windows ZIP from Releases and choose **Install ZIP («Установить ZIP»)**. GitHub’s `Source code` archives are not installation packages.
+You can also download the Windows ZIP from Releases and choose **Install ZIP**. GitHub’s `Source code` archives are not installation packages.
 
 Pairs and captures are stored in `%LOCALAPPDATA%\6rFlip`. Open this folder from settings. Captures are not deleted automatically; earlier pair saves are kept in `backups`.
 
@@ -76,11 +76,11 @@ Pairs and captures are stored in `%LOCALAPPDATA%\6rFlip`. Open this folder from 
 | --- | --- |
 | Alt+V does nothing | Focus the game. Free the shortcut if another app uses it. |
 | The capture is black | Switch the game to windowed or borderless mode. |
-| Currencies or order book not found | Hold Alt over the rate. If needed, use **Calibrate next capture («Калибровка следующего снимка»)** in settings. |
+| Currencies or order book not found | Hold Alt over the rate. If needed, use **Calibrate next capture** in settings. |
 | An item name was not read | Enter its English in-game name in I Have or I Want. |
-| Numbers were not read | Open **Capture («Снимок»)** and correct marked fields. Preserve `<` and `>` signs. |
-| No routes | Check enabled limits and whether every pair needed for a cycle is present. See **Calculation details («Подробности расчёта»)** for the reason. |
-| Updating fails | Download the Windows ZIP from Releases and choose **Install ZIP («Установить ZIP»)**. |
+| Numbers were not read | Open **Capture** and correct marked fields. Preserve `<` and `>` signs. |
+| No routes | Check enabled limits and whether every pair needed for a cycle is present. See **Calculation details** for the reason. |
+| Updating fails | Download the Windows ZIP from Releases and choose **Install ZIP**. |
 
 If the issue persists, [open an issue](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/issues) with your app version, steps to reproduce and a screenshot of the error.
 

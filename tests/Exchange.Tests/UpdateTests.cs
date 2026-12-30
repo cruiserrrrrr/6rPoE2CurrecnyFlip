@@ -137,8 +137,8 @@ public sealed class UpdateTests : IDisposable
     {
         using var http = new HttpClient(new Handler(_ => new((HttpStatusCode)code)));
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() => new GitHubUpdates(http).CheckAsync(new(0, 1, 10)));
-        Assert.Contains("Попробуй позже", exception.Message);
-        Assert.DoesNotContain("токен", exception.Message);
+        Assert.Contains("Try later", exception.Message);
+        Assert.DoesNotContain("token", exception.Message);
     }
 
     [Fact]

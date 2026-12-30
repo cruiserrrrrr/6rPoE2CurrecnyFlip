@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Exchange.Core;
@@ -16,10 +17,10 @@ public static class WorkspaceStore
 
     public static async Task<WorkspaceDocument> ReadAsync(string path, CancellationToken token = default)
     {
-        if (new FileInfo(path).Length > 20_000_000) throw new InvalidDataException("Workspace exceeds 20 MB.");
+        if (new FileInfo(path).Length > 20_000_000) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.WorkspaceTooLarge");
         await using var stream = File.OpenRead(path);
         var doc = await JsonSerializer.DeserializeAsync<WorkspaceDocument>(stream, Json, token)
-            ?? throw new InvalidDataException("Empty workspace.");
+            ?? throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.WorkspaceEmpty");
         doc.Validate();
         return doc;
     }

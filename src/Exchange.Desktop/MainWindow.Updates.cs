@@ -1,3 +1,5 @@
+using Exchange.Desktop.Localization;
+using Exchange.Core.Localization;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -21,7 +23,7 @@ public partial class MainWindow
 
     private void InitializeUpdates()
     {
-        UpdateVersion.Text = "Бета · " + CurrentVersion.ToString(3);
+        Loc.Text(UpdateVersion, () => L10n.Get("Shell.BetaVersion", CurrentVersion.ToString(3)));
         Closed += (_, _) => updateCancellation?.Cancel();
     }
 
@@ -32,14 +34,14 @@ public partial class MainWindow
         if (updateBusy) return;
         await UpdateActionAsync(async token =>
         {
-            UpdateStatus.Text = "Проверяю выпуски GitHub…";
+            Loc.Text(UpdateStatus, () => L10n.Get("Shell.CheckingReleases"));
             using var http = UpdateHttp();
             availableUpdate = await new GitHubUpdates(http).CheckAsync(CurrentVersion, token);
             preparedUpdate = null;
             InstallUpdateButton.Visibility = availableUpdate is null ? Visibility.Collapsed : Visibility.Visible;
-            InstallUpdateButton.Content = "Скачать обновление";
-            UpdateStatus.Text = availableUpdate is null ? "Установлена последняя доступная версия." :
-                $"Доступна {availableUpdate.Version.ToString(3)} · {availableUpdate.Size / 1_000_000:N0} МБ";
+            Loc.Content(InstallUpdateButton, () => L10n.Get("Shell.DownloadUpdate"));
+            Loc.Text(UpdateStatus, () => availableUpdate is null ? L10n.Get("Shell.UpToDate") :
+                L10n.Get("Shell.UpdateAvailable", availableUpdate.Version.ToString(3), availableUpdate.Size / 1_000_000));
         });
     }
 
@@ -68,8 +70,8 @@ public partial class MainWindow
             using var http = UpdateHttp();
             var update = availableUpdate;
             await new GitHubUpdates(http).DownloadAsync(update, zip,
-                new Progress<int>(value => UpdateStatus.Text = $"Скачиваю {update.Version.ToString(3)} · {value}%"), token);
-            UpdateStatus.Text = "Проверяю файлы обновления…";
+                new Progress<int>(value => Loc.Text(UpdateStatus, () => L10n.Get("Shell.DownloadingUpdate", update.Version.ToString(3), value))), token);
+            Loc.Text(UpdateStatus, () => L10n.Get("Shell.VerifyingUpdate"));
             preparedUpdate = await UpdatePackage.ExtractAsync(zip, Path.Combine(folder, "app"), CurrentVersion, update.Sha256, update.Version, token);
             ShowPreparedUpdate();
         });
@@ -78,11 +80,11 @@ public partial class MainWindow
     private async void InstallZipClick(object sender, RoutedEventArgs e)
     {
         if (updateBusy) return;
-        var picker = new OpenFileDialog { Filter = "Windows-пакет 6rFlip (*.zip)|*.zip" };
+        var picker = new OpenFileDialog { Filter = L10n.Get("Shell.UpdateFileFilter") };
         if (picker.ShowDialog(DialogOwner) != true) return;
         await UpdateActionAsync(async token =>
         {
-            UpdateStatus.Text = "Проверяю выбранный ZIP…";
+            Loc.Text(UpdateStatus, () => L10n.Get("Shell.VerifyingZip"));
             preparedUpdate = await UpdatePackage.ExtractAsync(picker.FileName, Path.Combine(NewUpdateFolder(), "app"), CurrentVersion, token: token);
             availableUpdate = null;
             ShowPreparedUpdate();
@@ -91,9 +93,9 @@ public partial class MainWindow
 
     private void ShowPreparedUpdate()
     {
-        InstallUpdateButton.Content = "Установить и перезапустить";
+        Loc.Content(InstallUpdateButton, () => L10n.Get("Shell.InstallRestart"));
         InstallUpdateButton.Visibility = Visibility.Visible;
-        UpdateStatus.Text = $"Версия {preparedUpdate!.Manifest.Version} готова. Нажми «Установить и перезапустить». Данные сохранятся.";
+        Loc.Text(UpdateStatus, () => L10n.Get("Shell.UpdateReady", preparedUpdate!.Manifest.Version));
     }
 
     private string NewUpdateFolder()
@@ -108,9 +110,9 @@ public partial class MainWindow
         if (preparedUpdate is not { } update) return;
         var target = Path.GetFullPath(AppContext.BaseDirectory).TrimEnd(Path.DirectorySeparatorChar);
         if (target.Equals(DataFolder, StringComparison.OrdinalIgnoreCase))
-            throw new IOException("Перемести файлы программы в отдельную папку: программа и данные не должны лежать вместе.");
+            throw LocalizedError.Create(text => new IOException(text), "Shell.SeparateInstall");
         var executable = Path.Combine(target, "6rFlip.exe");
-        if (!File.Exists(executable)) throw new IOException("Обновление доступно в установленной Windows-сборке.");
+        if (!File.Exists(executable)) throw LocalizedError.Create(text => new IOException(text), "Shell.WindowsUpdateOnly");
         // Fail before closing if the installation directory is not writable.
         var probe = Path.Combine(target, ".6rflip-update-" + Guid.NewGuid().ToString("N"));
         using (File.Create(probe)) { }
@@ -128,14 +130,14 @@ public partial class MainWindow
         await File.WriteAllTextAsync(planFile, JsonSerializer.Serialize(new UpdatePlan(target, current.Id, current.StartTime.ToUniversalTime().Ticks)));
         var start = new ProcessStartInfo(Path.Combine(update.Directory, "6rFlip.exe")) { WorkingDirectory = update.Directory, UseShellExecute = false };
         start.ArgumentList.Add("--apply-update"); start.ArgumentList.Add(planFile);
-        using var runner = Process.Start(start) ?? throw new IOException("Не удалось запустить установщик обновления.");
+        using var runner = Process.Start(start) ?? throw LocalizedError.Create(text => new IOException(text), "Shell.UpdaterLaunchFailed");
         var deadline = DateTime.UtcNow.AddSeconds(40);
-        UpdateStatus.Text = "Запускаю установку…";
+        Loc.Text(UpdateStatus, () => L10n.Get("Shell.StartingUpdate"));
         while (!File.Exists(Path.Combine(folder, "ready")) && !runner.HasExited && DateTime.UtcNow < deadline) await Task.Delay(200);
         if (!File.Exists(Path.Combine(folder, "ready")))
         {
             if (!runner.HasExited) { runner.Kill(); await runner.WaitForExitAsync(); }
-            throw new IOException("Установщик не запустился. Текущая версия и данные сохранены. Подробности: папка данных → updates.");
+            throw LocalizedError.Create(text => new IOException(text), "Shell.UpdaterNotStarted");
         }
         RapidCaptureReader.Stop();
         Application.Current.Shutdown();
@@ -148,8 +150,8 @@ public partial class MainWindow
         using var cancellation = new CancellationTokenSource();
         updateCancellation = cancellation;
         try { await action(cancellation.Token); }
-        catch (OperationCanceledException) { UpdateStatus.Text = "Обновление отменено. Данные сохранены."; }
-        catch (Exception ex) { UpdateStatus.Text = ex.Message; }
+        catch (OperationCanceledException) { Loc.Text(UpdateStatus, () => L10n.Get("Shell.UpdateCancelled")); }
+        catch (Exception ex) { Loc.Text(UpdateStatus, () => LocalizedError.Message(ex)); }
         finally
         {
             updateCancellation = null;

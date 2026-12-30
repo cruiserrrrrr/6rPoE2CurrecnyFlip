@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -23,7 +24,7 @@ internal sealed class TrayIcon : IDisposable
         this.show = show; this.settings = settings; this.exit = exit;
         source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle)!;
         data = new() { Size = (uint)Marshal.SizeOf<NotifyData>(), Window = source.Handle, Id = 1,
-            Flags = 7, Callback = Message, Icon = CreateTrayIcon(), Tip = "6rFlip · Alt+V — обмен · Ctrl+D — предмет",
+            Flags = 7, Callback = Message, Icon = CreateTrayIcon(), Tip = L10n.Get("Shell.TrayTip"),
             Info = "", InfoTitle = "" };
         source.AddHook(HandleMessage);
         Add();
@@ -36,6 +37,14 @@ internal sealed class TrayIcon : IDisposable
         Added = Shell_NotifyIcon(0, ref data);
         data.Version = 4;
         if (Added) _ = Shell_NotifyIcon(4, ref data);
+    }
+
+    internal void RefreshLanguage()
+    {
+        if (disposed) return;
+        data.Tip = L10n.Get("Shell.TrayTip");
+        data.Flags = 4;
+        _ = Shell_NotifyIcon(1, ref data);
     }
 
     internal void Notify(string message)
@@ -62,10 +71,10 @@ internal sealed class TrayIcon : IDisposable
         var menu = CreatePopupMenu();
         try
         {
-            AppendMenu(menu, 0, 1, "Показать поверх PoE 2");
-            AppendMenu(menu, 0, 2, "Настройки");
+            AppendMenu(menu, 0, 1, L10n.Get("Shell.ShowOverGame"));
+            AppendMenu(menu, 0, 2, L10n.Get("Shell.Settings"));
             AppendMenu(menu, 0x800, 0, "");
-            AppendMenu(menu, 0, 3, "Выйти из 6rFlip");
+            AppendMenu(menu, 0, 3, L10n.Get("Shell.ExitTray"));
             GetCursorPos(out var point);
             SetForegroundWindow(source.Handle);
             var command = TrackPopupMenu(menu, 0x102, point.X, point.Y, 0, source.Handle, IntPtr.Zero);

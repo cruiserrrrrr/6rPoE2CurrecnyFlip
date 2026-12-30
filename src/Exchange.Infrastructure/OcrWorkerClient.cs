@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -26,7 +27,7 @@ public sealed class OcrWorkerClient(string executable, string? script = null) : 
                     StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8,
                     StandardErrorEncoding = Encoding.UTF8 };
                 if (script is not null) start.ArgumentList.Add(script);
-                process = Process.Start(start) ?? throw new IOException("Не запустился модуль OCR.");
+                process = Process.Start(start) ?? throw LocalizedError.Create(text => new IOException(text), "Engine.OcrStartFailed");
                 stderr = process.StandardError.ReadToEndAsync();
             }
             var id = ++sequence;
@@ -34,9 +35,9 @@ public sealed class OcrWorkerClient(string executable, string? script = null) : 
             await process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(new { id, path,
                 region = new[] { region.X, region.Y, region.Width, region.Height }, scale, brighten }).AsMemory(), timeout.Token);
             await process.StandardInput.FlushAsync(timeout.Token);
-            var line = await process.StandardOutput.ReadLineAsync(timeout.Token) ?? throw new IOException("Модуль OCR завершился без ответа.");
+            var line = await process.StandardOutput.ReadLineAsync(timeout.Token) ?? throw LocalizedError.Create(text => new IOException(text), "Engine.OcrNoResponse");
             using var response = JsonDocument.Parse(line);
-            if (response.RootElement.GetProperty("id").GetInt64() != id) throw new IOException("Неверный номер ответа OCR.");
+            if (response.RootElement.GetProperty("id").GetInt64() != id) throw LocalizedError.Create(text => new IOException(text), "Engine.OcrResponseId");
             if (response.RootElement.TryGetProperty("error", out var error)) throw new IOException(error.GetString());
             return JsonSerializer.Deserialize<OcrWordBox[]>(response.RootElement.GetProperty("words")) ?? [];
         }

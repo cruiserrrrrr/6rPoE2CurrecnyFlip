@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -72,13 +73,13 @@ public sealed partial class OcrBookConsensus
 
     public OcrBookRead Read(IEnumerable<OcrWordBox> knownMarkers)
     {
-        if (centers.Length == 0) throw new FormatException("Не найдены строки для сверки OCR.");
+        if (centers.Length == 0) throw LocalizedError.Create(text => new FormatException(text), "Engine.OcrRowsMissing");
         var evidence = knownMarkers.Concat(markers).ToArray();
         var left = new List<OcrWordBox>();
         var right = new List<OcrWordBox>();
         for (var i = 0; i < centers.Length; i++)
         {
-            var winner = Winner(ratios[i], i, "курса");
+            var winner = Winner(ratios[i], i, L10n.Get("Engine.RatioField"));
             var spellings = ratios[i].Where(p => p.Value == winner).Select(p => ratioSpellings[i][p.Key].Split(':')).ToArray();
             // Equivalent numbers vote together, but retain the least precise
             // observed decimal spelling so downstream uncertainty cannot shrink.
@@ -93,7 +94,7 @@ public sealed partial class OcrBookConsensus
         }
         var read = OcrBookReader.Read(layout, left, right);
         if (read.Text.Split('\n').Length - 2 != centers.Length)
-            throw new FormatException("Сверка OCR потеряла строку. Проверь снимок.");
+            throw LocalizedError.Create(text => new FormatException(text), "Engine.OcrRowLost");
         return read;
     }
 
@@ -151,7 +152,7 @@ public sealed partial class OcrBookConsensus
 
     private static string Winner(Dictionary<string, string> observations, int row, string field)
     {
-        return TryWinner(observations) ?? throw new FormatException($"Нет согласованного чтения {field} в строке {row + 1}. Проверь снимок.");
+        return TryWinner(observations) ?? throw LocalizedError.Create(text => new FormatException(text), "Engine.OcrNoConsensus", field, row + 1);
     }
 
     private static string? TryWinner(Dictionary<string, string> observations)

@@ -44,13 +44,13 @@ Open a pair on Currency Exchange, hover over the exchange rate, hold **Alt** and
 2. Set PoE2 to English and use windowed or borderless mode.
 3. Select your league in 6rFlip settings. Use **Ctrl+D** for items and **Alt+V** for order books.
 
-Requires **Windows 10/11 x64**. No separate .NET or Python installation is needed. The app interface is currently in Russian.
+Requires **Windows 10/11 x64**. No separate .NET or Python installation is needed. Choose English or Russian in global settings; the app starts in English by default.
 
-For currency captures, open **«Проверка»** (Review) and click **«Подтвердить пару»** (Confirm pair). The **«Маршруты»** (Routes) tab updates automatically. The gear button opens settings.
+For currency captures, open **Review** and click **Confirm pair**. The **Routes** tab updates automatically. The gear button opens settings.
 
 ## Updates
 
-In settings, click **«Проверить обновления»** (Check for updates) and install the available version. You can also download a new archive and choose **«Установить ZIP»** (Install ZIP). Your pairs and captures are preserved.
+In settings, click **Check for updates** and install the available version. You can also download a new archive and choose **Install ZIP**. Your pairs and captures are preserved.
 
 Item estimates reflect asking prices, not completed sales. Currency calculations use prices at capture time; profit from your own orders depends on those orders filling.
 

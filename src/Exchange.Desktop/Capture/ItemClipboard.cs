@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -30,20 +31,20 @@ internal static class ItemClipboard
             var error = Marshal.GetLastWin32Error();
             var cleanup = ItemCopyGesture.ReleasePending(keys, (int)sent);
             if (cleanup.Count > 0) _ = SendKeys(cleanup);
-            throw new Win32Exception(error, "Игра не приняла копирование предмета. Запускай игру и 6rFlip с одинаковыми правами.");
+            throw LocalizedError.Create(text => new Win32Exception(error, text), "Shell.ItemCopyRejected");
         }
         public string ReadUnicodeText()
         {
             var data = GetClipboardData(13);
             var length = (long)GlobalSize(data);
-            if (data == IntPtr.Zero || length < 2 || length > 200_002) throw new InvalidDataException("Неверный размер текста предмета.");
+            if (data == IntPtr.Zero || length < 2 || length > 200_002) throw LocalizedError.Create(text => new InvalidDataException(text), "Shell.InvalidItemSize");
             var memory = GlobalLock(data);
             if (memory == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
             try
             {
                 var chars = new char[length / 2]; Marshal.Copy(memory, chars, 0, chars.Length);
                 var end = Array.IndexOf(chars, '\0');
-                if (end < 0 || end > 100_000) throw new InvalidDataException("Неверный текст предмета.");
+                if (end < 0 || end > 100_000) throw LocalizedError.Create(text => new InvalidDataException(text), "Shell.InvalidItemText");
                 return new string(chars, 0, end);
             }
             finally { _ = GlobalUnlock(data); }

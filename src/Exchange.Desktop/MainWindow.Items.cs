@@ -1,3 +1,5 @@
+using Exchange.Desktop.Localization;
+using Exchange.Core.Localization;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
@@ -35,7 +37,7 @@ public partial class MainWindow
         priceCheck?.RefreshEstimate();
         if (diagnosticMode) return;
         try { new PriceCheckPreferences(status, selection, currency, CurrencyBadge.DisplayNames).Save(PricePreferencesPath); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusLabel.Text = "Не удалось сохранить настройки прайсчека: " + ex.Message; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Loc.Text(StatusLabel, () => L10n.Get("Shell.PricePreferencesFailed") + LocalizedError.Message(ex)); }
     }
     private HttpClient? itemHttp;
     private ItemTradeClient? itemClient;
@@ -75,14 +77,14 @@ public partial class MainWindow
             SetSettingsOpen(false); HideOverlay(); priceCheck?.HidePanel(); OverlayWindowController.FlushHiddenWindow();
             var raw = await ItemClipboard.CopyHoveredAsync(itemLifetime.Token);
             var panel = PriceWindow();
-            panel.Loading("Читаю предмет…"); panel.Present();
+            panel.Loading(() => L10n.Get("Shell.ReadingItem")); panel.Present();
             itemCatalog ??= Task.Run(() => itemClient!.LoadCatalogAsync(Path.Combine(Path.GetDirectoryName(workspacePath)!, "trade-catalog.json"), itemLifetime.Token));
             var catalog = await itemCatalog;
             var parsed = await Task.Run(() => ItemTextParser.Parse(raw, catalog), itemLifetime.Token);
             panel.LoadItem(parsed, catalog, HistoryLeague);
         }
         catch (OperationCanceledException) when (itemLifetime.IsCancellationRequested) { }
-        catch (Exception ex) { PriceWindow().ShowError(ex.Message); }
+        catch (Exception ex) { PriceWindow().ShowError(() => LocalizedError.Message(ex)); }
         finally { itemBusy = false; }
     }
 

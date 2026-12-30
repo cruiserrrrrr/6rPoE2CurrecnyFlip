@@ -1,3 +1,5 @@
+using Exchange.Desktop.Localization;
+using Exchange.Core.Localization;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -26,7 +28,7 @@ public partial class MainWindow
             // Hide only our overlay, without activating anything else. BitBlt reads
             // the composed screen, so even a translucent panel would corrupt OCR.
             var frame = WithOverlayHidden(WindowCapture.OnceFromForegroundGame);
-            SetOverlayStatus("Сканирую…", "Снимок принят · ищу пару и строки стакана…");
+            SetOverlayStatus(() => L10n.Get("Shell.Scanning"), () => L10n.Get("Shell.CaptureReceived"));
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
             await ProcessFrameAsync(frame, saveDiagnostics: true);
         }
@@ -37,18 +39,18 @@ public partial class MainWindow
     private async void ImageOcrClick(object sender, RoutedEventArgs e)
     {
         if (captureBusy || itemBusy || updateRestarting) return;
-        var picker = new OpenFileDialog { Filter = "Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
+        var picker = new OpenFileDialog { Filter = L10n.Get("Shell.ImageFileFilter") };
         if (picker.ShowDialog(this) != true) return;
         captureBusy = true;
         try
         {
-            if (new FileInfo(picker.FileName).Length > 30_000_000) throw new InvalidDataException("Изображение больше 30 МБ.");
+            if (new FileInfo(picker.FileName).Length > 30_000_000) throw LocalizedError.Create(text => new InvalidDataException(text), "Shell.ImageOver30Mb");
             var image = new BitmapImage();
             image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad;
             image.UriSource = new Uri(picker.FileName); image.EndInit(); image.Freeze();
-            if ((long)image.PixelWidth * image.PixelHeight > 40_000_000) throw new InvalidDataException("Изображение слишком большое.");
+            if ((long)image.PixelWidth * image.PixelHeight > 40_000_000) throw LocalizedError.Create(text => new InvalidDataException(text), "Shell.ImageTooLarge");
             SetSettingsOpen(false);
-            SetOverlayStatus("Сканирую…", "Читаю сохранённый снимок…");
+            SetOverlayStatus(() => L10n.Get("Shell.Scanning"), () => L10n.Get("Shell.ReadingCapture"));
             // Preserve a file's timestamp rather than silently making an old screenshot fresh.
             await ProcessFrameAsync(new(image, File.GetLastWriteTimeUtc(picker.FileName)), saveDiagnostics: true);
         }
@@ -59,7 +61,7 @@ public partial class MainWindow
     private void ResetCalibrationClick(object sender, RoutedEventArgs e)
     {
         forceCalibration = true;
-        StatusLabel.Text = "На следующем Alt+V или импорте PNG заново выделишь три области.";
+        Loc.Text(StatusLabel, () => L10n.Get("Shell.NextCalibration"));
     }
 
     private async Task ProcessFrameAsync(CapturedFrame frame, bool saveDiagnostics)
@@ -83,17 +85,17 @@ public partial class MainWindow
         ExchangeRead? read = null;
         if (!forceCalibration)
         {
-            StatusLabel.Text = "Ищу валюты и стакан на снимке…";
+            Loc.Text(StatusLabel, () => L10n.Get("Shell.FindingBook"));
             read = await AutomaticExchangeReader.TryReadAsync(frame.Image);
             if (read is null && profile is { Manual: true } && profile.Fits(frame.Image.PixelWidth, frame.Image.PixelHeight))
                 read = await AutomaticExchangeReader.ReadProfileAsync(frame.Image, profile);
             if (read is null)
-                throw new InvalidOperationException("Не удалось уверенно прочитать валюты и стакан. Удерживай Alt над курсом и повтори Alt+V. Ручная «Калибровка» нужна только если автопоиск не сработал.");
+                throw LocalizedError.Create(text => new InvalidOperationException(text), "Shell.CaptureUncertain");
         }
         else
         {
             var selected = await CalibrateInOverlayAsync(frame.Image);
-            if (selected is null) { SetOverlayStatus("Отменено", "Калибровка отменена · стакан не добавлен"); return; }
+            if (selected is null) { SetOverlayStatus(() => L10n.Get("Shell.Cancelled"), () => L10n.Get("Shell.CalibrationCancelled")); return; }
             profile = selected;
             Directory.CreateDirectory(Path.GetDirectoryName(ProfilePath)!);
             await File.WriteAllTextAsync(ProfilePath, JsonSerializer.Serialize(profile));
@@ -121,9 +123,9 @@ public partial class MainWindow
         else if (document is not null) review.League.Text = document.League;
         else if (!string.IsNullOrEmpty(HistoryLeague)) review.League.Text = HistoryLeague;
         SetEditor(review);
-        ReviewTab.Header = "Проверка •";
+        Loc.Set(ReviewTab, HeaderedContentControl.HeaderProperty, () => L10n.Get("Shell.ReviewPending"));
         OverlayTabs.SelectedItem = ReviewTab;
-        SetOverlayStatus("Проверь пару", "Снимок распознан · проверь данные и подтверди пару");
+        SetOverlayStatus(() => L10n.Get("Shell.ReviewPair"), () => L10n.Get("Shell.CaptureRead"));
     }
 
     private async Task<CaptureProfile?> CalibrateInOverlayAsync(BitmapSource image)

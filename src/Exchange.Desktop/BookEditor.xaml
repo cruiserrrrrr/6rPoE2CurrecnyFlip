@@ -1,44 +1,44 @@
 <UserControl x:Class="Exchange.Desktop.BookEditor"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="clr-namespace:Exchange.Desktop">
+ xmlns:local="clr-namespace:Exchange.Desktop" xmlns:loc="clr-namespace:Exchange.Desktop.Localization">
  <UserControl.Resources><local:CurrencyIconConverter x:Key="CurrencyIcon"/></UserControl.Resources>
  <Grid>
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel Margin="0,0,0,12">
-   <TextBlock Text="Проверь снимок" FontSize="20" FontWeight="SemiBold"/>
-   <TextBlock Text="Сверь пару, курсы и объёмы перед расчётом" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+   <TextBlock Text="{loc:Loc Price.EditorTitle}" FontSize="20" FontWeight="SemiBold"/>
+   <TextBlock Text="{loc:Loc Price.EditorSubtitle}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
   </StackPanel>
   <ScrollViewer Grid.Row="1" Name="EditorPane" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
    <StackPanel>
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-     <StackPanel><TextBlock Text="Отдаю · I Have" Style="{StaticResource Caption}"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions><Image Width="24" Height="24" Source="{Binding Text, ElementName=Have, Converter={StaticResource CurrencyIcon}}"/><TextBox Grid.Column="1" Name="Have" Text="chaos" TextWrapping="Wrap" MinHeight="52" Padding="8" ToolTip="Английское название из игры или ID"/></Grid></StackPanel>
-     <StackPanel Grid.Column="2"><TextBlock Text="Получаю · I Want" Style="{StaticResource Caption}"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions><Image Width="24" Height="24" Source="{Binding Text, ElementName=Want, Converter={StaticResource CurrencyIcon}}"/><TextBox Grid.Column="1" Name="Want" Text="divine" TextWrapping="Wrap" MinHeight="52" Padding="8" ToolTip="Английское название из игры или ID"/></Grid></StackPanel>
+     <StackPanel><TextBlock Text="{loc:Loc Price.EditorHave}" Style="{StaticResource Caption}"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions><Image Width="24" Height="24" Source="{Binding Text, ElementName=Have, Converter={StaticResource CurrencyIcon}}"/><TextBox Grid.Column="1" Name="Have" Text="chaos" TextWrapping="Wrap" MinHeight="52" Padding="8" ToolTip="{loc:Loc Price.CurrencyHint}"/></Grid></StackPanel>
+     <StackPanel Grid.Column="2"><TextBlock Text="{loc:Loc Price.EditorWant}" Style="{StaticResource Caption}"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions><Image Width="24" Height="24" Source="{Binding Text, ElementName=Want, Converter={StaticResource CurrencyIcon}}"/><TextBox Grid.Column="1" Name="Want" Text="divine" TextWrapping="Wrap" MinHeight="52" Padding="8" ToolTip="{loc:Loc Price.CurrencyHint}"/></Grid></StackPanel>
     </Grid>
-    <TextBlock Text="Курсы и объёмы" FontWeight="SemiBold" Margin="0,0,0,4"/>
-    <TextBlock Text="Курс I Want : I Have, затем Stock. Сохрани знаки &lt; и &gt;." Style="{StaticResource Caption}"/>
+    <TextBlock Text="{loc:Loc Price.RatiosStock}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+    <TextBlock Text="{loc:Loc Price.RatiosHint}" Style="{StaticResource Caption}"/>
     <TextBox Name="BookText" Height="224" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="13" Padding="8"/>
-    <Expander Header="Лига, время и стоимость золота">
+    <Expander Header="{loc:Loc Price.EditorDetails}">
      <StackPanel>
-      <TextBlock Text="Золото за получение одной единицы" Style="{StaticResource Caption}"/>
+      <TextBlock Text="{loc:Loc Price.GoldPerUnit}" Style="{StaticResource Caption}"/>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
        <StackPanel><TextBlock Text="I Have" Style="{StaticResource Caption}"/><TextBox Name="HaveGold" Text="160"/></StackPanel>
        <StackPanel Grid.Column="2"><TextBlock Text="I Want" Style="{StaticResource Caption}"/><TextBox Name="WantGold" Text="800"/></StackPanel>
       </Grid>
-      <TextBlock Text="Лига" Style="{StaticResource Caption}"/><TextBox Name="League" Text="Conquerors of Wraeclast"/>
-      <TextBlock Text="Время снимка · UTC" Style="{StaticResource Caption}"/><TextBox Name="CapturedAt" FontFamily="Consolas" FontSize="12"/>
+      <TextBlock Text="{loc:Loc Price.League}" Style="{StaticResource Caption}"/><TextBox Name="League" Text="Conquerors of Wraeclast"/>
+      <TextBlock Text="{loc:Loc Price.CapturedAt}" Style="{StaticResource Caption}"/><TextBox Name="CapturedAt" FontFamily="Consolas" FontSize="12"/>
      </StackPanel>
     </Expander>
-    <Expander Header="Диагностика распознавания"><TextBlock Name="DiagnosticNote" Style="{StaticResource Caption}"/></Expander>
+    <Expander Header="{loc:Loc Price.OcrDiagnostics}"><TextBlock Name="DiagnosticNote" Style="{StaticResource Caption}"/></Expander>
    </StackPanel>
   </ScrollViewer>
   <Grid Grid.Row="1" Name="PreviewPane" Visibility="Collapsed">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <DockPanel Margin="0,0,0,8">
     <Button DockPanel.Dock="Right" Content="100%" Click="ActualSizeClick" Padding="8,4" MinHeight="28" Margin="8,0,0,0"/>
-    <CheckBox DockPanel.Dock="Left" Name="FullFrame" Content="Полный кадр" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Checked="PreviewFrameChanged" Unchecked="PreviewFrameChanged" Margin="0,0,12,0"/>
-    <Slider Name="PreviewZoom" Minimum="0.25" Maximum="2" Value="1" VerticalAlignment="Center" ToolTip="Масштаб снимка"/>
+    <CheckBox DockPanel.Dock="Left" Name="FullFrame" Content="{loc:Loc Price.FullFrame}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Checked="PreviewFrameChanged" Unchecked="PreviewFrameChanged" Margin="0,0,12,0"/>
+    <Slider Name="PreviewZoom" Minimum="0.25" Maximum="2" Value="1" VerticalAlignment="Center" ToolTip="{loc:Loc Price.Zoom}"/>
    </DockPanel>
    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Image Name="PreviewImage" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Top"><Image.LayoutTransform><ScaleTransform ScaleX="{Binding Value, ElementName=PreviewZoom}" ScaleY="{Binding Value, ElementName=PreviewZoom}"/></Image.LayoutTransform></Image></ScrollViewer>
   </Grid>
@@ -46,8 +46,8 @@
    <StackPanel>
     <ScrollViewer MaxHeight="72" VerticalScrollBarVisibility="Auto"><TextBlock Name="ErrorLabel" Foreground="{StaticResource Warning}" FontSize="12" Margin="0,0,0,8"/></ScrollViewer>
     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-     <Button Name="PreviewButton" Content="Снимок" Click="PreviewClick" Visibility="Collapsed" Margin="0,0,8,0" Padding="12,8"/>
-     <Button Grid.Column="1" Name="ConfirmButton" Content="Подтвердить пару" Style="{StaticResource PrimaryButton}" Click="SaveClick"/>
+     <Button Name="PreviewButton" Content="{loc:Loc Price.Screenshot}" Click="PreviewClick" Visibility="Collapsed" Margin="0,0,8,0" Padding="12,8"/>
+     <Button Grid.Column="1" Name="ConfirmButton" Content="{loc:Loc Price.ConfirmPair}" Style="{StaticResource PrimaryButton}" Click="SaveClick"/>
     </Grid>
    </StackPanel>
   </Border>

@@ -2,6 +2,12 @@
 
 **English** · [Русский](CHANGELOG.ru.md)
 
+## 0.1.21
+
+- English and Russian interfaces, with a language selector in global settings.
+- Language changes apply immediately and preserve open items, filter values, saved pairs and route selections.
+- Settings, help, trade results and app error messages follow the selected language. Game item and currency names remain in English.
+
 ## 0.1.20
 
 - Redesigned overlays with compact headers, lighter buttons, Inter, and a separate global settings window.

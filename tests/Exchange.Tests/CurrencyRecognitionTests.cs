@@ -60,7 +60,7 @@ public sealed class CurrencyRecognitionTests
     [InlineData("  ", "chaos", "I Have")]
     [InlineData("--", "chaos", "I Have")]
     [InlineData("divine", "", "I Want")]
-    [InlineData("chaos", "Chaos Orb", "разными")]
+    [InlineData("chaos", "Chaos Orb", "different")]
     public void PairValidationExplainsMissingOrDuplicateCurrency(string have, string want, string message) =>
         Assert.Contains(message, Assert.Throws<FormatException>(() => CurrencyCatalog.ReadPair(have, want)).Message);
 

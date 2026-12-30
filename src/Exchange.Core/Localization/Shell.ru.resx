@@ -1,0 +1,781 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data xml:space="preserve" name="Shell.AddPair">
+    <value>Ввести пару</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AllCycles">
+    <value>Все циклы (2–5 обменов)</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AllExecution">
+    <value>Все способы (включая смешанные)</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AppProcessChanged">
+    <value>Процесс приложения изменился.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ApplyRegions">
+    <value>Применить области</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ApplyingFilters">
+    <value>Применяю параметры поиска</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutoCalculation">
+    <value>Пересчитывается автоматически при изменении данных</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutomaticFound">
+    <value>валюты и стакан найдены автоматически; числа сверены между проходами.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutomaticHistory">
+    <value>История GGG · автообновление</value>
+  </data>
+  <data xml:space="preserve" name="Shell.AutomaticRegions">
+    <value>Области валют и стакан найдены автоматически.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BackRoutes">
+    <value>К маршрутам</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BetaVersion">
+    <value>Бета · {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BookAge">
+    <value>Возраст стакана, секунд</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BookCapture">
+    <value>Снимок стакана</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BookFileFilter">
+    <value>Стаканы 6rFlip (*.json)|*.json</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BooksLoaded">
+    <value>Стаканы загружены</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Budget">
+    <value>Бюджет</value>
+  </data>
+  <data xml:space="preserve" name="Shell.BudgetSizingStatus">
+    <value>Объёмы подобраны под выбранный бюджет.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Calculating">
+    <value>Считаю…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalculatingRoutes">
+    <value>Считаю объёмы и маршруты…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalculationDetails">
+    <value>Подробности расчёта</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalibrateGuide">
+    <value>Если автоматический поиск области обмена не сработал</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalibrateNext">
+    <value>Калибровка следующего снимка</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CalibrationCancelled">
+    <value>Калибровка отменена · стакан не добавлен</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Cancel">
+    <value>Отмена</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Cancelled">
+    <value>Отменено</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureAge">
+    <value>Возраст снимка</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureAllocationFailed">
+    <value>Не удалось выделить снимок.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureGap">
+    <value>Разрыв снимков</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureGapSeconds">
+    <value>Разрыв снимков, секунд</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureGuide">
+    <value>Удерживай Alt над курсом и нажми V. Снимок появится здесь — переключаться из игры не нужно.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureHotkeyBusy">
+    <value>Alt+V уже занят другим приложением.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureRead">
+    <value>Снимок распознан · проверь данные и подтверди пару</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureReceived">
+    <value>Снимок принят · ищу пару и строки стакана…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureShortcut">
+    <value>Alt+V в игре — снять стакан</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureTimestamp">
+    <value>{0:dd.MM HH:mm:ss} · {1}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CaptureUncertain">
+    <value>Не удалось уверенно прочитать валюты и стакан. Удерживай Alt над курсом и повтори Alt+V. Ручная «Калибровка» нужна только если автопоиск не сработал.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CellConsensus">
+    <value> Ячейки сверены по нескольким проходам OCR; проверь строки.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Check">
+    <value>Проверь</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckEnabledLimit">
+    <value>Проверь включённое ограничение</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckFilter">
+    <value>Проверь фильтр</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckHistoryUpdate">
+    <value>Проверить обновление истории</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckUpdates">
+    <value>Проверить обновления</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckingHistory">
+    <value>Проверяю историю GGG…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CheckingReleases">
+    <value>Проверяю выпуски GitHub…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ChooseCycle">
+    <value>Выбери связку, чтобы увидеть шаги обмена.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ChooseRoute">
+    <value>Выбери маршрут, чтобы увидеть шаги обмена</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ClearScan">
+    <value>Убрать выбранную проверку</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CloseActive">
+    <value>Закрыть активное окно</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CloseSettings">
+    <value>Закрыть настройки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CollapsePanel">
+    <value>Свернуть панель</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ColumnsMissing">
+    <value> Не найдены колонки Ratio / Stock; проверь исходный OCR-текст.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ConfirmedMarker">
+    <value>подтверждено</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ContinueScan">
+    <value>Продолжить проверку выбранной связки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CurrencyNames">
+    <value>Названия рядом со значками валют</value>
+  </data>
+  <data xml:space="preserve" name="Shell.CurrencyNamesGuide">
+    <value>Подписи валют в ценах и шагах обмена</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Data">
+    <value>Данные</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DataFolder">
+    <value>Открыть папку данных</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DataFolderGuide">
+    <value>Пары, снимки и резервные копии</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DecimalError">
+    <value>{0}: введи число от {1} до {2} или выключи это ограничение.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DefaultFilters">
+    <value>По умолчанию — все валюты. Объём подбирается с учётом округления; бюджет и золото не ограничивают поиск.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Demo">
+    <value>Учебный пример</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DemoMarker">
+    <value>учебный пример</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DemoPrefix">
+    <value>Учебные данные · </value>
+  </data>
+  <data xml:space="preserve" name="Shell.DemoStatus">
+    <value>Учебный пример. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.DownloadUpdate">
+    <value>Скачать обновление</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DownloadingUpdate">
+    <value>Скачиваю {0} · {1}%</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DragGuide">
+    <value>Перетаскивай окна за верхнюю строку. Во время движения они становятся полупрозрачными.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.DragPanel">
+    <value>Перетащить панель</value>
+  </data>
+  <data xml:space="preserve" name="Shell.EmptyUpdatePlan">
+    <value>Пустой план обновления.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ErrorPrefix">
+    <value>Ошибка: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.EstimateCurrency">
+    <value>Валюта оценки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExchangeRoutes">
+    <value>Маршруты обмена</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExchangeStep">
+    <value>{0}. Отдать {1:N0} {2} → получить {3:N0} {4}; золото {5}; {6}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExchangeTitle">
+    <value>6rFlip · Оверлей обмена</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Execution">
+    <value>Исполнение</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExecutionAndCurrency">
+    <value>Способ исполнения и начальная валюта</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Exit">
+    <value>Закрыть 6rFlip</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExitTray">
+    <value>Выйти из 6rFlip</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExpandPanel">
+    <value>Развернуть панель</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExportJson">
+    <value>Экспорт JSON</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ExportSaved">
+    <value>Экспорт сохранён.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FallbackOcr">
+    <value>Резервный OCR. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.FillBook">
+    <value>Заполни стакан и подтверди данные</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Filters">
+    <value>Фильтры</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FindingBook">
+    <value>Ищу валюты и стакан на снимке…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FirstBook">
+    <value>Добавь первый стакан</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FirstBookGuide">
+    <value>После проверки пары здесь появятся найденные связки по всем валютам</value>
+  </data>
+  <data xml:space="preserve" name="Shell.FirstPair">
+    <value>Начни с пары в игре</value>
+  </data>
+  <data xml:space="preserve" name="Shell.GameCaptureFailed">
+    <value>Не удалось снять окно игры.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.GameSizeFailed">
+    <value>Не удалось определить размер окна игры.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.General">
+    <value>Общие</value>
+  </data>
+  <data xml:space="preserve" name="Shell.GoldLimit">
+    <value>Лимит золота</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HaveLabel">
+    <value>Отдаю · I Have</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HaveUncertain">
+    <value> Не удалось уверенно прочитать I Have — введи название вручную.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryFailed">
+    <value>Не удалось обновить историю: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryGuide">
+    <value>Это подсказки по прошлым сделкам. Прибыль проверяется по твоим снимкам. Один Alt-стакан показывает обе стороны.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryPeriod">
+    <value>Сводка {0:dd.MM HH:mm}–{1:HH:mm}. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistorySchedule">
+    <value>История загружается при запуске и обновляется каждые 30 минут.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HistoryUnavailable">
+    <value>История пока недоступна. Снимки можно добавлять во вкладке «Пары».</value>
+  </data>
+  <data xml:space="preserve" name="Shell.HotkeyGuide">
+    <value>В русской раскладке V — физическая клавиша М. Освободи эти сочетания в других оверлеях.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Hotkeys">
+    <value>Клавиши</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImageFileFilter">
+    <value>Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImageOver30Mb">
+    <value>Изображение больше 30 МБ.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImageTooLarge">
+    <value>Изображение слишком большое.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImmediateOrder">
+    <value>встречная заявка</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImmediateOrders">
+    <value>Встречные заявки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImmediateOrdersLower">
+    <value>встречные заявки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ImportJson">
+    <value>Импорт JSON</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InGameNow">
+    <value>Сейчас в игре</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InitialMods">
+    <value>Моды при открытии</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InitialModsGuide">
+    <value>Выбор модов — для следующего предмета. Текущие фильтры не меняются.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InitialModsHint">
+    <value>Моды при открытии предмета</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InstallRestart">
+    <value>Установить и перезапустить</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InstallZip">
+    <value>Установить из ZIP</value>
+  </data>
+  <data xml:space="preserve" name="Shell.IntegerError">
+    <value>{0}: введи допустимое целое число или выключи это ограничение.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.IntegerRange">
+    <value> Диапазон: {0:N0}–{1:N0}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InvalidInstallFolder">
+    <value>Некорректная папка установки.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InvalidItemSize">
+    <value>Неверный размер текста предмета.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.InvalidItemText">
+    <value>Неверный текст предмета.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ItemCopyRejected">
+    <value>Игра не приняла копирование предмета. Запускай игру и 6rFlip с одинаковыми правами.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ItemHotkeyBusy">
+    <value>Ctrl+D уже занят другим приложением.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ItemPrice">
+    <value>Цена предмета</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Language">
+    <value>Язык интерфейса</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LanguageSaveFailed">
+    <value>Язык изменён, но настройку не удалось сохранить: {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LaunchGame">
+    <value>Запусти Path of Exile 2. Панель появится поверх игры.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.League">
+    <value>Лига</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LeagueHint">
+    <value>Лига для истории и прайсчека</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LeagueSaveFailed">
+    <value>Лига выбрана, но настройка не сохранена.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LoadBooksFailed">
+    <value>Не удалось загрузить сохранённые стаканы: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.LoadBooksFirst">
+    <value>Сначала загрузите стаканы.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LoadingHistory">
+    <value>Загружаем историю GGG…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.LongChain">
+    <value>Цепочка 4–5 обменов</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MarketCount">
+    <value>Активных рынков: {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MaximumHops">
+    <value>Максимум обменов (2–5)</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MaximumWaiting">
+    <value>Из них заявок с ожиданием</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MissingLineRows">
+    <value>Построчное распознавание потеряло строки. Проверь снимок.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MissingRows">
+    <value>Распознавание потеряло видимые строки. Проверь снимок.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.MyBooks">
+    <value>Мои стаканы</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NeedThreeRegions">
+    <value>Нужно выделить все три области.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NewPair">
+    <value>Новая пара</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NewVersionLaunchFailed">
+    <value>Не удалось запустить новую версию.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NewVersionNoAck">
+    <value>Новая версия не подтвердила запуск.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NextCalibration">
+    <value>На следующем Alt+V или импорте PNG заново выделишь три области.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NextHistoryCheck">
+    <value>Следующая проверка {0:HH:mm}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NextPair">
+    <value>Выбрать следующую пару для проверки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoActiveHistory">
+    <value>Нет свежей истории активных рынков этой лиги. Сохранённые стаканы доступны во вкладке «Пары».</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoCaptures">
+    <value>Пока нет снимков</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoFullCycle">
+    <value>Нет данных для полного цикла обменов</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoHistorySummary">
+    <value>Сводки ещё нет. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoNumericRows">
+    <value>Не прочитаны числовые строки стакана.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoRoutes">
+    <value>Связки не найдены</value>
+  </data>
+  <data xml:space="preserve" name="Shell.NoUpdateManifest">
+    <value>Нет манифеста обновления.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.OptionalLimits">
+    <value>Ограничения · необязательно</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Overlay">
+    <value>Оверлей</value>
+  </data>
+  <data xml:space="preserve" name="Shell.OverlayOpacity">
+    <value>Непрозрачность оверлея</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PairConfirmed">
+    <value>Пара подтверждена · маршруты пересчитаны</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PairSpread">
+    <value>Спред одной пары</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Pairs">
+    <value>Пары</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PairsSummary">
+    <value>Доступно: {0} · Конкуренты: {1}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ParametersChanged">
+    <value>Параметры изменены</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PassiveOrder">
+    <value>своя заявка</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PassiveOrders">
+    <value>Свои заявки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PositionReset">
+    <value>Положение панели сброшено: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.PositionSaveFailed">
+    <value>Не удалось сохранить положение панели: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.PriceListings">
+    <value>Объявления прайсчека</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PriceLots">
+    <value>Лоты прайсчека</value>
+  </data>
+  <data xml:space="preserve" name="Shell.PricePreferencesFailed">
+    <value>Не удалось сохранить настройки прайсчека: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.Profit">
+    <value>Прибыль</value>
+  </data>
+  <data xml:space="preserve" name="Shell.QueueComplete">
+    <value>Очередь проверена. Новые подсказки появятся после обновления истории или устаревания снимков.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.QueueFailed">
+    <value>Не удалось составить очередь: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.RapidUnavailable">
+    <value>Модуль RapidOCR недоступен: </value>
+  </data>
+  <data xml:space="preserve" name="Shell.RapidUnconfirmed">
+    <value>RapidOCR не подтвердил все поля. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.RateBuffer">
+    <value>Запас курса</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReadPng">
+    <value>Распознать PNG</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReadingCapture">
+    <value>Читаю сохранённый снимок…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReadingItem">
+    <value>Читаю предмет…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Ready">
+    <value>Готов</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RefreshHistory">
+    <value>Обновить историю</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RegionsReady">
+    <value>Области готовы. Применить — и распознать этот же снимок.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Releases">
+    <value>Страница версий</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ResidualsPrefix">
+    <value>Остатки (в прибыль не включены): </value>
+  </data>
+  <data xml:space="preserve" name="Shell.Return">
+    <value>Доходность</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReturnGame">
+    <value>Вернуться в игру</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Review">
+    <value>Проверка</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReviewPair">
+    <value>Проверь пару</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ReviewPending">
+    <value>Проверка •</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteAmounts">
+    <value>{0:N0} → {1:N0} · золото {2}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteFilters">
+    <value>Фильтры маршрутов</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteKind">
+    <value>Тип маршрута</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteProfit">
+    <value>Прибыль: {0:N0} {1} / {2:F2}%. Старейший снимок: {3:T}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RouteStatus">
+    <value>{0} · {1:+0.##;-0.##;0}%
+Вариантов: {2} · {3:dd.MM HH:mm:ss}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Routes">
+    <value>Маршруты</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RoutesCount">
+    <value>Маршруты · {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RoutesRecalculate">
+    <value>Связки пересчитываются автоматически.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.RoutesRecalculateShort">
+    <value>Связки пересчитываются автоматически</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SavedRegions">
+    <value>Использованы сохранённые области.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanComplete">
+    <value>Проверка завершена · выбрать следующую</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanCount">
+    <value>Что проверить · {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanQueue">
+    <value>Что проверить</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanSelected">
+    <value>Проверить выбранную связку</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanStep">
+    <value>Шаг {0} из {1}: выбери пару в игре, зажми Alt над курсом и нажми V. Затем подтверди снимок.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScanTab">
+    <value>Проверить</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Scanning">
+    <value>Сканирую…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ScansRemaining">
+    <value>Снимков осталось: {0} · {1:HH:mm}–{2:HH:mm}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SearchLimitStatus">
+    <value>Достигнут лимит поиска. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.SeeCalculationDetails">
+    <value>Причины — в подробностях расчёта.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectAgain">
+    <value>Выделить заново</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectBook">
+    <value>3/3. Выдели весь Alt-стакан: Available + Competing, заголовки и обе колонки.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectHave">
+    <value>1/3. Выдели мышью только название валюты I Have (что отдаёшь).</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectWant">
+    <value>2/3. Выдели только название валюты I Want (что получаешь).</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectedSteps">
+    <value>Шаги выбранной связки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SelectiveSizingStatus">
+    <value>Объём подобран выборочно. </value>
+  </data>
+  <data xml:space="preserve" name="Shell.SeparateInstall">
+    <value>Перемести файлы программы в отдельную папку: программа и данные не должны лежать вместе.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Settings">
+    <value>Настройки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SettingsTitle">
+    <value>6rFlip · Настройки</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SharedLeague">
+    <value>Общая для прайсчека и истории обмена</value>
+  </data>
+  <data xml:space="preserve" name="Shell.ShowOverGame">
+    <value>Показать поверх PoE 2</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SlippagePercent">
+    <value>Запас курса на каждом встречном обмене, %</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SourceSummary">
+    <value>{0}{1} · снимков: {2}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.StartAmount">
+    <value>Начать с {0:N0} {1}. {2}.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.StartingUpdate">
+    <value>Запускаю установку…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.SwitchToGame">
+    <value>Переключись в окно Path of Exile 2 и нажми Alt+V (М). Для теста сохранённого снимка есть «OCR из PNG». </value>
+  </data>
+  <data xml:space="preserve" name="Shell.TradeCount">
+    <value>Число обменов</value>
+  </data>
+  <data xml:space="preserve" name="Shell.TrayTip">
+    <value>6rFlip · Alt+V — обмен · Ctrl+D — предмет</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Triangle">
+    <value>Треугольник</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Unknown">
+    <value>неизвестно</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UnmappedCount">
+    <value> · без названий: {0}</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpToDate">
+    <value>Установлена последняя доступная версия.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateAvailable">
+    <value>Доступна {0} · {1:N0} МБ</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateCancelled">
+    <value>Обновление отменено. Данные сохранены.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateDataPreserved">
+    <value>Пары и снимки сохраняются при обновлении.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateFileFilter">
+    <value>Windows-пакет 6rFlip (*.zip)|*.zip</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdateReady">
+    <value>Версия {0} готова. Нажми «Установить и перезапустить». Данные сохранятся.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdaterLaunchFailed">
+    <value>Не удалось запустить установщик обновления.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UpdaterNotStarted">
+    <value>Установщик не запустился. Текущая версия и данные сохранены. Подробности: папка данных → updates.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.Updates">
+    <value>Обновления</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseBudget">
+    <value>Учитывать бюджет в выбранной валюте</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseFreshness">
+    <value>Ограничивать возраст и разрыв снимков</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseGold">
+    <value>Ограничивать расход золота</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseHops">
+    <value>Ограничивать число обменов</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UsePercent">
+    <value>Минимальная доходность, %</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseProfit">
+    <value>Минимальная прибыль в выбранной валюте</value>
+  </data>
+  <data xml:space="preserve" name="Shell.UseStart">
+    <value>Начинать только с выбранной валюты</value>
+  </data>
+  <data xml:space="preserve" name="Shell.VariantsStatus">
+    <value>Варианты одной связки собраны в её шагах.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.VerifyingUpdate">
+    <value>Проверяю файлы обновления…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.VerifyingZip">
+    <value>Проверяю выбранный ZIP…</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WaitForCapture">
+    <value>Дождись завершения текущего снимка</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WaitingOrders">
+    <value>Заявки с ожиданием</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WantLabel">
+    <value>Получаю · I Want</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WantUncertain">
+    <value> Не удалось уверенно прочитать I Want — введи название вручную.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowModeGuide">
+    <value>Используй оконный режим игры или окно без рамки.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowOpacity">
+    <value>Непрозрачность окон</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowsOcrUnavailable">
+    <value>Windows OCR недоступен. Установи компонент распознавания текста английского языка в параметрах языка Windows.</value>
+  </data>
+  <data xml:space="preserve" name="Shell.WindowsUpdateOnly">
+    <value>Обновление доступно в установленной Windows-сборке.</value>
+  </data>
+</root>

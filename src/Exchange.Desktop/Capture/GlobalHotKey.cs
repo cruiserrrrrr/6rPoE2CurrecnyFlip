@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -19,6 +20,7 @@ internal sealed class GlobalHotKey : IDisposable
     private IntPtr eventHook;
     private bool registered;
     private bool disposed;
+    internal string? WarningKey { get; private set; }
 
     public GlobalHotKey(Window window, Action pressed, Action<string> warning, Action? itemPressed = null, Func<nint, bool>? isGame = null)
     {
@@ -34,6 +36,8 @@ internal sealed class GlobalHotKey : IDisposable
         UpdateRegistration();
     }
 
+    private void Warn(string key) { WarningKey = key; warning(L10n.Get(key)); }
+
     private void UpdateRegistration()
     {
         if (disposed) return;
@@ -42,14 +46,14 @@ internal sealed class GlobalHotKey : IDisposable
         if (itemPressed is not null && !itemRegistered)
         {
             itemRegistered = RegisterHotKey(source.Handle, ItemId, 0x4002, 0x44);
-            if (!itemRegistered) warning("Ctrl+D уже занят другим приложением.");
+            if (!itemRegistered) Warn("Shell.ItemHotkeyBusy");
         }
         if (registered) return;
         // Alt is already held to expose both sides of the exchange tooltip.
         // VK_V also selects the physical М key in the Russian layout. Outside
         // the game this binding is removed; MOD_NOREPEAT prevents repeat scans.
         if (!RegisterHotKey(source.Handle, Id, 0x4001, 0x56))
-        { warning("Alt+V уже занят другим приложением."); return; }
+        { Warn("Shell.CaptureHotkeyBusy"); return; }
         registered = true;
     }
     private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)

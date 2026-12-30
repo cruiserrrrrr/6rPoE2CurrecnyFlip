@@ -1,3 +1,5 @@
+using Exchange.Core.Localization;
+using Exchange.Desktop.Localization;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -21,6 +23,7 @@ internal static class UiDiagnostics
         Directory.CreateDirectory(directory);
         try
         {
+            L10n.SetLanguage("en");
             // No workspace reads/writes, API requests or game capture.
             // Native input uses a dedicated test window and fixture clipboard only.
             // A second test window represents the game and owns input focus.
@@ -159,6 +162,7 @@ internal static class UiDiagnostics
             AssertVisible(main.CheckUpdateButton, settings);
             AssertVisible(main.InstallZipButton, settings);
             main.SetSettingsOpen(false);
+            await CheckLanguageSwitch(main, settings, directory);
             await NativeInputDiagnostics.CheckAsync(main, game);
             await CheckPriceOverlay(main, game, directory);
             await CheckIndependentPanels(main, game, directory);
@@ -166,7 +170,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic", "language-persistence", "language-default-english", "language-preserves-draft", "language-preserves-route-selection", "language-preserves-price-filters", "language-preserves-results", "language-no-extra-fetch", "english-russian-layout" }
             }));
             return 0;
         }
@@ -199,8 +203,8 @@ internal static class UiDiagnostics
         {
             main.ExecutionVariants.SelectedIndex = index;
             var instructions = new System.Windows.Documents.TextRange(main.Details.ContentStart, main.Details.ContentEnd).Text;
-            if (!instructions.Contains("1. Отдать") || !instructions.Contains("2. Отдать") ||
-                !System.Windows.Automation.AutomationProperties.GetName(main.Details).Contains("2. Отдать"))
+            if (!instructions.Contains("1. Give") || !instructions.Contains("2. Give") ||
+                !System.Windows.Automation.AutomationProperties.GetName(main.Details).Contains("2. Give"))
                 throw new InvalidOperationException("Execution alternative has no rendered/accessible trade instructions: " + instructions);
             variantDetails.Add(instructions);
         }
@@ -247,13 +251,13 @@ internal static class UiDiagnostics
             throw new InvalidOperationException("Valid budget 9999 / two hops was rejected.");
         main.UseGold.IsChecked = true;
         await main.RunSearch();
-        if (!main.FilterError.Text.StartsWith("Лимит золота:") || main.DiagnosticRoutes.Count != 0)
+        if (!main.FilterError.Text.StartsWith(L10n.Get("Shell.GoldLimit") + ":") || main.DiagnosticRoutes.Count != 0)
             throw new InvalidOperationException("Invalid gold limit was not attributed to the gold field.");
         await CaptureAsync(main, Path.Combine(directory, "overlay-filter-error.png"));
         main.UseGold.IsChecked = false;
         main.BudgetBox.Text = "9999999999999999999999999999999";
         await main.RunSearch();
-        if (!main.FilterError.Text.StartsWith("Бюджет:") || main.DiagnosticRoutes.Count != 0)
+        if (!main.FilterError.Text.StartsWith(L10n.Get("Shell.Budget") + ":") || main.DiagnosticRoutes.Count != 0)
             throw new InvalidOperationException("Oversized budget did not receive a field-specific error.");
         main.UseStartCurrency.IsChecked = false;
         if (main.UseBudget.IsChecked == true || main.UseProfit.IsChecked == true)
@@ -280,7 +284,7 @@ internal static class UiDiagnostics
         main.UseBudget.IsChecked = true; main.UseHopLimits.IsChecked = true; main.HopsBox.Text = "2";
         main.BudgetBox.Text = "";
         await Task.Delay(750); await Idle(main);
-        if (!main.FilterError.Text.StartsWith("Бюджет:") || main.SettingsPane.IsVisible || OverlayWindowController.GetForegroundWindow() != foreground)
+        if (!main.FilterError.Text.StartsWith(L10n.Get("Shell.Budget") + ":") || main.SettingsPane.IsVisible || OverlayWindowController.GetForegroundWindow() != foreground)
             throw new InvalidOperationException("Automatic invalid input activated the settings or stole focus.");
         main.BudgetBox.Text = "100"; main.BudgetBox.Text = "9999";
         await Task.Delay(750); await Idle(main);
@@ -303,7 +307,7 @@ internal static class UiDiagnostics
         await Idle(main);
         if (main.ScanQueue.Items.Count == 0) throw new InvalidOperationException("History did not generate scan tasks.");
         main.StartScanButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        if (!main.ActiveScanPanel.IsVisible || !main.ActiveScanHint.Text.Contains("1 из 1"))
+        if (!main.ActiveScanPanel.IsVisible || main.ActiveScanHint.Text != L10n.Get("Shell.ScanStep", 1, 1))
             throw new InvalidOperationException("One missing pair did not become the next scan.");
         main.Height = main.MinHeight;
         await Idle(main); AssertVisible(main.StartScanButton, main);
@@ -335,6 +339,38 @@ internal static class UiDiagnostics
             foreach(var descendant in VisualDescendants(child)) yield return descendant;
         }
     }
+    private static async Task CheckLanguageSwitch(MainWindow main, SettingsWindow settings, string directory)
+    {
+        var path = Path.Combine(directory, "language-preferences-test.json");
+        if (ApplicationPreferences.Load(path).Language != "en") throw new InvalidOperationException("Missing language is not English.");
+        new ApplicationPreferences("ru").Save(path);
+        if (ApplicationPreferences.Load(path).Language != "ru") throw new InvalidOperationException("Russian language did not persist.");
+        await File.WriteAllTextAsync(path, "{invalid");
+        if (ApplicationPreferences.Load(path).Language != "en") throw new InvalidOperationException("Invalid settings did not recover to English.");
+        File.Delete(path);
+        var editor = (BookEditor)main.ReviewHost.Content;
+        editor.Have.Text = "Uncut Skill Gem (Level 8)"; editor.Want.Text = "";
+        editor.BookText.Text = "Available Trades\n1:1.67 ?\nCompeting Trades";
+        var draft = (editor.Have.Text, editor.Want.Text, editor.BookText.Text);
+        var rows = main.ResultsGrid.ItemsSource;
+        var selected = main.ResultsGrid.SelectedItem;
+        var variant = main.ExecutionVariants.SelectedItem;
+        var options = (main.ModeBox.SelectedIndex, main.KindBox.SelectedIndex, main.ListingAvailability.SelectedValue, main.InitialModSelection.SelectedValue);
+        main.SetSettingsOpen(true); main.SelectSettingsTab("general");
+        foreach (var language in new[] { "ru", "en" })
+        {
+            main.InterfaceLanguage.SelectedValue = language; await Idle(settings); await Task.Delay(400);
+            if (L10n.Language != language || !ReferenceEquals(main.ResultsGrid.ItemsSource, rows) ||
+                !ReferenceEquals(main.ResultsGrid.SelectedItem, selected) || !ReferenceEquals(main.ExecutionVariants.SelectedItem, variant) ||
+                !ReferenceEquals(main.ReviewHost.Content, editor) || draft != (editor.Have.Text, editor.Want.Text, editor.BookText.Text) ||
+                options != (main.ModeBox.SelectedIndex, main.KindBox.SelectedIndex, main.ListingAvailability.SelectedValue, main.InitialModSelection.SelectedValue))
+                throw new InvalidOperationException("Language switch changed routes, choices or unfinished book.");
+            AssertVisible(main.InterfaceLanguage, settings);
+            await CaptureAsync(settings, Path.Combine(directory, "settings-language-" + language + ".png"));
+        }
+        main.SetSettingsOpen(false);
+    }
+
     private static async Task CheckPriceOverlay(MainWindow main, Window game, string directory)
     {
         main.Hide(); game.Activate(); await Idle(game);
@@ -387,6 +423,27 @@ internal static class UiDiagnostics
                 if (!row.Toggle.IsEnabled) throw new InvalidOperationException("Provided item modifier cannot be filtered: " + name + ": " + row.Toggle.Content);
             }
             await CaptureAsync(price, Path.Combine(directory, "price-fixture-" + name + ".png"));
+            var rowsBefore = price.FilterRows.ToArray();
+            if (name == "helmet")
+            {
+                var fracture = price.FilterRows.First(r => r.IsFractured);
+                fracture.Toggle.IsChecked = false; fracture.Toggle.IsChecked = true;
+                fracture.Minimum.Text = "30"; fracture.Maximum.Text = "36";
+                price.FilterRows.First(r => r.Kind == "base").Toggle.IsChecked = false;
+            }
+            var profileBefore = price.SelectedProfile;
+            var queryBefore = TradeQuery.Build(price.ReadSearch(), catalog);
+            var fieldsBefore = JsonSerializer.Serialize(price.FilterRows.Select(r => new { r.Kind, r.Group, r.Enabled, min = r.Minimum.Text, max = r.Maximum.Text }));
+            foreach (var language in new[] { "ru", "en" })
+            {
+                L10n.SetLanguage(language); await Idle(price);
+                if (TradeQuery.Build(price.ReadSearch(), catalog) != queryBefore || price.SelectedProfile != profileBefore ||
+                    !price.FilterRows.SequenceEqual(rowsBefore) || pending.Count != 0 ||
+                    JsonSerializer.Serialize(price.FilterRows.Select(r => new { r.Kind, r.Group, r.Enabled, min = r.Minimum.Text, max = r.Maximum.Text })) != fieldsBefore)
+                    throw new InvalidOperationException("Language switch changed item filters, profile or requested data: " + name);
+                AssertVisible(price.SearchButton, price); AssertVisible(price.RangeProfile, price);
+                if (language == "ru") await CaptureAsync(price, Path.Combine(directory, "price-fixture-" + name + "-ru.png"));
+            }
             if (price.FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo") != parsed.Modifiers.Count)
                 throw new InvalidOperationException("Price card lost item modifiers: " + name);
         }
@@ -434,6 +491,13 @@ internal static class UiDiagnostics
         secondResponse.SetResult(Result("current", 5)); await second;
         firstResponse.SetResult(Result("stale", 999)); await first;
         if (!price.Estimate.Text.Contains("5") || price.Estimate.Text.Contains("999")) throw new InvalidOperationException("Stale price response replaced the new result.");
+        var listingRows = price.Listings.ItemsSource;
+        var displayedPrice = price.Estimate.Text;
+        L10n.SetLanguage("ru"); await Idle(price);
+        if (!ReferenceEquals(price.Listings.ItemsSource, listingRows) || price.Estimate.Text != displayedPrice || pending.Count != 0)
+            throw new InvalidOperationException("Language switch changed fetched listings or price.");
+        await CaptureAsync(price, Path.Combine(directory, "price-results-ru.png"));
+        L10n.SetLanguage("en"); await Idle(price);
         price.Height = price.MinHeight; await Idle(price);
         await File.WriteAllTextAsync(Path.Combine(directory, "price-layout-before-check.json"), JsonSerializer.Serialize(new { height=price.ActualHeight, minHeight=price.MinHeight, rows=price.RowsHost.ActualHeight, header=price.HeaderHost.ActualHeight, summary=price.PriceSummaryPanel.ActualHeight, actions=price.ActionsPanel.ActualHeight, buttonY=price.SearchButton.TranslatePoint(new Point(),price).Y, buttonHeight=price.SearchButton.ActualHeight }));
         await CaptureAsync(price, Path.Combine(directory, "price-compact-results.png"));
@@ -593,8 +657,8 @@ internal static class UiDiagnostics
         var rows = price.FilterRows.Where(r => r.Kind == "property" && ids.Contains(r.Id)).ToArray();
         if (!rows.Select(r => r.Id).SequenceEqual(ids))
             throw new InvalidOperationException("Weapon summary does not contain all five properties in order.");
-        if (!Equals(rows[3].Toggle.Content, "Critical Hit Chance: 5.00%") ||
-            !Equals(rows[4].Toggle.Content, "Attacks per Second: " + (fixture == "khanda" ? "1.20" : "1.80")))
+        if (!Equals(rows[3].Toggle.Content, L10n.Get("Price.Property.crit") + ": 5.00%") ||
+            !Equals(rows[4].Toggle.Content, L10n.Get("Price.Property.aps") + ": " + (fixture == "khanda" ? "1.20" : "1.80")))
             throw new InvalidOperationException("Weapon critical chance or speed is incorrectly formatted.");
         foreach (var row in rows)
         {

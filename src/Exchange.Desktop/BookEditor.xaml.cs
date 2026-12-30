@@ -5,7 +5,9 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Exchange.Core;
+using Exchange.Core.Localization;
 using Exchange.Desktop.Capture;
+using Exchange.Desktop.Localization;
 using Exchange.Infrastructure;
 
 namespace Exchange.Desktop;
@@ -41,13 +43,14 @@ public partial class BookEditor : UserControl
             WantCurrency = pair.Want with { GoldPerUnit = Gold(WantGold.Text) };
             var time = DateTimeOffset.Parse(CapturedAt.Text, CultureInfo.InvariantCulture);
             var result = BookTextParser.Parse(BookText.Text, HaveCurrency.Id, WantCurrency.Id, League.Text.Trim(), time, source);
-            if (result.Available.Count == 0 && result.Competing.Count == 0) throw new FormatException("Введите хотя бы один уровень стакана.");
+            if (result.Available.Count == 0 && result.Competing.Count == 0)
+            { Loc.Text(ErrorLabel, () => L10n.Get("Price.EmptyBook")); return; }
             new WorkspaceDocument(1, result.League, [HaveCurrency, WantCurrency], [result]).Validate();
             Result = result;
             ErrorLabel.Text = "";
             Confirmed?.Invoke(this, EventArgs.Empty);
         }
-        catch (Exception ex) { ErrorLabel.Text = ex.Message; }
+        catch (Exception ex) { Loc.Text(ErrorLabel, () => LocalizedError.Message(ex)); }
     }
     private static long? Gold(string text) => string.IsNullOrWhiteSpace(text) ? null : long.Parse(text.Trim());
 
@@ -73,10 +76,11 @@ public partial class BookEditor : UserControl
         BookText.Text = table;
         PreviewButton.Visibility = Visibility.Visible;
         DiagnosticNote.Text = note;
-        ErrorLabel.Text = table.Contains('?') ? "Есть неподтверждённые поля (?). Сверь их со снимком." : "";
+        Loc.Text(ErrorLabel, () => table.Contains('?') ? L10n.Get("Price.UnconfirmedFields") : "");
         PreviewImage.Source = focusedPreview;
         PreviewPane.Visibility = Visibility.Collapsed;
         EditorPane.Visibility = Visibility.Visible;
+        Loc.Content(PreviewButton, () => L10n.Get("Price.Screenshot"));
     }
 
     private void PreviewClick(object sender, RoutedEventArgs e)
@@ -85,7 +89,7 @@ public partial class BookEditor : UserControl
         var show = PreviewPane.Visibility != Visibility.Visible;
         PreviewPane.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         EditorPane.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        PreviewButton.Content = show ? "К полям" : "Снимок";
+        Loc.Content(PreviewButton, () => L10n.Get(show ? "Price.BackToFields" : "Price.Screenshot"));
         if (show) FitPreview();
     }
     private void FitPreview()

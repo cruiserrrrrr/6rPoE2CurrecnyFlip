@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -27,7 +28,7 @@ internal static class RapidCaptureReader
             var profile = new CaptureProfile(bitmap.PixelWidth, bitmap.PixelHeight,
                 Region(result.Layout.Have), Region(result.Layout.Want), Region(result.Layout.Table.Bounds), Manual: false);
             return new(result.Have, result.Want, result.Table,
-                result.Engine + ": " + (result.Warning ?? "валюты и стакан найдены автоматически; числа сверены между проходами."),
+                result.Engine + ": " + (result.Warning ?? L10n.Get("Shell.AutomaticFound")),
                 profile, result.Words, [], []);
         }
         finally { File.Delete(path); }

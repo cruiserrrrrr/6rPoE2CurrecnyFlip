@@ -1,3 +1,5 @@
+using Exchange.Desktop.Localization;
+using Exchange.Core.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -33,17 +35,20 @@ internal sealed class CalibrationView : UserControl
         var view = new Viewbox { Child = canvas, Stretch = Stretch.Uniform };
         Grid.SetRow(view, 1); grid.Children.Add(view);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0) };
-        var reset = new Button { Content = "Выделить заново", Margin = new Thickness(0, 0, 12, 0) };
+        var reset = new Button { Content = L10n.Get("Shell.SelectAgain"), Margin = new Thickness(0, 0, 12, 0) };
         reset.Click += (_, _) => { foreach (var box in boxes) canvas.Children.Remove(box); boxes.Clear(); regions.Clear(); UpdateInstruction(); };
-        var save = new Button { Content = "Применить области", Style = (Style)FindResource("PrimaryButton") };
+        var save = new Button { Content = L10n.Get("Shell.ApplyRegions"), Style = (Style)FindResource("PrimaryButton") };
         save.Click += (_, _) =>
         {
-            if (regions.Count != 3) { instruction.Text = "Нужно выделить все три области."; return; }
+            if (regions.Count != 3) { Loc.Text(instruction, () => L10n.Get("Shell.NeedThreeRegions")); return; }
             Profile = new(image.PixelWidth, image.PixelHeight, regions[0], regions[1], regions[2]);
             Completed?.Invoke(this, EventArgs.Empty);
         };
-        var cancel = new Button { Content = "Отмена", Margin = new Thickness(12, 0, 0, 0) };
+        var cancel = new Button { Content = L10n.Get("Shell.Cancel"), Margin = new Thickness(12, 0, 0, 0) };
         cancel.Click += (_, _) => Completed?.Invoke(this, EventArgs.Empty);
+        Loc.Content(reset, () => L10n.Get("Shell.SelectAgain"));
+        Loc.Content(save, () => L10n.Get("Shell.ApplyRegions"));
+        Loc.Content(cancel, () => L10n.Get("Shell.Cancel"));
         buttons.Children.Add(reset); buttons.Children.Add(save); buttons.Children.Add(cancel);
         Grid.SetRow(buttons, 2); grid.Children.Add(buttons); Content = grid;
         canvas.MouseLeftButtonDown += StartDrag;
@@ -51,13 +56,13 @@ internal sealed class CalibrationView : UserControl
         canvas.MouseLeftButtonUp += EndDrag;
         UpdateInstruction();
     }
-    private void UpdateInstruction() => instruction.Text = regions.Count switch
+    private void UpdateInstruction() => Loc.Text(instruction, () => regions.Count switch
     {
-        0 => "1/3. Выдели мышью только название валюты I Have (что отдаёшь).",
-        1 => "2/3. Выдели только название валюты I Want (что получаешь).",
-        2 => "3/3. Выдели весь Alt-стакан: Available + Competing, заголовки и обе колонки.",
-        _ => "Области готовы. Применить — и распознать этот же снимок."
-    };
+        0 => L10n.Get("Shell.SelectHave"),
+        1 => L10n.Get("Shell.SelectWant"),
+        2 => L10n.Get("Shell.SelectBook"),
+        _ => L10n.Get("Shell.RegionsReady")
+    });
     private Point Position(MouseEventArgs e)
     {
         var p = e.GetPosition(canvas);

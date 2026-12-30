@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using Exchange.Core;
 
 namespace Exchange.Infrastructure;
@@ -7,7 +8,10 @@ public sealed record ScanPair(Currency Have, Currency Want)
     public string Key => ScanPlanner.PairKey(Have.Id, Want.Id);
 }
 public sealed record ScanCandidate(string Id, IReadOnlyList<Currency> Path, IReadOnlyList<ScanPair> Steps,
-    int CheckedPairs, int TotalPairs, string Reason, double Priority, DateTimeOffset HistoryHour);
+    int CheckedPairs, int TotalPairs, LocalizedMessage ReasonMessage, double Priority, DateTimeOffset HistoryHour)
+{
+    public string Reason => ReasonMessage.Text;
+}
 public sealed record ScanPlan(IReadOnlyList<ScanCandidate> Candidates, int ActiveMarkets, int UnmappedMarkets);
 
 /// <summary>Historical leads, not executable routes. No historical prices enter RouteSearch.</summary>
@@ -58,8 +62,8 @@ public static class ScanPlanner
             // Prefer a familiar payment currency on the right side of the game's exchange.
             var have = PaymentPriority(edge.A) >= PaymentPriority(edge.B) ? edge.A : edge.B;
             var want = have == edge.A ? edge.B : edge.A;
-            var reason = $"За час: {edge.VolumeA:N0} {edge.A.Name} / {edge.VolumeB:N0} {edge.B.Name}. " +
-                $"Разброс курса: {(Math.Exp(Math.Min(edge.Dispersion, 7)) - 1) * 100:F1}%. Активна {edge.Hours} из {pages.Length} ч.";
+            var reason = new LocalizedMessage("Engine.HourlyLead", edge.VolumeA, edge.A.Name, edge.VolumeB, edge.B.Name,
+                (Math.Exp(Math.Min(edge.Dispersion, 7)) - 1) * 100, edge.Hours, pages.Length);
             candidates.Add(new("pair:" + edge.Key, [have, want, have], [new(have, want)], 0, 1, reason,
                 edge.Liquidity * (1 + Math.Min(edge.Dispersion, Math.Log(2))) * (1 + .15 * edge.Hours), latest.Hour));
         }
@@ -105,8 +109,7 @@ public static class ScanPlanner
             if (covered == 0 && discrepancy < Math.Log(1.02)) return;
             var signal = Math.Min(discrepancy / Math.Log(1.25), 1);
             var score = historical.Min(e => e.Liquidity) * (1 + signal) * (1 + 2d * covered) / missing.Length;
-            var reason = $"Цепочка из {pairs.Length} обменов: проверено {covered}, осталось {missing.Length}. " +
-                (completeReference ? "Средние курсы за час расходятся между рынками; нужна проверка стаканов." : "Осталось проверить замыкающую пару.");
+            var reason = new LocalizedMessage(completeReference ? "Engine.CycleLead" : "Engine.ClosingLead", pairs.Length, covered, missing.Length);
             var key = string.Join('|', pairs.Select(p => p.Key).Order(StringComparer.Ordinal));
             candidates.Add(new("cycle:" + key, path.Select(id => names[id]).Append(names[path[0]]).ToArray(), missing,
                 covered, pairs.Length, reason, score, latest.Hour));

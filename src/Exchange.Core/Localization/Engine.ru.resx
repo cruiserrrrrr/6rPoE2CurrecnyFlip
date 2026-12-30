@@ -1,0 +1,393 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Engine.AggregateConflict" xml:space="preserve">
+    <value>Противоречивые знаки суммарной строки.</value>
+  </data>
+  <data name="Engine.AggregateDisagreement" xml:space="preserve">
+    <value>Распознавание значка агрегированной строки расходится. Проверь снимок.</value>
+  </data>
+  <data name="Engine.AggregateLiquidity" xml:space="preserve">
+    <value>Суммарные хвосты &lt; / &gt; и неизвестные объёмы не используются как доступная ликвидность.</value>
+  </data>
+  <data name="Engine.AggregateUnconfirmed" xml:space="preserve">
+    <value>Не подтверждён знак суммарной строки.</value>
+  </data>
+  <data name="Engine.AverageDamageHint" xml:space="preserve">
+    <value>Среднее минимального и максимального урона</value>
+  </data>
+  <data name="Engine.BackupExists" xml:space="preserve">
+    <value>Резервная папка обновления уже существует.</value>
+  </data>
+  <data name="Engine.BookHeaders" xml:space="preserve">
+    <value>Нужны оба заголовка таблицы.</value>
+  </data>
+  <data name="Engine.BookLineInvalid" xml:space="preserve">
+    <value>Не распознана строка «{0}». Формат: курс : курс пробел Stock. Например: 28.1 : 1 1 200. Неоднозначные цифры нужно сверить со снимком.</value>
+  </data>
+  <data name="Engine.BooksExcluded" xml:space="preserve">
+    <value>Исключено стаканов: {0}. Проверь включённые ограничения свежести/валют, время снимков и подтверждение данных.</value>
+  </data>
+  <data name="Engine.BothSidesRequired" xml:space="preserve">
+    <value>Нужны обе стороны стакана.</value>
+  </data>
+  <data name="Engine.BudgetNeeded" xml:space="preserve">
+    <value>Нужен бюджет от {0} {1}; выбран бюджет {2}.</value>
+  </data>
+  <data name="Engine.BudgetSampled" xml:space="preserve">
+    <value>При включённом большом бюджете объём подбирается выборочно; показан лучший из проверенных размеров.</value>
+  </data>
+  <data name="Engine.CaptureGap" xml:space="preserve">
+    <value>Часть связок исключена ограничением разрыва времени снимков.</value>
+  </data>
+  <data name="Engine.CatalogRequired" xml:space="preserve">
+    <value>Нужны каталог валют и снимки.</value>
+  </data>
+  <data name="Engine.CatalogSize" xml:space="preserve">
+    <value>Некорректный размер каталога валют.</value>
+  </data>
+  <data name="Engine.ClipboardNotItem" xml:space="preserve">
+    <value>Буфер не содержит текст предмета PoE2.</value>
+  </data>
+  <data name="Engine.ClosingLead" xml:space="preserve">
+    <value>Цепочка из {0} обменов: проверено {1}, осталось {2}. Осталось проверить замыкающую пару.</value>
+  </data>
+  <data name="Engine.CopiedNotItem" xml:space="preserve">
+    <value>Скопирован не предмет PoE2. Наведи курсор на предмет в английском клиенте игры и нажми Ctrl+D.</value>
+  </data>
+  <data name="Engine.CopyFocusLost" xml:space="preserve">
+    <value>Копирование отменено: игра потеряла фокус. Повтори Ctrl+D в игре.</value>
+  </data>
+  <data name="Engine.CurrenciesSame" xml:space="preserve">
+    <value>I Have и I Want должны быть разными валютами. Сверь обе стороны со снимком.</value>
+  </data>
+  <data name="Engine.CurrencyIds" xml:space="preserve">
+    <value>ID валют должны быть уникальными и непустыми.</value>
+  </data>
+  <data name="Engine.CurrencyInvalid" xml:space="preserve">
+    <value>Некорректное название валюты или тариф золота.</value>
+  </data>
+  <data name="Engine.CurrencyUnconfirmed" xml:space="preserve">
+    <value>Не подтверждено название валюты. Прочитанный стакан сохранён.</value>
+  </data>
+  <data name="Engine.CycleLead" xml:space="preserve">
+    <value>Цепочка из {0} обменов: проверено {1}, осталось {2}. Средние курсы за час расходятся между рынками; нужна проверка стаканов.</value>
+  </data>
+  <data name="Engine.DownloadAddressInvalid" xml:space="preserve">
+    <value>Неожиданный адрес скачивания GitHub.</value>
+  </data>
+  <data name="Engine.DownloadDigestMismatch" xml:space="preserve">
+    <value>Контрольная сумма загрузки не совпала.</value>
+  </data>
+  <data name="Engine.DownloadIncomplete" xml:space="preserve">
+    <value>Обновление скачано не полностью.</value>
+  </data>
+  <data name="Engine.DownloadSizeMismatch" xml:space="preserve">
+    <value>Размер загрузки отличается от релиза.</value>
+  </data>
+  <data name="Engine.EstimateConverted" xml:space="preserve">
+    <value>Пересчитано по свежим снимкам / часовой истории</value>
+  </data>
+  <data name="Engine.EstimateRateMissing" xml:space="preserve">
+    <value>Нет свежего курса в {0} · исходные валюты</value>
+  </data>
+  <data name="Engine.FieldUnconfirmed" xml:space="preserve">
+    <value>Осталось неподтверждённое поле: «{0}». Замени ? значением со снимка.</value>
+  </data>
+  <data name="Engine.FieldsKept" xml:space="preserve">
+    <value> Прочитанные поля сохранены; замени ? по снимку перед подтверждением.</value>
+  </data>
+  <data name="Engine.GitHubLimited" xml:space="preserve">
+    <value>GitHub временно ограничил загрузку. Попробуй позже или скачай ZIP со страницы версий.</value>
+  </data>
+  <data name="Engine.GitHubTooLarge" xml:space="preserve">
+    <value>Слишком большой ответ GitHub.</value>
+  </data>
+  <data name="Engine.GoldNeeded" xml:space="preserve">
+    <value>Нужен расход золота {0:N0}; включён лимит {1:N0}.</value>
+  </data>
+  <data name="Engine.GoldRateNeeded" xml:space="preserve">
+    <value>Для ограничения золота укажи тариф: {0}.</value>
+  </data>
+  <data name="Engine.HaveRequired" xml:space="preserve">
+    <value>Не указана валюта I Have. Введи её английское название с игрового окна, например Divine Orb, или ID: divine. Стакан сохранён в форме.</value>
+  </data>
+  <data name="Engine.HistoryHourInvalid" xml:space="preserve">
+    <value>Можно запросить только завершённый час по UTC.</value>
+  </data>
+  <data name="Engine.HistoryRateLimited" xml:space="preserve">
+    <value>GGG просит подождать</value>
+  </data>
+  <data name="Engine.HistoryResponseInvalid" xml:space="preserve">
+    <value>Некорректный ответ истории GGG.</value>
+  </data>
+  <data name="Engine.HistoryTooLarge" xml:space="preserve">
+    <value>Слишком большой ответ истории GGG.</value>
+  </data>
+  <data name="Engine.HistoryUnavailable" xml:space="preserve">
+    <value>История GGG временно недоступна</value>
+  </data>
+  <data name="Engine.HourlyLead" xml:space="preserve">
+    <value>За час: {0:N0} {1} / {2:N0} {3}. Разброс курса: {4:F1}%. Активна {5} из {6} ч.</value>
+  </data>
+  <data name="Engine.HoverItem" xml:space="preserve">
+    <value>Наведи курсор на предмет в Path of Exile 2 и нажми Ctrl+D.</value>
+  </data>
+  <data name="Engine.InsufficientVolume" xml:space="preserve">
+    <value>Недостаточно объёма для целого обмена.</value>
+  </data>
+  <data name="Engine.InsufficientWholeUnit" xml:space="preserve">
+    <value>Для части связок не хватает доступного объёма хотя бы на одну целую единицу результата.</value>
+  </data>
+  <data name="Engine.ItemNameUnknown" xml:space="preserve">
+    <value>Не удалось определить название предмета.</value>
+  </data>
+  <data name="Engine.ItemNotCopied" xml:space="preserve">
+    <value>Предмет не скопирован. Наведи курсор на сам предмет и нажми Ctrl+D. Старый текст буфера не используется.</value>
+  </data>
+  <data name="Engine.ItemNotFound" xml:space="preserve">
+    <value>Не найден предмет. Наведи курсор на предмет в английском клиенте PoE2 и повтори Ctrl+D.</value>
+  </data>
+  <data name="Engine.LeagueRequired" xml:space="preserve">
+    <value>Укажи лигу.</value>
+  </data>
+  <data name="Engine.LimitsInvalid" xml:space="preserve">
+    <value>Некорректные ограничения: бюджет 1–1 000 000 000 в выбранной валюте, длина маршрута 2–5.</value>
+  </data>
+  <data name="Engine.ManifestEmpty" xml:space="preserve">
+    <value>Пустой манифест.</value>
+  </data>
+  <data name="Engine.ManifestEntryInvalid" xml:space="preserve">
+    <value>Некорректная запись манифеста.</value>
+  </data>
+  <data name="Engine.ManifestInvalid" xml:space="preserve">
+    <value>Некорректный манифест 6rFlip.</value>
+  </data>
+  <data name="Engine.ManifestMismatch" xml:space="preserve">
+    <value>Состав ZIP не совпал с манифестом.</value>
+  </data>
+  <data name="Engine.ManifestTooLarge" xml:space="preserve">
+    <value>Слишком большой манифест.</value>
+  </data>
+  <data name="Engine.MixedDemo" xml:space="preserve">
+    <value>Учебные и реальные снимки нельзя смешивать.</value>
+  </data>
+  <data name="Engine.MultiValueHint" xml:space="preserve">
+    <value>По наличию мода: несколько числовых значений</value>
+  </data>
+  <data name="Engine.NoCycle" xml:space="preserve">
+    <value>Нет замкнутой связки для выбранного типа/исполнения. Нужны данные для каждого обмена и возврата в начальную валюту.</value>
+  </data>
+  <data name="Engine.OcrNoConsensus" xml:space="preserve">
+    <value>Нет согласованного чтения {0} в строке {1}. Проверь снимок.</value>
+  </data>
+  <data name="Engine.OcrNoResponse" xml:space="preserve">
+    <value>Модуль OCR завершился без ответа.</value>
+  </data>
+  <data name="Engine.OcrResponseId" xml:space="preserve">
+    <value>Неверный номер ответа OCR.</value>
+  </data>
+  <data name="Engine.OcrRowLost" xml:space="preserve">
+    <value>Сверка OCR потеряла строку. Проверь снимок.</value>
+  </data>
+  <data name="Engine.OcrRowsMissing" xml:space="preserve">
+    <value>Не найдены строки для сверки OCR.</value>
+  </data>
+  <data name="Engine.OcrStartFailed" xml:space="preserve">
+    <value>Не запустился модуль OCR.</value>
+  </data>
+  <data name="Engine.OriginalRatioInvalid" xml:space="preserve">
+    <value>Некорректные исходные значения курса.</value>
+  </data>
+  <data name="Engine.PassiveLimit" xml:space="preserve">
+    <value>Часть связок исключена ограничением количества заявок с ожиданием.</value>
+  </data>
+  <data name="Engine.PassiveProfit" xml:space="preserve">
+    <value>Свои заявки: прибыль при исполнении, время ожидания не прогнозируется.</value>
+  </data>
+  <data name="Engine.ProfitLimit" xml:space="preserve">
+    <value>Часть связок не проходит включённое ограничение прибыли.</value>
+  </data>
+  <data name="Engine.RangeInvalid" xml:space="preserve">
+    <value>Проверь диапазон: минимум не должен превышать максимум.</value>
+  </data>
+  <data name="Engine.RangeRequired" xml:space="preserve">
+    <value>Укажи минимум или максимум включённого свойства.</value>
+  </data>
+  <data name="Engine.RarityUnknown" xml:space="preserve">
+    <value>Неизвестная редкость предмета: {0}</value>
+  </data>
+  <data name="Engine.RatioAmbiguous" xml:space="preserve">
+    <value>Неоднозначный курс «{0}». Нужен вид «28.1 : 1»; цифры автоматически не меняются.</value>
+  </data>
+  <data name="Engine.RatioField" xml:space="preserve">
+    <value>курса</value>
+  </data>
+  <data name="Engine.RatioInvalid" xml:space="preserve">
+    <value>Некорректный курс, объём или погрешность.</value>
+  </data>
+  <data name="Engine.RatioPositive" xml:space="preserve">
+    <value>Курс должен быть положительным.</value>
+  </data>
+  <data name="Engine.RatioPrecision" xml:space="preserve">
+    <value>Недостаточная точность курса; укажи бо́льшие целые количества.</value>
+  </data>
+  <data name="Engine.RatioRowMissing" xml:space="preserve">
+    <value>В {0} потеряна строка курса. Повтори снимок.</value>
+  </data>
+  <data name="Engine.RatiosMissing" xml:space="preserve">
+    <value>В {0} прочитан Stock, но потеряны курсы.</value>
+  </data>
+  <data name="Engine.RestoreFailed" xml:space="preserve">
+    <value>Не удалось полностью восстановить программу. Резервные файлы: {0}</value>
+  </data>
+  <data name="Engine.SearchPartial" xml:space="preserve">
+    <value>Поиск частичный: достигнут вычислительный лимит. Уже найденные связки показаны; сузь тип маршрута для продолжения.</value>
+  </data>
+  <data name="Engine.SeparatorRepaired" xml:space="preserve">
+    <value>Восстановлен разделитель: {0} → {1}</value>
+  </data>
+  <data name="Engine.SizingPartial" xml:space="preserve">
+    <value>Для части связок подбор минимального объёма остановлен по вычислительному лимиту; результат поиска неполный.</value>
+  </data>
+  <data name="Engine.SnapshotDepth" xml:space="preserve">
+    <value>Некорректная достоверность или глубина стакана.</value>
+  </data>
+  <data name="Engine.SnapshotIds" xml:space="preserve">
+    <value>ID снимков должны быть уникальными.</value>
+  </data>
+  <data name="Engine.SnapshotInvalid" xml:space="preserve">
+    <value>Некорректные ID, лига или валюты снимка.</value>
+  </data>
+  <data name="Engine.StartCurrencyMissing" xml:space="preserve">
+    <value>Выбранной валюты нет в загруженных стаканах.</value>
+  </data>
+  <data name="Engine.StockAlignment" xml:space="preserve">
+    <value>Не удалось однозначно связать курс «{0}» с колонкой Stock. Повтори снимок или исправь строку вручную.</value>
+  </data>
+  <data name="Engine.StockUnrecognized" xml:space="preserve">
+    <value>Не распознан Stock: «{0}».</value>
+  </data>
+  <data name="Engine.TooManyMods" xml:space="preserve">
+    <value>Оставь не больше 32 модов за один поиск.</value>
+  </data>
+  <data name="Engine.TooManySnapshots" xml:space="preserve">
+    <value>Слишком много снимков в одной рабочей области.</value>
+  </data>
+  <data name="Engine.TradeAlternatives" xml:space="preserve">
+    <value>Слишком много вариантов мода.</value>
+  </data>
+  <data name="Engine.TradeBaseMissing" xml:space="preserve">
+    <value>База не найдена в каталоге трейда: {0}</value>
+  </data>
+  <data name="Engine.TradeCatalogIncomplete" xml:space="preserve">
+    <value>Каталог трейда неполный.</value>
+  </data>
+  <data name="Engine.TradeFilterMissing" xml:space="preserve">
+    <value>Фильтр отсутствует в текущем трейде: {0}</value>
+  </data>
+  <data name="Engine.TradeLeague" xml:space="preserve">
+    <value>Выбери доступную лигу трейда.</value>
+  </data>
+  <data name="Engine.TradeListingsInvalid" xml:space="preserve">
+    <value>Трейд вернул некорректные идентификаторы лотов.</value>
+  </data>
+  <data name="Engine.TradeLoginRequired" xml:space="preserve">
+    <value>Трейд требует проверку или вход. Открой официальный сайт; автоматический обход проверки не выполняется.</value>
+  </data>
+  <data name="Engine.TradeModUnknown" xml:space="preserve">
+    <value>Неизвестный мод трейда.</value>
+  </data>
+  <data name="Engine.TradeNameMissing" xml:space="preserve">
+    <value>Название не найдено у этой базы. Для редких предметов используй базу, а не случайное имя.</value>
+  </data>
+  <data name="Engine.TradeOptionUnknown" xml:space="preserve">
+    <value>Неизвестный вариант мода.</value>
+  </data>
+  <data name="Engine.TradeRateLimited" xml:space="preserve">
+    <value>Трейд ограничил запросы. Следующая попытка в {0:HH:mm:ss}.</value>
+  </data>
+  <data name="Engine.TradeResponseTooLarge" xml:space="preserve">
+    <value>Слишком большой ответ трейда.</value>
+  </data>
+  <data name="Engine.TradeSearchError" xml:space="preserve">
+    <value>Поиск трейда: {0}</value>
+  </data>
+  <data name="Engine.TradeSearchInvalid" xml:space="preserve">
+    <value>Трейд вернул некорректный поиск.</value>
+  </data>
+  <data name="Engine.TradeStatInvalid" xml:space="preserve">
+    <value>Некорректный ID мода трейда: {0}</value>
+  </data>
+  <data name="Engine.TradeValueUnavailable" xml:space="preserve">
+    <value>Недоступное значение фильтра: {0}</value>
+  </data>
+  <data name="Engine.TradeVerificationPage" xml:space="preserve">
+    <value>Трейд вернул страницу проверки вместо данных. Открой поиск в браузере.</value>
+  </data>
+  <data name="Engine.UnknownGold" xml:space="preserve">
+    <value>Для части валют тариф золота неизвестен. Это не скрывает связки, пока ограничение золота выключено.</value>
+  </data>
+  <data name="Engine.UpdateDigestMissing" xml:space="preserve">
+    <value>GitHub не передал контрольную сумму новой версии.</value>
+  </data>
+  <data name="Engine.UpdateFileDamaged" xml:space="preserve">
+    <value>Повреждён файл обновления: {0}</value>
+  </data>
+  <data name="Engine.UpdateManifestMissing" xml:space="preserve">
+    <value>В ZIP нет манифеста обновления. Выбери Windows-пакет 6rFlip новой версии, а не Source code.</value>
+  </data>
+  <data name="Engine.UpdateNotFound" xml:space="preserve">
+    <value>Не удалось найти обновление. Попробуй позже или открой страницу версий.</value>
+  </data>
+  <data name="Engine.UpdatePathEscape" xml:space="preserve">
+    <value>Путь выходит из папки приложения.</value>
+  </data>
+  <data name="Engine.UpdatePathInvalid" xml:space="preserve">
+    <value>Недопустимый путь в обновлении: {0}</value>
+  </data>
+  <data name="Engine.UpdateSizeInvalid" xml:space="preserve">
+    <value>Некорректный размер обновления.</value>
+  </data>
+  <data name="Engine.UpdateStagingExists" xml:space="preserve">
+    <value>Папка подготовки обновления уже существует.</value>
+  </data>
+  <data name="Engine.UpdateSymlink" xml:space="preserve">
+    <value>Обновление через символическую ссылку не поддерживается.</value>
+  </data>
+  <data name="Engine.UpdateTooLarge" xml:space="preserve">
+    <value>Слишком большой пакет обновления.</value>
+  </data>
+  <data name="Engine.UpdateVersionInvalid" xml:space="preserve">
+    <value>Некорректная версия обновления.</value>
+  </data>
+  <data name="Engine.UpdateVersionMismatch" xml:space="preserve">
+    <value>ZIP не соответствует выбранной новой версии.</value>
+  </data>
+  <data name="Engine.UpdateZipDigest" xml:space="preserve">
+    <value>Контрольная сумма ZIP не совпала. Обновление не установлено.</value>
+  </data>
+  <data name="Engine.UpdateZipDuplicate" xml:space="preserve">
+    <value>Повторяющийся путь или ссылка в ZIP.</value>
+  </data>
+  <data name="Engine.UpdateZipSize" xml:space="preserve">
+    <value>Некорректный размер ZIP обновления.</value>
+  </data>
+  <data name="Engine.WantRequired" xml:space="preserve">
+    <value>Не указана валюта I Want. Введи её английское название с игрового окна, например Chaos Orb, или ID: chaos. Стакан сохранён в форме.</value>
+  </data>
+  <data name="Engine.WorkspaceEmpty" xml:space="preserve">
+    <value>Пустая рабочая область.</value>
+  </data>
+  <data name="Engine.WorkspaceSchema" xml:space="preserve">
+    <value>Неподдерживаемый формат рабочей области.</value>
+  </data>
+  <data name="Engine.WorkspaceTooLarge" xml:space="preserve">
+    <value>Рабочая область превышает 20 МБ.</value>
+  </data>
+</root>

@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -36,9 +37,9 @@ public sealed class GitHubUpdates(HttpClient http)
                 if (asset.GetProperty("name").GetString() != name || asset.GetProperty("state").GetString() != "uploaded") continue;
                 var digest = asset.TryGetProperty("digest", out var d) ? d.GetString() : null;
                 if (digest is null || !System.Text.RegularExpressions.Regex.IsMatch(digest, "^sha256:[0-9a-fA-F]{64}$"))
-                    throw new InvalidDataException("GitHub не передал контрольную сумму новой версии.");
+                    throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.UpdateDigestMissing");
                 var size = asset.GetProperty("size").GetInt64();
-                if (size is <= 0 or > UpdatePackage.MaximumArchiveBytes) throw new InvalidDataException("Некорректный размер обновления.");
+                if (size is <= 0 or > UpdatePackage.MaximumArchiveBytes) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.UpdateSizeInvalid");
                 newest = new(version, asset.GetProperty("id").GetInt64(), size, digest[7..]);
             }
         }
@@ -58,7 +59,7 @@ public sealed class GitHubUpdates(HttpClient http)
                 if (redirects >= 3 || location is null || !location.IsAbsoluteUri || location.Scheme != "https" ||
                     location.UserInfo.Length != 0 || !location.IsDefaultPort ||
                     !(location.Host == "release-assets.githubusercontent.com" || location.Host == "objects.githubusercontent.com" || location.Host == "github.com"))
-                    throw new InvalidDataException("Неожиданный адрес скачивания GitHub.");
+                    throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.DownloadAddressInvalid");
                 response.Dispose();
                 using var redirected = new HttpRequestMessage(HttpMethod.Get, location);
                 response = await http.SendAsync(redirected, HttpCompletionOption.ResponseHeadersRead, token);
@@ -73,14 +74,14 @@ public sealed class GitHubUpdates(HttpClient http)
                 while ((count = await input.ReadAsync(buffer, token)) != 0)
                 {
                     total += count;
-                    if (total > update.Size) throw new InvalidDataException("Размер загрузки отличается от релиза.");
+                    if (total > update.Size) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.DownloadSizeMismatch");
                     await output.WriteAsync(buffer.AsMemory(0, count), token);
                     progress?.Report((int)(total * 100 / update.Size));
                 }
-                if (total != update.Size) throw new InvalidDataException("Обновление скачано не полностью.");
+                if (total != update.Size) throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.DownloadIncomplete");
             }
             if (!string.Equals(await UpdatePackage.HashAsync(destination, token), update.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("Контрольная сумма загрузки не совпала.");
+                throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.DownloadDigestMismatch");
         }
         catch { if (File.Exists(destination)) File.Delete(destination); throw; }
         finally { response.Dispose(); }
@@ -98,9 +99,9 @@ public sealed class GitHubUpdates(HttpClient http)
     private static void CheckStatus(HttpResponseMessage response)
     {
         if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
-            throw new HttpRequestException("GitHub временно ограничил загрузку. Попробуй позже или скачай ZIP со страницы версий.");
+            throw LocalizedError.Create(text => new HttpRequestException(text), "Engine.GitHubLimited");
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.NotFound)
-            throw new HttpRequestException("Не удалось найти обновление. Попробуй позже или открой страницу версий.");
+            throw LocalizedError.Create(text => new HttpRequestException(text), "Engine.UpdateNotFound");
         response.EnsureSuccessStatusCode();
     }
 
@@ -112,7 +113,7 @@ public sealed class GitHubUpdates(HttpClient http)
         int count;
         while ((count = await stream.ReadAsync(buffer, token)) != 0)
         {
-            if (result.Length + count > maximum) { result.Dispose(); throw new InvalidDataException("Слишком большой ответ GitHub."); }
+            if (result.Length + count > maximum) { result.Dispose(); throw LocalizedError.Create(text => new InvalidDataException(text), "Engine.GitHubTooLarge"); }
             result.Write(buffer, 0, count);
         }
         result.Position = 0;

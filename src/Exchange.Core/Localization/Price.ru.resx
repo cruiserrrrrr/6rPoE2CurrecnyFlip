@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Price.Title" xml:space="preserve"><value>6rFlip · Цена предмета</value></data>
+  <data name="Price.Drag" xml:space="preserve"><value>Переместить прайсчек</value></data>
+  <data name="Price.Settings" xml:space="preserve"><value>Общие настройки</value></data>
+  <data name="Price.ReturnGame" xml:space="preserve"><value>Вернуться в игру · Esc</value></data>
+  <data name="Price.Hide" xml:space="preserve"><value>Скрыть прайсчек</value></data>
+  <data name="Price.HoverItem" xml:space="preserve"><value>Наведи курсор на предмет</value></data>
+  <data name="Price.PressHotkey" xml:space="preserve"><value>Нажми Ctrl+D в игре</value></data>
+  <data name="Price.Min" xml:space="preserve"><value>От</value></data>
+  <data name="Price.Max" xml:space="preserve"><value>До</value></data>
+  <data name="Price.PriceColumn" xml:space="preserve"><value>Цена</value></data>
+  <data name="Price.AccountColumn" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="Price.AgeColumn" xml:space="preserve"><value>Когда</value></data>
+  <data name="Price.Listings" xml:space="preserve"><value>Объявления трейда</value></data>
+  <data name="Price.ShowItem" xml:space="preserve"><value>Показать предмет</value></data>
+  <data name="Price.BaseProfile" xml:space="preserve"><value>По базе</value></data>
+  <data name="Price.ValueProfile" xml:space="preserve"><value>От значения</value></data>
+  <data name="Price.ValueProfileHint" xml:space="preserve"><value>Нижняя граница — значение мода на предмете</value></data>
+  <data name="Price.RangeProfileHint" xml:space="preserve"><value>Уменьшить нижнюю границу выбранных модов на 10% от значения на предмете</value></data>
+  <data name="Price.HotkeyHint" xml:space="preserve"><value>Ctrl+D над предметом в игре</value></data>
+  <data name="Price.RefreshSearch" xml:space="preserve"><value>Обновить поиск</value></data>
+  <data name="Price.Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Price.OpenTrade" xml:space="preserve"><value>Открыть трейд</value></data>
+  <data name="Price.ItemPrice" xml:space="preserve"><value>Цена предмета</value></data>
+  <data name="Price.PreviousPseudo" xml:space="preserve"><value>Предыдущие псевдомоды</value></data>
+  <data name="Price.NextPseudo" xml:space="preserve"><value>Следующие псевдомоды</value></data>
+  <data name="Price.PseudoPage" xml:space="preserve"><value>Псевдомоды · {0}/{1}</value></data>
+  <data name="Price.UnknownMods" xml:space="preserve"><value>Не распознано модов: {0}</value></data>
+  <data name="Price.FiltersChanged" xml:space="preserve"><value>Фильтры изменены · обновляю поиск…</value></data>
+  <data name="Price.CopyFirst" xml:space="preserve"><value>Сначала скопируй предмет в игре.</value></data>
+  <data name="Price.Searching" xml:space="preserve"><value>Ищу объявления…</value></data>
+  <data name="Price.ResultStatus" xml:space="preserve"><value>Показано {0} из {1} · {2:HH:mm:ss}</value></data>
+  <data name="Price.ExcludedMods" xml:space="preserve"><value> · без {0} модов, требующих проверки</value></data>
+  <data name="Price.NoListings" xml:space="preserve"><value>Нет объявлений</value></data>
+  <data name="Price.NoEstimateRate" xml:space="preserve"><value>Нет курса для оценки</value></data>
+  <data name="Price.FromPrice" xml:space="preserve"><value>от </value></data>
+  <data name="Price.Sellers" xml:space="preserve"><value> · продавцов: {0}</value></data>
+  <data name="Price.WidenSearch" xml:space="preserve"><value>Отключи часть модов или расширь диапазон</value></data>
+  <data name="Price.EstimateMethod" xml:space="preserve"><value>Медиана нижней выборки · цены объявлений</value></data>
+  <data name="Price.FewListings" xml:space="preserve"><value>Мало объявлений для оценки</value></data>
+  <data name="Price.AgeNow" xml:space="preserve"><value>сейчас</value></data>
+  <data name="Price.AgeMinutes" xml:space="preserve"><value>{0} мин</value></data>
+  <data name="Price.AgeHours" xml:space="preserve"><value>{0} ч</value></data>
+  <data name="Price.AgeDays" xml:space="preserve"><value>{0} д</value></data>
+  <data name="Price.ModNotFound" xml:space="preserve"><value>Мод пока не найден в каталоге трейда</value></data>
+  <data name="Price.OrdinaryNotFound" xml:space="preserve"><value>Обычный вариант мода пока не найден в каталоге трейда</value></data>
+  <data name="Price.OrdinaryMod" xml:space="preserve"><value>Обычный мод · без ограничения fractured</value></data>
+  <data name="Price.MinimumLabel" xml:space="preserve"><value>{0} — минимум</value></data>
+  <data name="Price.MaximumLabel" xml:space="preserve"><value>{0} — максимум</value></data>
+  <data name="Price.ModNotFoundError" xml:space="preserve"><value>Мод пока не найден в трейде.</value></data>
+  <data name="Price.CheckNumbers" xml:space="preserve"><value>Проверь числовые значения включённых фильтров.</value></data>
+  <data name="Price.AvailabilityInstant" xml:space="preserve"><value>Мгновенный выкуп</value></data>
+  <data name="Price.AvailabilityAvailable" xml:space="preserve"><value>Все доступные</value></data>
+  <data name="Price.AvailabilityOnline" xml:space="preserve"><value>Онлайн</value></data>
+  <data name="Price.AvailabilityAny" xml:space="preserve"><value>Любой статус</value></data>
+  <data name="Price.SelectionImportant" xml:space="preserve"><value>Важные</value></data>
+  <data name="Price.SelectionAll" xml:space="preserve"><value>Все</value></data>
+  <data name="Price.SelectionManual" xml:space="preserve"><value>Вручную</value></data>
+  <data name="Price.InvalidAvailability" xml:space="preserve"><value>Недоступный статус лотов.</value></data>
+  <data name="Price.InvalidSelection" xml:space="preserve"><value>Недоступный режим выбора модов.</value></data>
+  <data name="Price.InvalidEstimateCurrency" xml:space="preserve"><value>Недоступная валюта оценки.</value></data>
+  <data name="Price.EditorTitle" xml:space="preserve"><value>Проверь снимок</value></data>
+  <data name="Price.EditorSubtitle" xml:space="preserve"><value>Сверь пару, курсы и объёмы перед расчётом</value></data>
+  <data name="Price.EditorHave" xml:space="preserve"><value>Отдаю · I Have</value></data>
+  <data name="Price.EditorWant" xml:space="preserve"><value>Получаю · I Want</value></data>
+  <data name="Price.CurrencyHint" xml:space="preserve"><value>Английское название из игры или ID</value></data>
+  <data name="Price.RatiosStock" xml:space="preserve"><value>Курсы и объёмы</value></data>
+  <data name="Price.RatiosHint" xml:space="preserve"><value>Курс I Want : I Have, затем Stock. Сохрани знаки &lt; и &gt;.</value></data>
+  <data name="Price.EditorDetails" xml:space="preserve"><value>Лига, время и стоимость золота</value></data>
+  <data name="Price.GoldPerUnit" xml:space="preserve"><value>Золото за получение одной единицы</value></data>
+  <data name="Price.League" xml:space="preserve"><value>Лига</value></data>
+  <data name="Price.CapturedAt" xml:space="preserve"><value>Время снимка · UTC</value></data>
+  <data name="Price.OcrDiagnostics" xml:space="preserve"><value>Диагностика распознавания</value></data>
+  <data name="Price.FullFrame" xml:space="preserve"><value>Полный кадр</value></data>
+  <data name="Price.Zoom" xml:space="preserve"><value>Масштаб снимка</value></data>
+  <data name="Price.Screenshot" xml:space="preserve"><value>Снимок</value></data>
+  <data name="Price.BackToFields" xml:space="preserve"><value>К полям</value></data>
+  <data name="Price.ConfirmPair" xml:space="preserve"><value>Подтвердить пару</value></data>
+  <data name="Price.EmptyBook" xml:space="preserve"><value>Введите хотя бы один уровень стакана.</value></data>
+  <data name="Price.UnconfirmedFields" xml:space="preserve"><value>Есть неподтверждённые поля (?). Сверь их со снимком.</value></data>
+  <data name="Price.Property.ilvl" xml:space="preserve"><value>Уровень предмета</value></data>
+  <data name="Price.Property.quality" xml:space="preserve"><value>Качество</value></data>
+  <data name="Price.Property.ar" xml:space="preserve"><value>Броня</value></data>
+  <data name="Price.Property.ev" xml:space="preserve"><value>Уклонение</value></data>
+  <data name="Price.Property.es" xml:space="preserve"><value>Энергетический щит</value></data>
+  <data name="Price.Property.spirit" xml:space="preserve"><value>Дух</value></data>
+  <data name="Price.Property.block" xml:space="preserve"><value>Шанс блока</value></data>
+  <data name="Price.Property.crit" xml:space="preserve"><value>Шанс критического удара</value></data>
+  <data name="Price.Property.aps" xml:space="preserve"><value>Атак в секунду</value></data>
+  <data name="Price.Property.gem_level" xml:space="preserve"><value>Уровень камня</value></data>
+  <data name="Price.Property.map_tier" xml:space="preserve"><value>Уровень путевого камня</value></data>
+  <data name="Price.Property.area_level" xml:space="preserve"><value>Уровень области</value></data>
+  <data name="Price.Property.total_augment_sockets" xml:space="preserve"><value>Сокеты рун</value></data>
+  <data name="Price.Property.lvl" xml:space="preserve"><value>Требуемый уровень</value></data>
+  <data name="Price.Property.dps" xml:space="preserve"><value>DPS</value></data>
+  <data name="Price.Property.pdps" xml:space="preserve"><value>Физический DPS</value></data>
+  <data name="Price.Property.edps" xml:space="preserve"><value>Стихийный DPS</value></data>
+</root>

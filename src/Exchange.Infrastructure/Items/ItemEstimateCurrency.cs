@@ -1,3 +1,4 @@
+using Exchange.Core.Localization;
 using Exchange.Core;
 
 namespace Exchange.Infrastructure.Items;
@@ -35,11 +36,11 @@ public static class ItemEstimateCurrency
             }
             catch (OverflowException) { return Missing(result, target); }
         }
-        return new(TradeQuery.Summarize(converted), usedConversion ? "Пересчитано по свежим снимкам / часовой истории" : null);
+        return new(TradeQuery.Summarize(converted), usedConversion ? L10n.Get("Engine.EstimateConverted") : null);
     }
 
     private static ConvertedEstimate Missing(TradeSearchResult result, string target) =>
-        new(result.Prices, $"Нет свежего курса в {CurrencyAssets.Find(target)?.Name ?? target} · исходные валюты");
+        new(result.Prices, L10n.Get("Engine.EstimateRateMissing", CurrencyAssets.Find(target)?.Name ?? target));
 
     private static string Canonical(string name) => CurrencyAssets.Find(name)?.TradeId is { Length: > 0 } id ? id : name;
 

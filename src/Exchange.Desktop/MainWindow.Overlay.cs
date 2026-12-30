@@ -1,3 +1,5 @@
+using Exchange.Desktop.Localization;
+using Exchange.Core.Localization;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -62,14 +64,14 @@ public partial class MainWindow
         ReviewHost.Content = value;
         value.Confirmed += async (_, _) =>
         {
-            if (captureBusy || updateRestarting) { value.ErrorLabel.Text = "Дождись завершения текущего снимка"; return; }
+            if (captureBusy || updateRestarting) { Loc.Text(value.ErrorLabel, () => L10n.Get("Shell.WaitForCapture")); return; }
             if (value.Result is not { } book) return;
             value.ConfirmButton.IsEnabled = false;
             try
             {
                 if (await AcceptBookAsync(value, book) && ReferenceEquals(editor, value))
                 {
-                    ReviewTab.Header = "Проверка";
+                    Loc.Set(ReviewTab, HeaderedContentControl.HeaderProperty, () => L10n.Get("Shell.Review"));
                     OverlayTabs.SelectedItem = activeScan is null ? RoutesTab : DiscoveryTab;
                     SetEditor(new BookEditor());
                 }
@@ -84,7 +86,7 @@ public partial class MainWindow
     {
         if (!Exchange.Desktop.Capture.GameWindow.BringToFront())
         {
-            tray?.Notify("Запусти Path of Exile 2. Панель появится поверх игры.");
+            tray?.Notify(L10n.Get("Shell.LaunchGame"));
             return;
         }
         if (settings) SetSettingsOpen(true); else ShowOverlay();
@@ -111,10 +113,10 @@ public partial class MainWindow
         finally { ShowOverlay(); }
     }
 
-    private void SetOverlayStatus(string shortText, string detail)
+    private void SetOverlayStatus(Func<string> shortText, Func<string> detail)
     {
-        CompactStatus.Text = shortText;
-        StatusLabel.Text = detail;
+        Loc.Text(CompactStatus, shortText);
+        Loc.Text(StatusLabel, detail);
     }
 
     private void DragOverlay(object sender, MouseButtonEventArgs e)
@@ -156,8 +158,8 @@ public partial class MainWindow
         Width = value ? 124 : compactWidth;
         OverlayBody.Visibility = StatusBar.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
         ResizeGrip.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
-        CollapseButton.ToolTip = value ? "Развернуть панель" : "Свернуть панель";
-        System.Windows.Automation.AutomationProperties.SetName(CollapseButton, (string)CollapseButton.ToolTip);
+        Loc.Set(CollapseButton, ToolTipProperty, () => L10n.Get(collapsed ? "Shell.ExpandPanel" : "Shell.CollapsePanel"));
+        Loc.Set(CollapseButton, System.Windows.Automation.AutomationProperties.NameProperty, () => L10n.Get(collapsed ? "Shell.ExpandPanel" : "Shell.CollapsePanel"));
         CollapseGlyph.Data = System.Windows.Media.Geometry.Parse(value ? "M 1,6 H 11 M 6,1 V 11" : "M 1,6 H 11");
         void Finish()
         {
@@ -277,7 +279,7 @@ public partial class MainWindow
             SetCollapsed(value.Collapsed);
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
-        { StatusLabel.Text = "Положение панели сброшено: " + ex.Message; }
+        { Loc.Text(StatusLabel, () => L10n.Get("Shell.PositionReset") + LocalizedError.Message(ex)); }
     }
     private void SaveOverlayPreferences()
     {
@@ -292,6 +294,6 @@ public partial class MainWindow
             File.Move(OverlayPath + ".tmp", OverlayPath, true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        { StatusLabel.Text = "Не удалось сохранить положение панели: " + ex.Message; }
+        { Loc.Text(StatusLabel, () => L10n.Get("Shell.PositionSaveFailed") + LocalizedError.Message(ex)); }
     }
 }

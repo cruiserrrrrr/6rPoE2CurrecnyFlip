@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -7,6 +8,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Exchange.Core.Localization;
+using Exchange.Desktop.Localization;
 using Exchange.Infrastructure.Items;
 
 namespace Exchange.Desktop;
@@ -40,12 +43,29 @@ public partial class PriceCheckWindow : Window
     {
         this.fetch = fetch; this.diagnostics = diagnostics;
         InitializeComponent();
+        L10n.LanguageChanged += LanguageChanged;
         SourceInitialized += (_, _) => { overlay = new(this); dismissal = new(this, HidePanel); };
         Loaded += (_, _) => overlay?.KeepOnScreen();
         IsVisibleChanged += (_, _) => { if (!IsVisible) { ItemPreview.IsOpen = false; debounce.Stop(); search?.Cancel(); revision++; } else if (item is not null && result is null) Schedule(); };
-        Closed += (_, _) => { debounce.Stop(); search?.Cancel(); overlay?.Dispose(); dismissal?.Dispose(); };
+        Closed += (_, _) => { L10n.LanguageChanged -= LanguageChanged; debounce.Stop(); search?.Cancel(); overlay?.Dispose(); dismissal?.Dispose(); };
         debounce.Tick += async (_, _) => { debounce.Stop(); await SearchAsync(); };
     }
+
+    private void LanguageChanged(object? sender, EventArgs e)
+    {
+        void Refresh()
+        {
+            // Text bindings update in place. Do not reload the item or schedule a search:
+            // its chosen filters, ranges, profile and fetched results belong to the user.
+            if (Listings.ItemsSource is IEnumerable<ListingRow> rows)
+                foreach (var row in rows) row.RefreshLanguage();
+            RefreshEstimate();
+            FitContents();
+        }
+        if (Dispatcher.CheckAccess()) Refresh(); else Dispatcher.BeginInvoke(Refresh);
+    }
+
+    private void SetStatus(Func<string> message) => Loc.Text(Status, message);
 
     internal void SetLeague(string league)
     { if (selectedLeague == league) return; selectedLeague = league; Schedule(); }
@@ -57,21 +77,22 @@ public partial class PriceCheckWindow : Window
 
     internal void SetInitialSelection(string mode)
     {
-        if (!PriceCheckPreferences.InitialSelectionOptions.Any(o => o.Id == mode)) throw new ArgumentOutOfRangeException(nameof(mode));
+        if (!PriceCheckPreferences.InitialSelectionOptions.Any(o => o.Id == mode)) throw LocalizedError.Create(text => new ArgumentOutOfRangeException(nameof(mode), text), "Price.InvalidSelection");
         initialSelection = mode; // Only the next LoadItem applies this preference.
     }
 
     internal void Present()
     { if (overlay is null) Show(); else overlay.ShowWithoutActivation(); overlay?.KeepOnScreen(); }
 
-    internal void Loading(string message)
+    internal void Loading(string message) => Loading(() => message);
+    internal void Loading(Func<string> message)
     {
         building = true; revision++; search?.Cancel(); debounce.Stop();
         item = null; result = null; RowsHost.Children.Clear(); FilterRows.Clear(); Listings.ItemsSource = null; SetListingsVisible(false);
         HeaderHost.Children.Clear(); HeaderHost.Children.Add(ItemName); HeaderHost.Children.Add(ItemBase); ItemName.Visibility = ItemBase.Visibility = Visibility.Visible;
         ItemPreview.IsOpen = false;
-        ItemName.Text = "Цена предмета"; ItemBase.Text = ""; Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
-        Status.Text = message; SearchButton.IsEnabled = false; building = false;
+        Loc.Text(ItemName, () => L10n.Get("Price.ItemPrice")); ItemBase.Text = ""; Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
+        SetStatus(message); SearchButton.IsEnabled = false; building = false;
     }
 
     internal void LoadItem(ParsedItem value, TradeCatalog data, string? league)
@@ -85,7 +106,7 @@ public partial class PriceCheckWindow : Window
         Header("rarity", CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value.Rarity), value.Rarity, 11);
         var properties = value.Properties.Where(p => data.PropertyKeys.Contains(p.Group + "." + p.Id)).ToArray();
         void Property(ItemProperty property) => Add("property", property.Id, property.Group, PropertyLabel(property), property.Value,
-            selection.Properties.Contains(property.Group + "." + property.Id));
+            selection.Properties.Contains(property.Group + "." + property.Id), localizedLabel: () => PropertyLabel(property));
         foreach (var property in properties.Where(p => WeaponPropertyOrder(p.Id) < 0)) Property(property);
         var weaponProperties = properties.Where(p => WeaponPropertyOrder(p.Id) >= 0).OrderBy(p => WeaponPropertyOrder(p.Id)).ToArray();
         if (weaponProperties.Length > 0)
@@ -100,7 +121,7 @@ public partial class PriceCheckWindow : Window
             var row = Add("stat", "", mod.Family, mod.Text, mod.Matches.FirstOrDefault()?.Value,
                 selection.Modifiers.Contains(index), matches: mod.Matches,
                 ordinaryMatches: mod.Family == "fractured" ? ItemStatContext.Resolve(data.Match(mod.Text, "explicit"), value.ItemClass, value.Properties) : null);
-            row.Toggle.ToolTip = string.Join(" · ", new[] { mod.Family, mod.Affix is { } affix ? $"{(affix == "prefix" ? "P" : "S")}{mod.Tier}" : "" }.Where(t => t.Length > 0));
+            row.SetToolTip(() => string.Join(" · ", new[] { mod.Family, mod.Affix is { } affix ? $"{(affix == "prefix" ? "P" : "S")}{mod.Tier}" : "", row.SelectedMatch?.Hint ?? "" }.Where(t => t.Length > 0)));
         }
         var pseudo = ItemPseudoStats.Calculate(value, data).OrderByDescending(s => selection.Pseudos.Contains(s.Id)).ThenBy(s => s.Id switch
         { "pseudo.pseudo_total_life" => 0, "pseudo.pseudo_total_elemental_resistance" => 1, "pseudo.pseudo_number_of_affix_mods" => 2, _ => 3 }).ToArray();
@@ -119,24 +140,26 @@ public partial class PriceCheckWindow : Window
             var label = new TextBlock { FontSize = 10, Foreground = (Brush)FindResource("TextSecondary"), VerticalAlignment = VerticalAlignment.Center };
             Button PageButton(string text, int direction)
             {
-                var button = new Button { Style = (Style)FindResource("TextButton"), Content = text, FontSize = 12, MinHeight = 22, Padding = new(8, 2, 8, 2), Background = Brushes.Transparent, BorderThickness = new(0), ToolTip = direction < 0 ? "Предыдущие псевдомоды" : "Следующие псевдомоды" };
+                var button = new Button { Style = (Style)FindResource("TextButton"), Content = text, FontSize = 12, MinHeight = 22, Padding = new(8, 2, 8, 2), Background = Brushes.Transparent, BorderThickness = new(0) };
+                Loc.Set(button, ToolTipProperty, () => L10n.Get(direction < 0 ? "Price.PreviousPseudo" : "Price.NextPseudo"));
+                Loc.Set(button, System.Windows.Automation.AutomationProperties.NameProperty, () => L10n.Get(direction < 0 ? "Price.PreviousPseudo" : "Price.NextPseudo"));
                 button.Click += (_, _) => { page = (page + direction + count) % count; RenderPage(); };
                 return button;
             }
             void RenderPage()
             {
                 for (var index = 0; index < pseudoRows.Count; index++) pseudoRows[index].View.Visibility = index / 3 == page ? Visibility.Visible : Visibility.Collapsed;
-                label.Text = $"Псевдомоды · {page + 1}/{count}";
+                Loc.Text(label, () => L10n.Get("Price.PseudoPage", page + 1, count));
                 FitContents();
             }
             pager.Children.Add(PageButton("‹", -1)); pager.Children.Add(label); pager.Children.Add(PageButton("›", 1));
-            RowsHost.Children.Add(pager); label.Text = $"Псевдомоды · 1/{count}";
+            RowsHost.Children.Add(pager); Loc.Text(label, () => L10n.Get("Price.PseudoPage", page + 1, count));
         }
         foreach (var flag in value.Flags.Where(f => data.PropertyKeys.Contains("misc_filters." + f.Key) && (f.Key == "corrupted" || f.Key == "identified" && !f.Value || f.Key != "identified" && f.Value)))
             Add("flag", flag.Key, "misc_filters", (flag.Value ? "" : "Not ") + FlagLabel(flag.Key), null,
                 flag.Key == "corrupted" || flag.Key == "sanctified" && flag.Value, selected: flag.Value ? "true" : "false");
         var unknown = value.Modifiers.Count(m => m.Matches.Count == 0);
-        Status.Text = unknown == 0 ? "" : $"Не распознано модов: {unknown}";
+        SetStatus(() => unknown == 0 ? "" : L10n.Get("Price.UnknownMods", unknown));
         building = false; SearchButton.IsEnabled = true;
         FitContents(); Schedule();
     }
@@ -158,9 +181,9 @@ public partial class PriceCheckWindow : Window
         HeaderHost.Children.Add(row.Toggle);
     }
     private ItemFilterRow Add(string kind, string id, string group, string label, decimal? value, bool enabled,
-        IReadOnlyList<StatMatch>? matches = null, string? selected = null, IReadOnlyList<StatMatch>? ordinaryMatches = null)
+        IReadOnlyList<StatMatch>? matches = null, string? selected = null, IReadOnlyList<StatMatch>? ordinaryMatches = null, Func<string>? localizedLabel = null)
     {
-        var row = new ItemFilterRow(kind, id, group, label, value, enabled, Schedule, matches, selected, ordinaryMatches);
+        var row = new ItemFilterRow(kind, id, group, label, value, enabled, Schedule, matches, selected, ordinaryMatches, localizedLabel);
         FilterRows.Add(row); RowsHost.Children.Add(row.View); return row;
     }
     private void Heading() => RowsHost.Children.Add(new Border { Height = 1, Background = (Brush)FindResource("Hairline"), Margin = new(24, 8, 144, 8) });
@@ -182,15 +205,15 @@ public partial class PriceCheckWindow : Window
         revision++; search?.Cancel(); debounce.Stop(); result = null;
         ItemPreview.IsOpen = false; Listings.ItemsSource = null; SetListingsVisible(false); Estimate.Text = ""; PriceNote.Text = ""; PriceMethod.Visibility = Visibility.Collapsed;
         try { _ = ReadSearch(); }
-        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException) { Status.Text = ex.Message; return; }
-        Status.Text = "Фильтры изменены · обновляю поиск…";
+        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException) { SetStatus(() => LocalizedError.Message(ex)); return; }
+        SetStatus(() => L10n.Get("Price.FiltersChanged"));
         FitContents();
         debounce.Interval = TimeSpan.FromMilliseconds(850);
         if (!diagnostics && IsVisible) debounce.Start();
     }
     internal ItemSearch ReadSearch()
     {
-        if (catalog is null || item is null) throw new InvalidOperationException("Сначала скопируй предмет в игре.");
+        if (catalog is null || item is null) throw LocalizedError.Create(text => new InvalidOperationException(text), "Price.CopyFirst");
         var enabled = FilterRows.Where(r => r.Enabled).ToArray();
         string? Selected(string kind) => enabled.FirstOrDefault(r => r.Kind == kind)?.Selected;
         var stats = enabled.Where(r => r.Kind == "stat").Select(r => r.StatFilter()).ToArray();
@@ -207,26 +230,26 @@ public partial class PriceCheckWindow : Window
         var current = new CancellationTokenSource(); search = current; var version = ++revision;
         try
         {
-            var request = ReadSearch(); Status.Text = "Ищу объявления…";
+            var request = ReadSearch(); SetStatus(() => L10n.Get("Price.Searching"));
             var found = await fetch(request, catalog!, current.Token);
             if (version != revision || current.IsCancellationRequested) return;
             result = found; SetListingsVisible(found.Listings.Count > 0); Listings.ItemsSource = found.Listings.Select(l => new ListingRow(l, item!.Properties.Any(p => p.Id == "aps"))).ToArray();
             MetricHeader.Text = item!.Properties.Any(p => p.Id == "aps") ? "DPS" : "Q%";
             RefreshEstimate();
-            Status.Text = $"Показано {found.Listings.Count} из {found.Total} · {found.RetrievedAt.LocalDateTime:HH:mm:ss}";
             var excluded = FilterRows.Count(r => r.Kind == "stat" && r.Group != "pseudo" && r.Matches.Count == 0 && !r.Enabled);
-            if (excluded > 0) Status.Text += $" · без {excluded} модов, требующих проверки";
+            SetStatus(() => L10n.Get("Price.ResultStatus", found.Listings.Count, found.Total, found.RetrievedAt.LocalDateTime)
+                + (excluded > 0 ? L10n.Get("Price.ExcludedMods", excluded) : ""));
             FitContents();
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested) { }
         catch (TradeRateLimitException ex)
         {
             if (version != revision) return;
-            Status.Text = ex.Message;
+            SetStatus(() => LocalizedError.Message(ex));
             debounce.Interval = TimeSpan.FromSeconds(Math.Max(1, (ex.RetryAt - DateTimeOffset.UtcNow).TotalSeconds + 1));
             if (!diagnostics && IsVisible) debounce.Start();
         }
-        catch (Exception ex) { if (version == revision) Status.Text = ex.Message; }
+        catch (Exception ex) { if (version == revision) SetStatus(() => LocalizedError.Message(ex)); }
         finally { if (ReferenceEquals(search, current)) search = null; current.Dispose(); if (version == revision) FitContents(); }
     }
     internal void RefreshEstimate()
@@ -235,26 +258,26 @@ public partial class PriceCheckWindow : Window
         var prices = EstimateProvider?.Invoke(found) ?? found.Prices;
         Estimate.Inlines.Clear(); PriceNote.Inlines.Clear();
         var completeEstimates = new List<string>(); var completeRanges = new List<string>();
-        if (prices.Count == 0) Estimate.Text = found.Listings.Count == 0 ? "Нет объявлений" : "Нет курса для оценки";
+        if (prices.Count == 0) Estimate.Text = L10n.Get(found.Listings.Count == 0 ? "Price.NoListings" : "Price.NoEstimateRate");
         foreach (var price in prices)
         {
             var number = price.Median ?? price.Minimum;
             if (Estimate.Inlines.Count > 0) Estimate.Inlines.Add(" · ");
-            Estimate.Inlines.Add((price.Median is not null ? "≈ " : "от ") + PriceDisplay.Format(number) + " ");
+            Estimate.Inlines.Add((price.Median is not null ? "≈ " : L10n.Get("Price.FromPrice")) + PriceDisplay.Format(number) + " ");
             Estimate.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new CurrencyBadge { CurrencyName = price.Currency, ShowName = false }) { BaselineAlignment = BaselineAlignment.Center });
             completeEstimates.Add(PriceDisplay.Full(number) + " " + price.Currency);
             if (PriceNote.Inlines.Count > 0) PriceNote.Inlines.Add(new System.Windows.Documents.LineBreak());
             PriceNote.Inlines.Add(PriceDisplay.Format(price.Minimum) + "–" + PriceDisplay.Format(price.Maximum) + " ");
             PriceNote.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new CurrencyBadge { CurrencyName = price.Currency, ShowName = false }) { BaselineAlignment = BaselineAlignment.Center });
-            PriceNote.Inlines.Add($" · продавцов: {price.Sellers}");
+            PriceNote.Inlines.Add(L10n.Get("Price.Sellers", price.Sellers));
             completeRanges.Add(PriceDisplay.Full(price.Minimum) + "–" + PriceDisplay.Full(price.Maximum) + " " + price.Currency);
         }
         Estimate.ToolTip = string.Join(" · ", completeEstimates);
         PriceNote.ToolTip = string.Join("\n", completeRanges);
-        if (prices.Count == 0 && found.Listings.Count == 0) PriceNote.Text = "Отключи часть модов или расширь диапазон";
+        if (prices.Count == 0 && found.Listings.Count == 0) PriceNote.Text = L10n.Get("Price.WidenSearch");
         var notice = EstimateNoticeProvider?.Invoke();
         PriceMethod.Text = !string.IsNullOrWhiteSpace(notice) ? notice
-            : prices.Any(p => p.Median is not null) ? "Медиана нижней выборки · цены объявлений" : "Мало объявлений для оценки";
+            : L10n.Get(prices.Any(p => p.Median is not null) ? "Price.EstimateMethod" : "Price.FewListings");
         PriceMethod.Visibility = prices.Count > 0 || !string.IsNullOrWhiteSpace(notice) ? Visibility.Visible : Visibility.Collapsed;
         FitContents();
     }
@@ -287,6 +310,7 @@ public partial class PriceCheckWindow : Window
     }
 
     internal void ShowError(string message) { Loading(message); Present(); }
+    internal void ShowError(Func<string> message) { Loading(message); Present(); }
     private async void SearchClick(object sender, RoutedEventArgs e) => await SearchAsync();
     private void BaseClick(object sender, RoutedEventArgs e) => ApplyProfile(0);
     private void ExactClick(object sender, RoutedEventArgs e) => ApplyProfile(1);
@@ -316,7 +340,7 @@ public partial class PriceCheckWindow : Window
             var url = result?.Url ?? new Uri("https://www.pathofexile.com/trade2/search/poe2/" + Uri.EscapeDataString(selectedLeague));
             Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
         }
-        catch (Exception ex) { Status.Text = ex.Message; }
+        catch (Exception ex) { SetStatus(() => LocalizedError.Message(ex)); }
     }
     internal void ReturnToCurrency() { HidePanel(); ReturnToExchange?.Invoke(); }
     private void SettingsClick(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke();
@@ -328,13 +352,18 @@ public partial class PriceCheckWindow : Window
     { Width = Math.Max(MinWidth, Width + e.HorizontalChange); Height = Math.Max(MinHeight, Height + e.VerticalChange); Dispatcher.BeginInvoke(FitContents); overlay?.KeepOnScreen(); }
     private static string FlagLabel(string key) => key switch { "corrupted" => "Corrupted", "sanctified" => "Sanctified", "identified" => "Identified", "mirrored" => "Mirrored", "fractured_item" => "Fractured item", _ => key };
     private static int WeaponPropertyOrder(string id) => id switch { "dps" => 0, "pdps" => 1, "edps" => 2, "crit" => 3, "aps" => 4, _ => -1 };
-    private static string PropertyLabel(ItemProperty property) => property.Label + ": " + (property.Id switch
+    private static string PropertyLabel(ItemProperty property) => PropertyName(property) + ": " + (property.Id switch
     {
         "crit" => property.Value.ToString("0.00", CultureInfo.InvariantCulture) + "%",
         "aps" => property.Value.ToString("0.00", CultureInfo.InvariantCulture),
         "quality" => Format(property.Value) + "%",
         _ => Format(property.Value)
     });
+    private static string PropertyName(ItemProperty property) => property.Id switch
+    {
+        "ilvl" or "quality" or "ar" or "ev" or "es" or "spirit" or "block" or "crit" or "aps" or "gem_level" or "map_tier" or "area_level" or "total_augment_sockets" or "lvl" or "dps" or "pdps" or "edps" => L10n.Get("Price.Property." + property.Id),
+        _ => property.Label
+    };
     private static string Format(decimal? number) => number?.ToString("0.########", CultureInfo.InvariantCulture) ?? "";
     private void ListingEnter(object sender, MouseEventArgs e)
     { if (sender is FrameworkElement { DataContext: ListingRow row }) ShowListing(row.Listing); }
@@ -347,8 +376,10 @@ public partial class PriceCheckWindow : Window
         PreviewCard.Width = Math.Max(320, MainCard.ActualWidth);
         PreviewCard.Show(listing); ItemPreview.IsOpen = true;
     }
-    private sealed record ListingRow(TradeListing Listing, bool Weapon)
+    private sealed record ListingRow(TradeListing Listing, bool Weapon) : INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
+        public void RefreshLanguage() => PropertyChanged?.Invoke(this, new(nameof(Age)));
         public string PriceText => Format(Listing.Price);
         public string ItemLevel => (Listing.ItemLevel ?? Listing.Item?.ItemLevel)?.ToString(CultureInfo.InvariantCulture) ?? "—";
         public string Metric => (Weapon ? Listing.Item?.Dps : Listing.Item?.Quality) is { } number ? Format(number) : "—";
@@ -358,7 +389,7 @@ public partial class PriceCheckWindow : Window
             {
                 if (Listing.Indexed is not { } date) return "—";
                 var age = DateTimeOffset.UtcNow - date;
-                return age.TotalMinutes < 1 ? "сейчас" : age.TotalHours < 1 ? $"{(int)age.TotalMinutes} мин" : age.TotalDays < 1 ? $"{(int)age.TotalHours} ч" : $"{(int)age.TotalDays} д";
+                return age.TotalMinutes < 1 ? L10n.Get("Price.AgeNow") : age.TotalHours < 1 ? L10n.Get("Price.AgeMinutes", (int)age.TotalMinutes) : age.TotalDays < 1 ? L10n.Get("Price.AgeHours", (int)age.TotalHours) : L10n.Get("Price.AgeDays", (int)age.TotalDays);
             }
         }
     }
