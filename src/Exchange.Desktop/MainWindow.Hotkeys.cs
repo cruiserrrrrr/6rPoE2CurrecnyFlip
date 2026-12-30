@@ -33,6 +33,7 @@ public partial class MainWindow
         if (error is null && hotkey is not null) hotkey.TryApply(next, out error);
         if (error is not null)
         {
+            HotkeyStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warning");
             Loc.Text(HotkeyStatus, () => error.Text);
             RefreshHotkeys();
             return false;
@@ -44,6 +45,7 @@ public partial class MainWindow
             if (!diagnosticMode) updated.Save();
             applicationPreferences = updated;
             RefreshHotkeys();
+            HotkeyStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Accent");
             Loc.Text(HotkeyStatus, () => L10n.Get("Shell.HotkeySaved"));
             return true;
         }
@@ -51,6 +53,7 @@ public partial class MainWindow
         {
             hotkey?.TryApply(previous.Bindings, out _);
             RefreshHotkeys();
+            HotkeyStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warning");
             Loc.Text(HotkeyStatus, () => L10n.Get("Shell.HotkeySaveFailed", LocalizedError.Message(ex)));
             return false;
         }
