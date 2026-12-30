@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+    paths-ignore:
+      - 'site/**'
+      - 'README*.md'
+      - 'docs/images/**'
+      - 'docs/QUICKSTART.md'
+      - 'docs/RELEASE-NOTES.md'
+      - 'CHANGELOG.md'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -74,6 +81,8 @@ jobs:
           name: windows-ui-check
           path: artifacts/ui-check/**
       - name: Build offline RapidOCR worker
+        id: worker
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         shell: pwsh
         run: ./scripts/build-ocr-worker.ps1
       - name: Verify executable publisher metadata
@@ -92,6 +101,7 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/sign.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
           if ($errors.Count) { throw ($errors | Out-String) }
       - name: Native Windows OCR smoke check
+        if: ${{ !cancelled() && steps.worker.outcome == 'success' }}
         shell: pwsh
         run: |
           $report = Join-Path $PWD 'artifacts/ocr-smoke.json'
@@ -105,7 +115,7 @@ jobs:
           }
           if ($app.ExitCode -ne 0) { throw 'Native OCR smoke check failed' }
       - name: Real Alt-tooltip OCR regression
-        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.worker.outcome == 'success' }}
         shell: pwsh
         run: |
           $report = Join-Path $PWD 'artifacts/ocr-tooltip.json'
@@ -114,7 +124,7 @@ jobs:
           if (Test-Path $report) { Get-Content $report }
           if (!(Test-Path $report) -or $app.ExitCode -ne 0) { throw 'Real tooltip OCR check failed' }
       - name: Missing worker fallback check
-        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.worker.outcome == 'success' }}
         shell: pwsh
         run: |
           $report = Join-Path $PWD 'artifacts/ocr-fallback.json'

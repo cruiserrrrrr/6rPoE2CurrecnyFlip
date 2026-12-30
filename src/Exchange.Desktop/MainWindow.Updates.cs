@@ -50,8 +50,14 @@ public partial class MainWindow
         {
             updateRestarting = true;
             OverlayBody.IsEnabled = false;
+            GlobalSettingsContent.IsEnabled = false;
             try { await UpdateActionAsync(_ => RestartForUpdateAsync()); }
-            finally { updateRestarting = false; OverlayBody.IsEnabled = true; }
+            finally
+            {
+                updateRestarting = false;
+                OverlayBody.IsEnabled = true;
+                GlobalSettingsContent.IsEnabled = true;
+            }
             return;
         }
         if (availableUpdate is null) return;
@@ -73,7 +79,7 @@ public partial class MainWindow
     {
         if (updateBusy) return;
         var picker = new OpenFileDialog { Filter = "Windows-пакет 6rFlip (*.zip)|*.zip" };
-        if (picker.ShowDialog(this) != true) return;
+        if (picker.ShowDialog(DialogOwner) != true) return;
         await UpdateActionAsync(async token =>
         {
             UpdateStatus.Text = "Проверяю выбранный ZIP…";

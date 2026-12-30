@@ -17,6 +17,7 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "6rFlip", "workspace.json");
     private CancellationTokenSource? search;
     private GlobalHotKey? hotkey;
+    private Window DialogOwner => GlobalSettingsWindow is { IsVisible: true } settings ? settings : this;
 
     public MainWindow() : this(false) { }
 
@@ -89,6 +90,7 @@ public partial class MainWindow : Window
             changingLeague = true; HistoryLeagueBox.SelectedItem = value.League; changingLeague = false;
         }
         priceCheck?.SetLeague(HistoryLeague);
+        RefreshItemEstimate();
         if (activeScan is not null && activeScanLeague != value.League) activeScan = null;
         _ = RefreshScanPlanAsync();
         ScheduleCalculation();
@@ -103,7 +105,7 @@ public partial class MainWindow : Window
     private async void ImportClick(object sender, RoutedEventArgs e)
     {
         var picker = new OpenFileDialog { Filter = "Стаканы 6rFlip (*.json)|*.json" };
-        if (picker.ShowDialog(this) != true) return;
+        if (picker.ShowDialog(DialogOwner) != true) return;
         try
         {
             var imported = await WorkspaceStore.ReadAsync(picker.FileName);
@@ -118,7 +120,7 @@ public partial class MainWindow : Window
     {
         if (document is null) { StatusLabel.Text = "Сначала загрузите стаканы."; return; }
         var picker = new SaveFileDialog { Filter = "JSON (*.json)|*.json", FileName = "6rflip-books.json" };
-        if (picker.ShowDialog(this) != true) return;
+        if (picker.ShowDialog(DialogOwner) != true) return;
         try { await WorkspaceStore.WriteAsync(picker.FileName, document); StatusLabel.Text = "Экспорт сохранён."; }
         catch (Exception ex) { Error(ex); }
     }
@@ -211,7 +213,7 @@ public partial class MainWindow : Window
             SetOverlayStatus("Проверь фильтр", ex.Message);
             if (!automatic)
             {
-                SetSettingsOpen(true);
+                SetRouteFiltersOpen(true);
                 LimitsExpander.IsExpanded = true;
                 ex.Field.Focus(); ex.Field.BringIntoView();
             }

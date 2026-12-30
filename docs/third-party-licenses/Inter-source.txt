@@ -1,0 +1,23 @@
+Inter static instances for 6rFlip
+Source: https://github.com/google/fonts/tree/dbfdcd6cf817c18d0ea706577a40d9c490f2d821/ofl/inter
+Upstream: https://github.com/rsms/inter
+License: SIL Open Font License 1.1 (Inter-OFL.txt)
+Generated from Inter[opsz,wght].ttf with fontTools.varLib.instancer: opsz=14, wght=400/500. Full upstream glyph coverage retained. Family names normalized to Inter with Regular and Medium styles.
+[
+  {
+    "file": "Inter-Regular.ttf",
+    "weight": 400,
+    "family": "Inter",
+    "style": "Regular",
+    "glyphs": 2849,
+    "sha256": "df43dfebd79d7a568fdac005045db1c07b6ca8f5a873445c44f824b99f6cb1a3"
+  },
+  {
+    "file": "Inter-Medium.ttf",
+    "weight": 500,
+    "family": "Inter",
+    "style": "Medium",
+    "glyphs": 2849,
+    "sha256": "71ed83427b25a8bf72562e234c84661ab9b8437f6055d92e6e2aa6ad8a4fcc66"
+  }
+]

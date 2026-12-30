@@ -36,6 +36,12 @@ internal static class UiDiagnostics
                 throw new InvalidOperationException("Showing the overlay stole foreground focus.");
             if (main.WindowStyle != WindowStyle.None || !main.AllowsTransparency || main.ShowActivated || !main.Topmost)
                 throw new InvalidOperationException($"Overlay contract: style={main.WindowStyle}, transparent={main.AllowsTransparency}, activate={main.ShowActivated}, topmost={main.Topmost}, visible={main.IsVisible}.");
+            foreach (var weight in new[] { FontWeights.Normal, FontWeights.Medium })
+            {
+                var typeface = new Typeface(main.FontFamily, FontStyles.Normal, weight, FontStretches.Normal);
+                if (!typeface.TryGetGlyphTypeface(out var glyph) || !glyph.FamilyNames.Values.Any(n => n.Contains("Inter")) || !glyph.CharacterToGlyphMap.ContainsKey('Ж'))
+                    throw new InvalidOperationException("Embedded Inter font or Cyrillic glyphs did not resolve.");
+            }
             AssertVisible(main.SettingsButton, main);
             AssertVisible(main.StatusLabel, main);
             await CaptureAsync(main, Path.Combine(directory, "overlay-empty.png"));
@@ -45,14 +51,19 @@ internal static class UiDiagnostics
             await CaptureAsync(main, Path.Combine(directory, "overlay-routes.png"));
             AssertVisible(main.SearchButton, main);
             main.SetSettingsOpen(true);
-            await CaptureAsync(main, Path.Combine(directory, "overlay-settings.png"));
+            var settings = main.GlobalSettingsWindow ?? throw new InvalidOperationException("Global settings window was not created.");
+            await CaptureAsync(settings, Path.Combine(directory, "overlay-settings.png"));
+            AssertVisible(main.HistoryLeagueBox, settings);
+            AssertVisible(main.ListingAvailability, settings);
+            main.SetSettingsOpen(false);
+            main.SetRouteFiltersOpen(true);
             main.KindBox.IsDropDownOpen = true;
             await Idle(main);
             if (main.KindBox.Template.FindName("PART_Popup", main.KindBox) is Popup { Child: FrameworkElement menu })
                 await CaptureAsync(menu, Path.Combine(directory, "route-menu.png"));
             else throw new InvalidOperationException("Route selector popup did not open.");
             main.KindBox.IsDropDownOpen = false;
-            main.SetSettingsOpen(false);
+            main.SetRouteFiltersOpen(false);
             main.Width = main.MinWidth;
             main.Height = main.MinHeight;
             main.OverlayTabs.SelectedItem = main.ReviewTab;
@@ -66,7 +77,7 @@ internal static class UiDiagnostics
             AssertVisible(book.ErrorLabel, main);
             // Confirming invalid input must remain in this pane, with no modal window.
             book.ConfirmButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            if (book.Result is not null || !book.ErrorLabel.Text.Contains("I Have") || Application.Current.Windows.Count != 2)
+            if (book.Result is not null || !book.ErrorLabel.Text.Contains("I Have") || Application.Current.Windows.Cast<Window>().Count(w => w.IsVisible) != 2)
                 throw new InvalidOperationException("Inline validation did not preserve the review pane.");
             var before = book.BookText.Text;
             main.Left = game.Left + game.ActualWidth - main.Width - 16;
@@ -77,7 +88,7 @@ internal static class UiDiagnostics
                 throw new InvalidOperationException("Opening settings moved the compact overlay permanently.");
             main.SetCollapsed(true);
             await CaptureAsync(main, Path.Combine(directory, "overlay-collapsed.png"));
-            if (main.ActualHeight > 52 || main.OverlayBody.IsVisible) throw new InvalidOperationException("Collapsed overlay still covers the game.");
+            if (main.ActualHeight > 35 || main.ActualWidth > 125 || main.OverlayBody.IsVisible) throw new InvalidOperationException("Collapsed overlay still covers the game.");
             main.SetCollapsed(false);
             await Idle(main);
             if (book.BookText.Text != before) throw new InvalidOperationException("Draft was lost while changing overlay view.");
@@ -87,7 +98,7 @@ internal static class UiDiagnostics
             book.ApplyOcr("Divine Orb", "Chaos Orb", before, DateTimeOffset.UtcNow, fixture);
             book.PreviewButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await CaptureAsync(main, Path.Combine(directory, "overlay-source.png"));
-            if (!book.PreviewPane.IsVisible || Application.Current.Windows.Count != 2)
+            if (!book.PreviewPane.IsVisible || Application.Current.Windows.Cast<Window>().Count(w => w.IsVisible) != 2)
                 throw new InvalidOperationException("Screenshot preview opened outside the overlay.");
             book.FullFrame.IsChecked = true;
             book.PreviewZoom.Value = 1;
@@ -100,7 +111,7 @@ internal static class UiDiagnostics
                 await Task.Delay(25);
                 await Idle(main);
             }
-            if (ReferenceEquals(main.ReviewHost.Content, book) || main.PairsList.Items.Count != 1 || Application.Current.Windows.Count != 2)
+            if (ReferenceEquals(main.ReviewHost.Content, book) || main.PairsList.Items.Count != 1 || Application.Current.Windows.Cast<Window>().Count(w => w.IsVisible) != 2)
                 throw new InvalidOperationException("Confirmed book did not return to the same overlay: " + book.ErrorLabel.Text);
             // The same native show/hide sequence as a hotkey scan must retain focus.
             main.WindowState = WindowState.Minimized;
@@ -133,7 +144,7 @@ internal static class UiDiagnostics
             var expanded = main.Height;
             main.SetCollapsed(true);
             await Task.Delay(70);
-            if (InterfaceMotion.Enabled && !(main.Height > 50 && main.Height < expanded))
+            if (InterfaceMotion.Enabled && !(main.Height > 34 && main.Height < expanded))
                 throw new InvalidOperationException("Overlay collapse jumped instead of animating.");
             main.SetCollapsed(false); main.SetCollapsed(true); main.SetCollapsed(false);
             await Task.Delay(250); await Idle(main);
@@ -142,17 +153,20 @@ internal static class UiDiagnostics
             await CheckSearchFilters(main, directory);
             await CheckAutomation(main, game, directory);
             main.SetSettingsOpen(true);
+            main.SelectSettingsTab("updates");
             main.InstallZipButton.BringIntoView();
-            await CaptureAsync(main, Path.Combine(directory, "overlay-updates.png"));
-            AssertVisible(main.CheckUpdateButton, main);
-            AssertVisible(main.InstallZipButton, main);
+            await CaptureAsync(settings, Path.Combine(directory, "overlay-updates.png"));
+            AssertVisible(main.CheckUpdateButton, settings);
+            AssertVisible(main.InstallZipButton, settings);
+            main.SetSettingsOpen(false);
             await NativeInputDiagnostics.CheckAsync(main, game);
             await CheckPriceOverlay(main, game, directory);
+            await CheckIndependentPanels(main, game, directory);
             await CheckGameLifecycle(main, game);
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters", "independent-global-settings", "settings-preserve-current-tool", "settings-game-lifecycle", "capture-hides-all-panels", "compact-header-controls", "fractured-to-ordinary-toggle", "rare-base-only-title", "embedded-inter-cyrillic" }
             }));
             return 0;
         }
@@ -193,7 +207,7 @@ internal static class UiDiagnostics
         if (variantDetails.Count != main.ExecutionVariants.Items.Count)
             throw new InvalidOperationException("Selecting execution alternatives does not change trade instructions.");
         main.ExecutionVariants.SelectedIndex = 0;
-        main.SetSettingsOpen(false);
+        main.SetRouteFiltersOpen(false);
         main.OverlayTabs.SelectedItem = main.RoutesTab;
         await Idle(main);
         if (((SolidColorBrush)main.ResultsLabel.Foreground).Color != ((SolidColorBrush)main.FindResource("TextPrimary")).Color)
@@ -201,8 +215,27 @@ internal static class UiDiagnostics
         main.Height = 692;
         main.RouteSteps.IsExpanded = true;
         await CaptureAsync(main, Path.Combine(directory, "overlay-mirror-routes.png"));
+        if (main.RouteDetailsScroll.ComputedVerticalScrollBarVisibility == Visibility.Visible)
+            throw new InvalidOperationException("Two-step route scrolls while its result list has unused space.");
+        main.Height = 520;
+        main.RouteContentScroll.ScrollToTop();
+        await CaptureAsync(main, Path.Combine(directory, "overlay-mirror-compact.png"));
+        if (main.ResultsGrid.ItemContainerGenerator.ContainerFromIndex(0) is not ListBoxItem compactRoute || compactRoute.ActualHeight < 80)
+            throw new InvalidOperationException("Compact route has no readable result card.");
+        AssertInViewport(compactRoute, main.RouteContentScroll);
+        AssertVisible(main.SearchButton, main);
+        AssertVisible(main.NextScanButton, main);
+        main.RouteContentScroll.ScrollToEnd();
+        await CaptureAsync(main, Path.Combine(directory, "overlay-mirror-compact-steps.png"));
+        AssertInViewport(main.ExecutionVariants, main.RouteContentScroll);
+        AssertInViewport(main.Details, main.RouteContentScroll);
+        if (main.RouteDetailsScroll.ComputedVerticalScrollBarVisibility == Visibility.Visible)
+            throw new InvalidOperationException("Compact route has a second scrollbar for its instructions.");
+        AssertVisible(main.NextScanButton, main);
+        main.RouteContentScroll.ScrollToTop();
+        main.Height = 692;
         main.RouteSteps.IsExpanded = false;
-        main.SetSettingsOpen(true);
+        main.SetRouteFiltersOpen(true);
         main.UseStartCurrency.IsChecked = true;
         main.StartCurrency.SelectedValue = "divine";
         main.UseBudget.IsChecked = true;
@@ -240,7 +273,7 @@ internal static class UiDiagnostics
                 throw new InvalidOperationException("Missing offline currency image: " + asset.Name);
         if (CurrencyBadge.Icon("Unknown diagnostic currency") is not null)
             throw new InvalidOperationException("Unknown currencies display an unrelated icon.");
-        main.SetSettingsOpen(false);
+        main.SetRouteFiltersOpen(false);
         game.Activate(); await Idle(game);
         var foreground = OverlayWindowController.GetForegroundWindow();
         main.UseStartCurrency.IsChecked = true; main.StartCurrency.SelectedValue = "divine";
@@ -325,6 +358,9 @@ internal static class UiDiagnostics
             if (name == "khanda" && (request.Properties.SingleOrDefault()?.Id != "pdps" || request.Stats.Count(s => s.Id.StartsWith("fractured.")) != 2))
                 throw new InvalidOperationException("Initial weapon search lost its DPS or fractured affix.");
             if (name is "khanda" or "shyaba") CheckWeaponProperties(price, name);
+            CheckFracturedFilter(price, parsed, catalog);
+            if (parsed.Rarity != "unique" && price.FilterRows.Any(r => r.Kind == "name"))
+                throw new InvalidOperationException("Rare random name is still exposed as a price filter.");
             foreach (var row in price.FilterRows.Where(r => r.Original is not null))
             {
                 if (row.Maximum.Text.Length != 0 || row.Range() != new TradeRange(row.Original))
@@ -338,7 +374,13 @@ internal static class UiDiagnostics
             using (var json = JsonDocument.Parse(TradeQuery.Build(price.ReadSearch(), catalog)))
                 AssertNoMaximum(json.RootElement);
             if (name == "gloves") CheckManualPriceMaximum(price, catalog);
+            price.LoadItem(parsed, catalog, catalog.Leagues[0]);
             await Idle(price);
+            foreach (var control in new FrameworkElement[] { price.SearchButton, price.BrowserButton, price.BaseProfile,
+                         price.ExactProfile, price.RangeProfile, price.SettingsButton })
+                AssertVisible(control, price);
+            if (Math.Abs(price.MainCard.ActualHeight - price.ActualHeight) > 2)
+                throw new InvalidOperationException("Price card leaves invisible window bounds: " + name);
             foreach(var row in price.FilterRows.Where(r => r.Kind == "stat" && r.Group != "pseudo"))
             {
                 AssertVisible(row.Toggle, price);
@@ -424,12 +466,82 @@ internal static class UiDiagnostics
         if (!price.IsVisible) throw new InvalidOperationException("Clicking inside price check dismissed it.");
         price.HidePanel(); price.Present(); await Idle(price);
         price.ShowListing(preview);
-        await NativeInputDiagnostics.ClickAsync(game.PointToScreen(new Point(game.ActualWidth - 30, game.ActualHeight / 2)));
+        await NativeInputDiagnostics.ClickGameAsync(game);
         await Task.Delay(350);
-        if (price.IsVisible || price.ItemPreview.IsOpen) throw new InvalidOperationException("Game click did not dismiss price check and preview.");
+        if (price.IsVisible || price.ItemPreview.IsOpen) throw new InvalidOperationException("Game click did not dismiss price check and preview. " + NativeInputDiagnostics.LastGameClickEvidence);
         game.Activate(); await Task.Delay(350);
         if (price.IsVisible) throw new InvalidOperationException("Dismissed price check reopened on game focus.");
         price.Close();
+    }
+
+    private static async Task CheckIndependentPanels(MainWindow main, Window game, string directory)
+    {
+        main.SetSettingsOpen(false); main.SetRouteFiltersOpen(false); main.SetCollapsed(false);
+        game.Activate(); await Idle(game);
+        var foreground = OverlayWindowController.GetForegroundWindow();
+        var price = main.PriceWindow();
+        var catalog = TradeCatalog.Bundled;
+        var gloves = ItemTextParser.Parse(File.ReadAllText("tests/Fixtures/items/gloves.txt"));
+        main.HideOverlay();
+        price.LoadItem(gloves, catalog, catalog.Leagues[0]); price.Present();
+        var query = TradeQuery.Build(price.ReadSearch(), catalog);
+        price.SettingsButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        main.SelectSettingsTab("general");
+        var settings = main.GlobalSettingsWindow ?? throw new InvalidOperationException("Price settings did not create an independent window.");
+        await Idle(settings); await Task.Delay(250);
+        if (main.IsVisible || !price.IsVisible || !settings.IsVisible || settings.ShowInTaskbar || settings.ShowActivated)
+            throw new InvalidOperationException("Settings changed the active tool or became an ordinary desktop window.");
+        AssertVisible(price.SettingsButton, price);
+        AssertVisible(main.EstimateCurrency, settings);
+        main.EstimateCurrency.SelectedValue = "chaos";
+        main.CurrencyNames.IsChecked = true;
+        if (TradeQuery.Build(price.ReadSearch(), catalog) != query)
+            throw new InvalidOperationException("Estimate currency or display labels changed the trade search.");
+        main.SetSettingsOpen(false);
+        if (!price.IsVisible || main.IsVisible || settings.IsVisible)
+            throw new InvalidOperationException("Closing settings did not preserve the price-check tool.");
+        main.SetSettingsOpen(true);
+        await CaptureAsync(settings, Path.Combine(directory, "price-global-settings.png"));
+        game.WindowState = WindowState.Minimized; await Task.Delay(350);
+        if (price.IsVisible || settings.IsVisible) throw new InvalidOperationException("Independent windows remained after game minimize.");
+        game.WindowState = WindowState.Normal; game.Activate(); await Task.Delay(350);
+        if (!price.IsVisible || !settings.IsVisible || main.IsVisible)
+            throw new InvalidOperationException("Restoring game lost independent overlay state.");
+        await NativeInputDiagnostics.ClickGameAsync(game);
+        await Task.Delay(350);
+        if (price.IsVisible || settings.IsVisible || main.IsVisible)
+            throw new InvalidOperationException("Clicking game did not dismiss settings and price check without opening flips. " + NativeInputDiagnostics.LastGameClickEvidence);
+        price.Present(); main.SetSettingsOpen(true);
+        main.WithOverlayHidden(() =>
+        {
+            if (price.IsVisible || settings.IsVisible || main.IsVisible)
+                throw new InvalidOperationException("An independent overlay was visible during capture.");
+            return true;
+        });
+        if (!main.IsVisible || price.IsVisible || settings.IsVisible || OverlayWindowController.GetForegroundWindow() != foreground)
+            throw new InvalidOperationException("Capture did not restore currency overlay without activating it.");
+        main.EstimateCurrency.SelectedValue = "divine"; main.CurrencyNames.IsChecked = false;
+    }
+
+    private static void CheckFracturedFilter(PriceCheckWindow price, ParsedItem item, TradeCatalog catalog)
+    {
+        var fracture = price.FilterRows.FirstOrDefault(r => r.IsFractured);
+        if (fracture is null) return;
+        var exact = fracture.SelectedMatch?.Id;
+        if (exact is null || !exact.StartsWith("fractured.") ||
+            ((SolidColorBrush)fracture.Toggle.Foreground).Color != ((SolidColorBrush)price.FindResource("Fractured")).Color)
+            throw new InvalidOperationException("Fractured modifier lost its original filter or gold colour.");
+        fracture.Toggle.IsChecked = false;
+        if (fracture.IsFractured || fracture.Matches.Count == 0 || fracture.Matches.Any(m => m.Id.StartsWith("fractured.")))
+            throw new InvalidOperationException("Unchecking fractured modifier did not select its ordinary counterpart.");
+        fracture.Toggle.IsChecked = true;
+        if (!price.ReadSearch().Stats.Any(s => s.Id == fracture.SelectedMatch!.Id) ||
+            price.ReadSearch().Stats.Any(s => s.Id == exact) ||
+            ((SolidColorBrush)fracture.Toggle.Foreground).Color != ((SolidColorBrush)price.FindResource("ItemMod")).Color)
+            throw new InvalidOperationException("Re-enabled fracture did not behave as an ordinary blue modifier.");
+        price.LoadItem(item, catalog, catalog.Leagues[0]);
+        if (!price.FilterRows.Any(r => r.IsFractured && r.SelectedMatch?.Id == exact))
+            throw new InvalidOperationException("New item did not restore its original fracture type.");
     }
 
     private static void AssertNoMaximum(JsonElement element)
@@ -557,6 +669,14 @@ internal static class UiDiagnostics
         var bounds = element.TransformToAncestor(window).TransformBounds(new Rect(element.RenderSize));
         if (!element.IsVisible || bounds.Width < 1 || bounds.Height < 1 || bounds.Top < 0 || bounds.Bottom > window.ActualHeight || bounds.Right > window.ActualWidth)
             throw new InvalidOperationException("Required control is clipped: " + element.Name);
+    }
+
+    private static void AssertInViewport(FrameworkElement element, ScrollViewer viewport)
+    {
+        var bounds = element.TransformToAncestor(viewport).TransformBounds(new Rect(element.RenderSize));
+        if (!element.IsVisible || bounds.Width < 1 || bounds.Height < 1 || bounds.Top < -1 || bounds.Left < -1 ||
+            bounds.Bottom > viewport.ActualHeight + 1 || bounds.Right > viewport.ActualWidth + 1)
+            throw new InvalidOperationException("Required route content is outside its viewport: " + element.Name + " " + bounds);
     }
 
     private static async Task CaptureAsync(FrameworkElement element, string path)

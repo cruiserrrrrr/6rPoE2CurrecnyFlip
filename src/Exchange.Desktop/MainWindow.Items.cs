@@ -19,14 +19,22 @@ public partial class MainWindow
         ListingAvailability.SelectedValue = preferences.Availability;
         InitialModSelection.ItemsSource = PriceCheckPreferences.InitialSelectionOptions;
         InitialModSelection.SelectedValue = preferences.InitialSelection;
+        EstimateCurrency.ItemsSource = PriceCheckPreferences.EstimateCurrencyOptions;
+        EstimateCurrency.SelectedValue = preferences.EstimateCurrency;
+        CurrencyNames.IsChecked = preferences.CurrencyNames;
+        CurrencyBadge.DisplayNames = preferences.CurrencyNames;
         loadingPricePreferences = false;
     }
-    private void ListingAvailabilityChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    private void ListingAvailabilityChanged(object sender, RoutedEventArgs e)
     {
-        if (loadingPricePreferences || ListingAvailability.SelectedValue is not string status || InitialModSelection.SelectedValue is not string selection) return;
+        if (loadingPricePreferences || ListingAvailability.SelectedValue is not string status || InitialModSelection.SelectedValue is not string selection || EstimateCurrency.SelectedValue is not string currency) return;
         priceCheck?.SetAvailability(status);
         priceCheck?.SetInitialSelection(selection);
-        try { new PriceCheckPreferences(status, selection).Save(PricePreferencesPath); }
+        CurrencyBadge.DisplayNames = CurrencyNames.IsChecked == true;
+        priceCheck?.SetCurrencyNames(CurrencyBadge.DisplayNames);
+        priceCheck?.RefreshEstimate();
+        if (diagnosticMode) return;
+        try { new PriceCheckPreferences(status, selection, currency, CurrencyBadge.DisplayNames).Save(PricePreferencesPath); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusLabel.Text = "Не удалось сохранить настройки прайсчека: " + ex.Message; }
     }
     private HttpClient? itemHttp;
@@ -35,15 +43,25 @@ public partial class MainWindow
     private readonly CancellationTokenSource itemLifetime = new();
     private bool itemBusy;
 
-    private PriceCheckWindow PriceWindow()
+    internal PriceCheckWindow PriceWindow()
     {
         if (priceCheck is not null) return priceCheck;
         itemHttp = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(20) };
         itemClient = new(itemHttp);
-        priceCheck = new(itemClient.SearchAsync) { Left = Left, Top = Top, Opacity = OpacitySlider.Value };
+        priceCheck = new(itemClient.SearchAsync, diagnostics: diagnosticMode) { Left = Left, Top = Top, Opacity = OpacitySlider.Value };
         priceCheck.SetAvailability(ListingAvailability.SelectedValue as string ?? "securable");
         priceCheck.SetInitialSelection(InitialModSelection.SelectedValue as string ?? "important");
         priceCheck.ReturnToExchange += ShowOverlay;
+        priceCheck.SettingsRequested += () => SetSettingsOpen(true);
+        priceCheck.SetCurrencyNames(CurrencyBadge.DisplayNames);
+        string? estimateNotice = null;
+        priceCheck.EstimateProvider = result =>
+        {
+            var converted = ItemEstimateCurrency.Convert(result, EstimateCurrency.SelectedValue as string ?? "divine", historyHours, document, DateTimeOffset.UtcNow);
+            estimateNotice = converted.Notice;
+            return converted.Prices;
+        };
+        priceCheck.EstimateNoticeProvider = () => estimateNotice;
         Closed += (_, _) => { itemLifetime.Cancel(); priceCheck.Close(); itemHttp.Dispose(); };
         return priceCheck;
     }
@@ -54,7 +72,7 @@ public partial class MainWindow
         itemBusy = true;
         try
         {
-            HideOverlay(); priceCheck?.HidePanel(); OverlayWindowController.FlushHiddenWindow();
+            SetSettingsOpen(false); HideOverlay(); priceCheck?.HidePanel(); OverlayWindowController.FlushHiddenWindow();
             var raw = await ItemClipboard.CopyHoveredAsync(itemLifetime.Token);
             var panel = PriceWindow();
             panel.Loading("Читаю предмет…"); panel.Present();
@@ -67,6 +85,8 @@ public partial class MainWindow
         catch (Exception ex) { PriceWindow().ShowError(ex.Message); }
         finally { itemBusy = false; }
     }
+
+    internal void RefreshItemEstimate() => priceCheck?.RefreshEstimate();
 
     private void PriceCheckClick(object sender, RoutedEventArgs e)
     {

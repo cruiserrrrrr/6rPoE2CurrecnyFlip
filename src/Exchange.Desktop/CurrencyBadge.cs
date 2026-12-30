@@ -9,6 +9,22 @@ namespace Exchange.Desktop;
 
 public sealed class CurrencyBadge : Grid
 {
+    private static readonly List<WeakReference<CurrencyBadge>> Instances = [];
+    private static bool displayNames;
+    public static bool DisplayNames
+    {
+        get => displayNames;
+        set
+        {
+            if (displayNames == value) return;
+            displayNames = value;
+            Instances.RemoveAll(reference => !reference.TryGetTarget(out _));
+            foreach (var reference in Instances)
+                if (reference.TryGetTarget(out var badge)) badge.Render();
+            DisplayNamesChanged?.Invoke(null, EventArgs.Empty);
+        }
+    }
+    public static event EventHandler? DisplayNamesChanged;
     public static readonly DependencyProperty CurrencyNameProperty = DependencyProperty.Register(nameof(CurrencyName), typeof(string),
         typeof(CurrencyBadge), new PropertyMetadata("", (d, _) => ((CurrencyBadge)d).Render()));
     public string CurrencyName { get => (string)GetValue(CurrencyNameProperty); set => SetValue(CurrencyNameProperty, value); }
@@ -27,6 +43,7 @@ public sealed class CurrencyBadge : Grid
     }
     public CurrencyBadge()
     {
+        Instances.Add(new(this));
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         ColumnDefinitions.Add(new ColumnDefinition());
         VerticalAlignment = VerticalAlignment.Center;
@@ -35,7 +52,8 @@ public sealed class CurrencyBadge : Grid
     {
         Children.Clear();
         var name = CurrencyAssets.Find(CurrencyName)?.Name ?? CurrencyName;
-        var grid = new Grid { Width = 24, Height = 24, Margin = new Thickness(0, 0, ShowName ? 6 : 0, 0) };
+        var showName = ShowName || DisplayNames;
+        var grid = new Grid { Width = 24, Height = 24, Margin = new Thickness(0, 0, showName ? 6 : 0, 0) };
         var icon = Icon(CurrencyName);
         if (icon is null) grid.Children.Add(new TextBlock { Text = "◇", Foreground = (Brush)FindResource("TextMuted"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
         else grid.Children.Add(new Image { Source = icon, Stretch = Stretch.Uniform });
@@ -43,7 +61,7 @@ public sealed class CurrencyBadge : Grid
         var tier = orb && name.StartsWith("Greater ", StringComparison.Ordinal) ? "II" : orb && name.StartsWith("Perfect ", StringComparison.Ordinal) ? "III" : "";
         if (tier.Length > 0) grid.Children.Add(new TextBlock { Text = tier, FontSize = 9, Background = (Brush)FindResource("Panel"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom });
         Children.Add(grid);
-        var label = new TextBlock { Text = name, Visibility = ShowName || icon is null ? Visibility.Visible : Visibility.Collapsed, TextWrapping = TextWrapping.Wrap, MaxWidth = 210, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlock { Text = name, Visibility = showName || icon is null ? Visibility.Visible : Visibility.Collapsed, TextWrapping = TextWrapping.Wrap, MaxWidth = 210, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         SetColumn(label, 1); Children.Add(label);
         System.Windows.Automation.AutomationProperties.SetName(this, name);
         ToolTip = name;

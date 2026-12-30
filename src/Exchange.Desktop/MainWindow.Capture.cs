@@ -128,7 +128,9 @@ public partial class MainWindow
 
     private async Task<CaptureProfile?> CalibrateInOverlayAsync(BitmapSource image)
     {
-        SetSettingsOpen(true);
+        SetSettingsOpen(false);
+        ShowOverlay();
+        SetRouteFiltersOpen(true);
         var completion = new TaskCompletionSource<CaptureProfile?>();
         var calibration = new CalibrationView(image);
         calibration.Completed += (_, _) => completion.TrySetResult(calibration.Profile);
@@ -142,7 +144,7 @@ public partial class MainWindow
             CalibrationHost.Content = null;
             CalibrationHost.Visibility = Visibility.Collapsed;
             SettingsButton.IsEnabled = CollapseButton.IsEnabled = true;
-            SetSettingsOpen(false);
+            SetRouteFiltersOpen(false);
         }
     }
 }

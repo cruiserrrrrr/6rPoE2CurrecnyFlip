@@ -56,13 +56,61 @@ internal static class NativeInputDiagnostics
         }
     }
 
+    internal static string LastGameClickEvidence { get; private set; } = "No game click injected.";
+
+    internal static async Task ClickGameAsync(Window game)
+    {
+        var handle = new WindowInteropHelper(game).Handle;
+        if (!GetClientRect(handle, out var client) || client.Right <= 48 || client.Bottom <= 48)
+            throw new InvalidOperationException("The diagnostic game has no usable native client area.");
+        var origin = new ScreenPoint();
+        if (!ClientToScreen(handle, ref origin))
+            throw new InvalidOperationException("Could not locate the native game client area.");
+        // Window.ActualHeight includes nonclient chrome, and PointToScreen from a
+        // Window is not a client-area origin. Start in the true client centre and
+        // only inject after both hit testing and the physical cursor agree.
+        var rows = new[] { client.Bottom / 2, client.Bottom * 3 / 4, client.Bottom / 4, 24, client.Bottom - 24 };
+        var columns = new[] { client.Right * 4 / 5, client.Right / 5, client.Right / 2, client.Right - 24, 24 };
+        foreach (var y in rows)
+        foreach (var x in columns)
+        {
+            var point = new ScreenPoint { X = origin.X + x, Y = origin.Y + y };
+            if (!IsGameClientPoint(handle, point)) continue;
+            if (!SetCursorPos(point.X, point.Y)) throw new InvalidOperationException("Could not position test cursor.");
+            await Task.Delay(100);
+            if (!GetCursorPos(out var cursor) || cursor.X != point.X || cursor.Y != point.Y || !IsGameClientPoint(handle, cursor)) continue;
+            var target = GetAncestor(WindowFromPoint(cursor), 2);
+            LastGameClickEvidence = $"game=0x{handle.ToInt64():X}, point=({cursor.X},{cursor.Y}), client=({origin.X},{origin.Y},{client.Right},{client.Bottom}), target=0x{target.ToInt64():X}, hit=HTCLIENT, capture=0x{GetCapture().ToInt64():X}";
+            InjectClick(); // No await between the final native hit test and injection.
+            await Task.Delay(100);
+            LastGameClickEvidence += $", foregroundAfter=0x{OverlayWindowController.GetForegroundWindow().ToInt64():X}";
+            return;
+        }
+        throw new InvalidOperationException("No exposed native game client area for the dismissal check. " + LastGameClickEvidence);
+    }
+
+    private static bool IsGameClientPoint(IntPtr handle, ScreenPoint point)
+    {
+        if (GetAncestor(WindowFromPoint(point), 2) != handle) return false;
+        var clientPoint = point;
+        if (!ScreenToClient(handle, ref clientPoint) || !GetClientRect(handle, out var client) ||
+            clientPoint.X < 0 || clientPoint.Y < 0 || clientPoint.X >= client.Right || clientPoint.Y >= client.Bottom) return false;
+        var coordinates = unchecked((int)((ushort)point.X | ((uint)(ushort)point.Y << 16)));
+        return SendMessage(handle, 0x84, IntPtr.Zero, new IntPtr(coordinates)).ToInt64() == 1; // WM_NCHITTEST, HTCLIENT
+    }
+
     internal static async Task ClickAsync(Point position)
     {
         if (!SetCursorPos((int)position.X, (int)position.Y)) throw new InvalidOperationException("Could not position test cursor.");
         await Task.Delay(100);
+        InjectClick();
+        await Task.Delay(100);
+    }
+
+    private static void InjectClick()
+    {
         var input = new[] { new MouseInput { Type = 0, Flags = 2 }, new MouseInput { Type = 0, Flags = 4 } };
         if (SendInput(2, input, Marshal.SizeOf<MouseInput>()) != 2) throw new InvalidOperationException("Could not inject test click.");
-        await Task.Delay(100);
     }
     [StructLayout(LayoutKind.Explicit, Size=40)] private struct MouseInput
     {
@@ -71,6 +119,16 @@ internal static class NativeInputDiagnostics
     }
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] private static extern uint SendInput(uint count, MouseInput[] input, int size);
+    [StructLayout(LayoutKind.Sequential)] private struct ScreenPoint { public int X, Y; }
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(ScreenPoint point);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr handle, uint flags);
+    [StructLayout(LayoutKind.Sequential)] private struct NativeRect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetClientRect(IntPtr window, out NativeRect rectangle);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ClientToScreen(IntPtr window, ref ScreenPoint point);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ScreenToClient(IntPtr window, ref ScreenPoint point);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetCursorPos(out ScreenPoint point);
+    [DllImport("user32.dll")] private static extern IntPtr GetCapture();
+    [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 
     private static void WriteOwnerlessClipboard(string text)
     {

@@ -78,6 +78,7 @@ public partial class MainWindow
             historyTimer.Interval = TimeSpan.FromSeconds(Math.Clamp((result.NextCheck - DateTimeOffset.UtcNow).TotalSeconds, 1, 1800));
             historyTimer.Start();
             historyHours = result.Hours;
+            RefreshItemEstimate();
             PopulateHistoryLeagues();
             var hour = historyHours.FirstOrDefault()?.Hour;
             HistoryStatus.Text = (result.Error is null ? "" : result.Error + ". ") +
@@ -194,6 +195,6 @@ public partial class MainWindow
     internal bool DiagnosticHistoryStarted => historyService is not null || historyTimer.IsEnabled;
     internal async Task LoadDiagnosticHistoryAsync(IReadOnlyList<HistoryHour> hours)
     {
-        historyHours = hours; PopulateHistoryLeagues(); await RefreshScanPlanAsync();
+        historyHours = hours; RefreshItemEstimate(); PopulateHistoryLeagues(); await RefreshScanPlanAsync();
     }
 }

@@ -3,27 +3,23 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="clr-namespace:Exchange.Desktop"
  Style="{StaticResource {x:Type Window}}"
- Title="6rFlip · Оверлей обмена" Width="504" Height="692" MinWidth="448" MinHeight="520"
+ Title="6rFlip · Оверлей обмена" Width="448" Height="692" MinWidth="448" MinHeight="520"
  WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
  ShowActivated="False" ShowInTaskbar="False" PreviewKeyDown="OverlayKeyDown">
- <Border Name="OverlayShell" Background="#F50A0E1A" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="16">
+ <Border Name="OverlayShell" Background="#F50A0E1A" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="12">
   <Grid>
-   <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid Margin="8,0" Name="TitleBar">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <Border Background="Transparent" MouseLeftButtonDown="DragOverlay" Cursor="SizeAll" ToolTip="Перетащи панель в удобное место">
-     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
-      <TextBlock Text="6rFlip" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
-      <Border Background="{StaticResource Raised}" CornerRadius="4" Padding="6,3" Margin="12,0,0,0"><TextBlock Text="Alt+V" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource Accent}"/></Border>
-      <TextBlock Name="CompactStatus" Text="Готов" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="140"/>
-     </StackPanel>
+    <Border Background="Transparent" MouseLeftButtonDown="DragOverlay" Cursor="SizeAll" ToolTip="Перетащить панель" MinWidth="20">
+     <Grid><Path Width="12" Height="12" HorizontalAlignment="Left" Margin="4,0,0,0" Stroke="{StaticResource TextMuted}" StrokeThickness="1" Data="M 2,2 V 10 M 6,2 V 10 M 10,2 V 10"/><TextBlock Name="CompactStatus" Visibility="Collapsed"/></Grid>
     </Border>
-    <StackPanel Grid.Column="1" Orientation="Horizontal">
-     <Button Name="PriceCheckButton" Content="⌕" Click="PriceCheckClick" Style="{StaticResource IconButton}" ToolTip="Цена предмета · Ctrl+D в игре" AutomationProperties.Name="Цена предмета"/>
-     <Button Name="SettingsButton" Style="{StaticResource IconButton}" Click="SettingsClick" ToolTip="Настройки и управление" AutomationProperties.Name="Настройки">
-      <Path Width="16" Height="16" Stretch="Uniform" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.5" Data="M 8,5 A 3,3 0 1 1 7.99,5 M 6,1 L 10,1 11,4 14,4 16,7 14,10 14,13 11,15 8,14 5,15 2,13 2,10 0,7 2,4 5,4 Z"/>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+     <Button Name="SettingsButton" Style="{StaticResource IconButton}" Click="SettingsClick" ToolTip="Настройки" AutomationProperties.Name="Настройки">
+      <Path Width="14" Height="14" Stretch="Uniform" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.3" Data="M 8,5 A 3,3 0 1 1 7.99,5 M 6,1 L 10,1 11,4 14,4 16,7 14,10 14,13 11,15 8,14 5,15 2,13 2,10 0,7 2,4 5,4 Z"/>
      </Button>
-     <Button Name="CollapseButton" Style="{StaticResource IconButton}" Click="CollapseClick" ToolTip="Свернуть / развернуть панель" AutomationProperties.Name="Свернуть панель"><Path Width="12" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.5" Data="M 0,0 L 12,0"/></Button>
+     <Button Name="CollapseButton" Style="{StaticResource IconButton}" Click="CollapseClick" ToolTip="Свернуть панель" AutomationProperties.Name="Свернуть панель"><Path Name="CollapseGlyph" Width="12" Height="12" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.3" Data="M 1,6 H 11"/></Button>
+     <Button Name="ReturnGameButton" Style="{StaticResource IconButton}" Click="ReturnGameClick" ToolTip="Вернуться в игру" AutomationProperties.Name="Вернуться в игру"><Path Width="14" Height="14" Stroke="{StaticResource TextSecondary}" StrokeThickness="1.3" Data="M 9,2 H 12 V 12 H 9 M 8,7 H 1 M 4,4 L 1,7 4,10"/></Button>
     </StackPanel>
    </Grid>
    <Grid Grid.Row="1" Name="OverlayBody" ClipToBounds="True">
@@ -32,7 +28,7 @@
       <Grid Margin="0,16,0,0">
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
        <StackPanel>
-        <DockPanel><Button Name="HistoryRefreshButton" DockPanel.Dock="Right" Content="↻" Click="HistoryClick" Padding="10,4" MinHeight="30" ToolTip="Проверить обновление истории" AutomationProperties.Name="Обновить историю"/><TextBlock Name="ScanQueueLabel" Text="Что проверить" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+        <DockPanel><Button Name="HistoryRefreshButton" DockPanel.Dock="Right" Content="↻" Click="HistoryClick" Padding="10,4" MinHeight="30" ToolTip="Проверить обновление истории" AutomationProperties.Name="Обновить историю"/><TextBlock Name="ScanQueueLabel" Text="Что проверить" FontSize="18" FontWeight="Medium" VerticalAlignment="Center"/></DockPanel>
        </StackPanel>
        <ScrollViewer Name="DiscoveryScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,8,4,0"><StackPanel>
        <Border Name="ActiveScanPanel" Visibility="Collapsed" Background="{StaticResource Raised}" CornerRadius="10" Padding="12" Margin="0,0,0,10">
@@ -68,7 +64,7 @@
      <TabItem Header="Пары" Name="PairsTab">
       <Grid Margin="0,16,0,0">
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-       <StackPanel Margin="0,0,0,12"><TextBlock Text="Мои стаканы" FontSize="20" FontWeight="SemiBold"/><TextBlock Name="SourceLabel" Text="Пока нет снимков" Style="{StaticResource Caption}" Margin="0,4,0,0"/></StackPanel>
+       <StackPanel Margin="0,0,0,12"><TextBlock Text="Мои стаканы" FontSize="18" FontWeight="Medium"/><TextBlock Name="SourceLabel" Text="Пока нет снимков" Style="{StaticResource Caption}" Margin="0,4,0,0"/></StackPanel>
        <Grid Grid.Row="1">
         <ListBox Name="PairsList" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
          <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="4,8">
@@ -91,44 +87,42 @@
      <TabItem Header="Проверка" Name="ReviewTab"><ContentControl Name="ReviewHost" Margin="0,16,0,0"/></TabItem>
      <TabItem Header="Маршруты" Name="RoutesTab">
       <Grid Margin="0,16,0,0">
-       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-       <DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="Фильтры" Click="SettingsClick" Padding="12,4" MinHeight="32"/><TextBlock Name="ResultsLabel" Text="Маршруты обмена" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
-       <Grid Grid.Row="1">
-        <ListBox Name="ResultsGrid" SelectionChanged="SelectedRouteChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="Фильтры" Click="RouteFiltersClick" Padding="12,4" MinHeight="32"/><TextBlock Name="ResultsLabel" Text="Маршруты обмена" FontSize="18" FontWeight="Medium" VerticalAlignment="Center"/></DockPanel>
+       <ScrollViewer Grid.Row="1" Name="RouteContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,2,0">
+        <StackPanel>
+       <Grid>
+        <ListBox Name="ResultsGrid" MaxHeight="260" SelectionChanged="SelectedRouteChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
          <ListBox.ItemTemplate><DataTemplate><Grid Margin="4,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <StackPanel><local:CurrencyTrail Names="{Binding Names}"/><StackPanel Orientation="Horizontal" Margin="0,4,0,0"><TextBlock Text="{Binding Amounts}" Style="{StaticResource Caption}" VerticalAlignment="Center" ToolTip="{Binding StartName}"/></StackPanel><TextBlock Text="{Binding Status}" Foreground="{StaticResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Top"><TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitColor}" FontFamily="Consolas" FontSize="16" VerticalAlignment="Center"/><local:CurrencyBadge CurrencyName="{Binding StartName}" ShowName="False" Margin="4,0,0,0"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Top"><TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitColor}" FontFamily="{StaticResource InterfaceFont}" Typography.NumeralAlignment="Tabular" FontSize="16" VerticalAlignment="Center"/><local:CurrencyBadge CurrencyName="{Binding StartName}" ShowName="False" Margin="4,0,0,0"/></StackPanel>
          </Grid></DataTemplate></ListBox.ItemTemplate>
         </ListBox>
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="340" Margin="16" IsHitTestVisible="False">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="340" Margin="16,48" IsHitTestVisible="False">
          <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding HasItems, ElementName=ResultsGrid}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
          <TextBlock Name="EmptyTitle" Text="Добавь первый стакан" FontSize="18" TextAlignment="Center"/>
          <TextBlock Name="EmptyHint" Text="После проверки пары здесь появятся найденные связки по всем валютам" Style="{StaticResource Caption}" TextAlignment="Center" Margin="0,12,0,0"/>
         </StackPanel>
        </Grid>
-       <Expander Grid.Row="2" Name="RouteSteps" Header="Шаги выбранной связки" Margin="0,8,0,0">
+       <Expander Name="RouteSteps" Header="Шаги выбранной связки" Margin="0,8,0,0">
         <StackPanel>
          <ComboBox Name="ExecutionVariants" SelectionChanged="SelectedVariantChanged" ToolTip="Способ исполнения и начальная валюта" Margin="0,0,0,8">
           <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" MaxWidth="360"/></DataTemplate></ComboBox.ItemTemplate>
          </ComboBox>
-         <ScrollViewer MaxHeight="136" VerticalScrollBarVisibility="Auto"><TextBlock Name="Details" Text="Выбери маршрут, чтобы увидеть шаги обмена" Style="{StaticResource Caption}" LineHeight="18"/></ScrollViewer>
+         <ScrollViewer Name="RouteDetailsScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"><TextBlock Name="Details" Text="Выбери маршрут, чтобы увидеть шаги обмена" Style="{StaticResource Caption}" LineHeight="18"/></ScrollViewer>
         </StackPanel>
        </Expander>
-       <Expander Grid.Row="3" Name="SearchNotices" Header="Подробности расчёта" Margin="0,8,0,0"><ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto"><TextBlock Name="NoticesText" Style="{StaticResource Caption}" TextWrapping="Wrap"/></ScrollViewer></Expander>
-       <StackPanel Grid.Row="4" Margin="0,10,0,0"><TextBlock Name="SearchButton" Text="Пересчитывается автоматически при изменении данных" Style="{StaticResource Caption}"/><Button Name="NextScanButton" Content="Выбрать следующую пару для проверки" Click="ShowScanQueueClick" Margin="0,8,0,0"/></StackPanel>
+       <Expander Name="SearchNotices" Header="Подробности расчёта" Margin="0,8,0,0"><ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto"><TextBlock Name="NoticesText" Style="{StaticResource Caption}" TextWrapping="Wrap"/></ScrollViewer></Expander>
+        </StackPanel>
+       </ScrollViewer>
+       <StackPanel Grid.Row="2" Margin="0,10,0,0"><TextBlock Name="SearchButton" Text="Пересчитывается автоматически при изменении данных" Style="{StaticResource Caption}"/><Button Name="NextScanButton" Content="Выбрать следующую пару для проверки" Click="ShowScanQueueClick" Margin="0,8,0,0"/></StackPanel>
       </Grid>
      </TabItem>
     </local:SmoothTabs>
-    <Grid Name="SettingsPane" Margin="20,12,20,0" Visibility="Collapsed">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <DockPanel Margin="0,0,0,20"><Button DockPanel.Dock="Right" Content="К оверлею" Click="SettingsClick" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Настройки" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="6rFlip · обмен валют PoE2" Style="{StaticResource Caption}" Margin="0,4,0,0"/></StackPanel></DockPanel>
-     <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
-      <StackPanel>
-       <TextBlock Text="Лига" Style="{StaticResource Caption}"/>
-        <ComboBox Name="HistoryLeagueBox" SelectionChanged="HistoryLeagueChanged" ToolTip="Лига для истории и прайсчека" AutomationProperties.Name="Лига" Margin="0,4,0,12"/>
-       <TextBlock Text="Лоты прайсчека" Style="{StaticResource Caption}"/><ComboBox Name="ListingAvailability" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="ListingAvailabilityChanged" AutomationProperties.Name="Лоты прайсчека" Margin="0,4,0,12"/>
-       <TextBlock Text="Моды при открытии предмета" Style="{StaticResource Caption}"/><ComboBox Name="InitialModSelection" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="ListingAvailabilityChanged" AutomationProperties.Name="Моды при открытии предмета" ToolTip="Применяется к следующему предмету. Текущие фильтры сохраняются." Margin="0,4,0,12"/>
+    <Grid Name="SettingsPane" Margin="16,0,16,0" Visibility="Collapsed">
+     <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <DockPanel><Button DockPanel.Dock="Right" Content="К маршрутам" Click="RouteFiltersClick" Style="{StaticResource TextButton}"/><TextBlock Text="Фильтры маршрутов" FontSize="16" VerticalAlignment="Center"/></DockPanel>
+     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,12,4,0"><StackPanel>
        <TextBlock Text="Тип маршрута" Style="{StaticResource Caption}"/><ComboBox Name="KindBox" SelectedIndex="0"><ComboBoxItem Content="Все циклы (2–5 обменов)"/><ComboBoxItem Content="Спред одной пары"/><ComboBoxItem Content="Треугольник"/><ComboBoxItem Content="Цепочка 4–5 обменов"/></ComboBox>
        <TextBlock Text="Исполнение" Style="{StaticResource Caption}"/><ComboBox Name="ModeBox" SelectedIndex="2"><ComboBoxItem Content="Встречные заявки"/><ComboBoxItem Content="Свои заявки"/><ComboBoxItem Content="Все способы (включая смешанные)"/></ComboBox>
        <TextBlock Text="По умолчанию — все валюты. Объём подбирается с учётом округления; бюджет и золото не ограничивают поиск." Style="{StaticResource Caption}" Margin="0,12,0,8"/>
@@ -157,38 +151,55 @@
         <TextBox Name="SlippageBox" Text="0.1" IsEnabled="{Binding IsChecked, ElementName=UseSlippage}"/>
        </StackPanel></Expander>
        <TextBlock Name="FilterError" Foreground="{StaticResource Warning}" TextWrapping="Wrap" Margin="0,12,0,0"/>
-      </StackPanel>
 
-      </ScrollViewer>
-      <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0"><StackPanel>
-       <TextBlock Text="Поверх игры" Style="{StaticResource SectionTitle}"/>
-       <TextBlock Text="Перетащи панель за заголовок. Чтобы изменить размер, потяни за нижний правый угол." Style="{StaticResource Caption}" LineHeight="18"/>
-       <TextBlock Text="Непрозрачность панели" Margin="0,20,0,8"/>
-       <Slider Name="OpacitySlider" Minimum="0.55" Maximum="1" Value="0.96" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" ValueChanged="OverlayOpacityChanged" ToolTip="Непрозрачность оверлея"/>
-       <TextBlock Text="Используй оконный режим игры или окно без рамки." Style="{StaticResource Caption}" Margin="0,16,0,20" LineHeight="18"/>
-       <TextBlock Text="Данные" Style="{StaticResource SectionTitle}"/>
-       <WrapPanel><Button Content="Импорт JSON" Click="ImportClick" Style="{StaticResource ToolbarButton}"/><Button Content="Экспорт JSON" Click="ExportClick" Style="{StaticResource ToolbarButton}"/><Button Content="Что проверить" Click="ShowScanQueueClick" Style="{StaticResource ToolbarButton}"/><Button Content="Учебный пример" Click="DemoClick" Style="{StaticResource ToolbarButton}"/></WrapPanel>
-       <Button Content="Открыть папку данных" Click="DataFolderClick" Margin="0,8,0,0"/>
-       <TextBlock Text="Здесь хранятся пары, снимки и резервные копии." Style="{StaticResource Caption}" Margin="0,8,0,0"/>
-       <Button Content="Калибровка следующего снимка" Click="ResetCalibrationClick" Margin="0,12,0,0"/>
-       <TextBlock Text="Нужна только если автоматический поиск областей не сработал" Style="{StaticResource Caption}" Margin="0,8,0,20"/>
-       <TextBlock Text="Обновления" Style="{StaticResource SectionTitle}"/>
-       <TextBlock Name="UpdateVersion" Style="{StaticResource Caption}"/>
-       <WrapPanel Margin="0,8,0,0">
-        <Button Name="CheckUpdateButton" Content="Проверить обновления" Click="CheckUpdateClick" Style="{StaticResource ToolbarButton}"/>
-        <Button Name="InstallZipButton" Content="Установить ZIP" Click="InstallZipClick" Style="{StaticResource ToolbarButton}"/>
-        <Button Content="Страница версий" Click="ReleasesClick" Style="{StaticResource ToolbarButton}"/>
-       </WrapPanel>
-       <TextBlock Name="UpdateStatus" Text="Пары и снимки сохраняются при обновлении." Style="{StaticResource Caption}" Margin="0,8,0,8"/>
-       <Button Name="InstallUpdateButton" Content="Скачать обновление" Click="InstallUpdateClick" Visibility="Collapsed"/>
-       <Button Content="Закрыть 6rFlip" Click="ExitClick" HorizontalAlignment="Left" Margin="0,16,0,0"/>
-      </StackPanel></ScrollViewer>
-     </Grid>
+     </StackPanel></ScrollViewer>
     </Grid>
+    <local:SmoothTabs x:Name="GlobalSettingsContent" Visibility="Collapsed" Margin="24,8,24,24">
+     <TabItem Header="Общие" Name="GeneralSettingsTab">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,24,4,0">
+       <TextBlock Text="Лига"/><ComboBox Name="HistoryLeagueBox" SelectionChanged="HistoryLeagueChanged" ToolTip="Лига для истории и прайсчека" AutomationProperties.Name="Лига" Margin="0,8,0,4"/>
+       <TextBlock Text="Общая для прайсчека и истории обмена" Style="{StaticResource Caption}" Margin="0,0,0,24"/>
+       <TextBlock Text="Объявления прайсчека"/><ComboBox Name="ListingAvailability" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="ListingAvailabilityChanged" AutomationProperties.Name="Лоты прайсчека" Margin="0,8,0,24"/>
+       <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <StackPanel><TextBlock Text="Валюта оценки"/><ComboBox Name="EstimateCurrency" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="ListingAvailabilityChanged" AutomationProperties.Name="Валюта оценки" Margin="0,8,0,0"/></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Text="Моды при открытии"/><ComboBox Name="InitialModSelection" DisplayMemberPath="Text" SelectedValuePath="Id" SelectionChanged="ListingAvailabilityChanged" AutomationProperties.Name="Моды при открытии предмета" Margin="0,8,0,0"/></StackPanel>
+       </Grid>
+       <TextBlock Text="Выбор модов — для следующего предмета. Текущие фильтры не меняются." Style="{StaticResource Caption}" Margin="0,8,0,24"/>
+       <CheckBox Name="CurrencyNames" Content="Названия рядом со значками валют" Checked="ListingAvailabilityChanged" Unchecked="ListingAvailabilityChanged"/>
+       <TextBlock Text="Подписи валют в ценах и шагах обмена" Style="{StaticResource Caption}" Margin="24,8,0,0"/>
+      </StackPanel></ScrollViewer>
+     </TabItem>
+     <TabItem Header="Оверлей" Name="OverlaySettingsTab"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,24,4,0">
+      <TextBlock Text="Непрозрачность окон"/><Slider Name="OpacitySlider" Minimum="0.55" Maximum="1" Value="0.96" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1" ValueChanged="OverlayOpacityChanged" ToolTip="Непрозрачность оверлея" Margin="0,12,0,24"/>
+      <TextBlock Text="Перетаскивай окна за верхнюю строку. Во время движения они становятся полупрозрачными." Style="{StaticResource Caption}"/>
+      <TextBlock Text="Используй оконный режим игры или окно без рамки." Style="{StaticResource Caption}" Margin="0,12,0,24"/>
+      <Button Content="Калибровка следующего снимка" Click="ResetCalibrationClick" HorizontalAlignment="Left"/>
+      <TextBlock Text="Если автоматический поиск области обмена не сработал" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+     </StackPanel></ScrollViewer></TabItem>
+     <TabItem Header="Клавиши" Name="KeysSettingsTab"><StackPanel Margin="0,24,0,0">
+      <Grid Margin="0,0,0,20"><TextBlock Text="Цена предмета"/><TextBlock Text="Ctrl + D" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondary}"/></Grid>
+      <Grid Margin="0,0,0,20"><TextBlock Text="Снимок стакана"/><TextBlock Text="Alt + V" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondary}"/></Grid>
+      <Grid><TextBlock Text="Закрыть активное окно"/><TextBlock Text="Esc" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondary}"/></Grid>
+      <TextBlock Text="В русской раскладке V — физическая клавиша М. Освободи эти сочетания в других оверлеях." Style="{StaticResource Caption}" Margin="0,24,0,0"/>
+     </StackPanel></TabItem>
+     <TabItem Header="Обновления" Name="UpdatesSettingsTab"><StackPanel Margin="0,24,0,0">
+      <TextBlock Name="UpdateVersion" FontSize="16"/>
+      <TextBlock Name="UpdateStatus" Text="Пары и снимки сохраняются при обновлении." Style="{StaticResource Caption}" Margin="0,12,0,20"/>
+      <WrapPanel><Button Name="CheckUpdateButton" Content="Проверить обновления" Click="CheckUpdateClick" Style="{StaticResource PrimaryButton}" Margin="0,0,12,8"/><Button Name="InstallUpdateButton" Content="Скачать обновление" Click="InstallUpdateClick" Visibility="Collapsed" Margin="0,0,0,8"/></WrapPanel>
+      <WrapPanel Margin="0,8,0,0"><Button Name="InstallZipButton" Content="Установить из ZIP" Click="InstallZipClick" Style="{StaticResource ToolbarButton}"/><Button Content="Страница версий" Click="ReleasesClick" Style="{StaticResource ToolbarButton}"/></WrapPanel>
+     </StackPanel></TabItem>
+     <TabItem Header="Данные" Name="DataSettingsTab"><StackPanel Margin="0,24,0,0">
+      <WrapPanel><Button Content="Импорт JSON" Click="ImportClick" Style="{StaticResource ToolbarButton}"/><Button Content="Экспорт JSON" Click="ExportClick" Style="{StaticResource ToolbarButton}"/></WrapPanel>
+      <Button Content="Открыть папку данных" Click="DataFolderClick" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+      <TextBlock Text="Пары, снимки и резервные копии" Style="{StaticResource Caption}" Margin="0,8,0,24"/>
+      <Button Content="Учебный пример" Click="DemoClick" Style="{StaticResource TextButton}" HorizontalAlignment="Left"/>
+      <Button Content="Закрыть 6rFlip" Click="ExitClick" Style="{StaticResource TextButton}" Foreground="{StaticResource Warning}" HorizontalAlignment="Left" Margin="0,24,0,0"/>
+     </StackPanel></TabItem>
+    </local:SmoothTabs>
     <ContentControl Name="CalibrationHost" Visibility="Collapsed" Margin="16"/>
    </Grid>
-   <Border Grid.Row="2" Name="StatusBar" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Margin="16,16,16,0" Padding="0,12,16,12">
-    <TextBlock Name="StatusLabel" Text="Alt+V в игре — снять стакан" Foreground="{StaticResource TextSecondary}" FontSize="12" MaxHeight="48" TextTrimming="CharacterEllipsis"/>
+   <Border Grid.Row="2" Name="StatusBar" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Margin="16,12,16,0" Padding="0,8,16,8">
+    <TextBlock Name="StatusLabel" Text="Alt+V в игре — снять стакан" Foreground="{StaticResource TextSecondary}" FontSize="11" MaxHeight="40" TextTrimming="CharacterEllipsis"/>
    </Border>
    <Thumb Name="ResizeGrip" Grid.Row="2" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" Cursor="SizeNWSE" DragDelta="ResizeOverlay"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Path Stroke="{StaticResource TextMuted}" StrokeThickness="1" Data="M 4,12 L 12,4 M 8,12 L 12,8"/></Border></ControlTemplate></Thumb.Template></Thumb>
   </Grid>

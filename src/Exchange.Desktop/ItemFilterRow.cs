@@ -13,24 +13,33 @@ internal sealed class ItemFilterRow
 {
     public string Kind { get; }
     public string Id { get; }
-    public string Group { get; }
+    public string Group { get; private set; }
     public decimal? Original { get; }
     public CheckBox Toggle { get; }
     public TextBox Minimum { get; } = new();
     public TextBox Maximum { get; } = new();
     public Grid View { get; } = new();
-    public IReadOnlyList<StatMatch> Matches { get; }
+    public IReadOnlyList<StatMatch> Matches { get; private set; }
+    public bool IsFractured => Group == "fractured";
     public StatMatch? SelectedMatch => Matches.FirstOrDefault();
     public bool Enabled => Toggle.IsChecked == true;
     public string Selected { get; }
 
     public ItemFilterRow(string kind, string id, string group, string label, decimal? value, bool enabled,
-        Action changed, IReadOnlyList<StatMatch>? matches = null, string? selected = null)
+        Action changed, IReadOnlyList<StatMatch>? matches = null, string? selected = null, IReadOnlyList<StatMatch>? ordinaryMatches = null)
     {
         Kind = kind; Id = id; Group = group; Original = value; Matches = matches ?? []; Selected = selected ?? "";
-        View.ColumnDefinitions.Add(new()); View.ColumnDefinitions.Add(new() { Width = new(8) }); View.ColumnDefinitions.Add(new() { Width = new(120) });
-        var left = new Grid { Margin = new(12, 1, 12, 1), VerticalAlignment = VerticalAlignment.Center };
-        Toggle = new() { Content = label, IsChecked = enabled, Style = (Style)Application.Current.FindResource("ItemTextToggle") };
+        View.ColumnDefinitions.Add(new()); View.ColumnDefinitions.Add(new() { Width = new(8) }); View.ColumnDefinitions.Add(new() { Width = new(112) });
+        var left = new Grid { MinHeight = 22, Margin = new(12, 1, 12, 1), VerticalAlignment = VerticalAlignment.Center };
+        Toggle = new() { Content = label, IsChecked = enabled, Style = (Style)Application.Current.FindResource(kind == "flag" ? "FlagToggle" : "ItemTextToggle") };
+        void UpdateColour()
+        {
+            var colour = Group == "fractured" || kind == "flag" && id == "sanctified" ? "Fractured"
+                : kind == "flag" && id == "corrupted" && selected == "true" ? "Corrupted"
+                : kind == "stat" && Group != "pseudo" ? "ItemMod" : "TextSecondary";
+            Toggle.Foreground = (Brush)Application.Current.FindResource(colour);
+        }
+        UpdateColour();
         AutomationProperties.SetName(Toggle, label); left.Children.Add(Toggle); View.Children.Add(left);
         var right = new Grid { Margin = new(4, 1, 4, 1), VerticalAlignment = VerticalAlignment.Center };
         right.ColumnDefinitions.Add(new()); right.ColumnDefinitions.Add(new() { Width = new(4) }); right.ColumnDefinitions.Add(new());
@@ -52,7 +61,18 @@ internal sealed class ItemFilterRow
         }
         void UpdateEnabled() { right.IsEnabled = Enabled; right.Opacity = Enabled ? 1 : .45; }
         Toggle.Checked += (_, _) => { UpdateEnabled(); changed(); };
-        Toggle.Unchecked += (_, _) => { UpdateEnabled(); changed(); };
+        Toggle.Unchecked += (_, _) =>
+        {
+            if (IsFractured)
+            {
+                Group = "explicit";
+                Matches = ordinaryMatches ?? [];
+                Toggle.IsEnabled = Matches.Count > 0;
+                Toggle.ToolTip = Matches.Count == 0 ? "Обычный вариант мода пока не найден в каталоге трейда" : "Обычный мод · без ограничения fractured";
+                UpdateColour();
+            }
+            UpdateEnabled(); changed();
+        };
         UpdateEnabled();
         if (Matches.Count == 1 && Matches[0].Hint is { } hint) Toggle.ToolTip = hint;
     }
