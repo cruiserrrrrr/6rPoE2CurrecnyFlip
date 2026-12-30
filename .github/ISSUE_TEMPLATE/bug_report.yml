@@ -1,20 +1,20 @@
-name: Ошибка
-description: Ошибка OCR, расчёта или запуска
+name: Bug report · English
+description: Report a recognition, calculation or startup problem
 body:
   - type: input
     id: version
     attributes:
-      label: Версия 6rFlip и Windows
+      label: 6rFlip and Windows versions
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Что сделали и что получилось
+      label: Steps to reproduce and what happened
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Данные для проверки
-      description: Разрешение, масштаб UI, текст ошибки, строки стакана. Не прикладывайте токены или личные данные.
+      label: Details for verification
+      description: Screen resolution, UI scale, error message and order-book rows. Do not include tokens or personal data.

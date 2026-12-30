@@ -1,85 +1,87 @@
-# Как пользоваться 6rFlip
+# Using 6rFlip
 
-**Бета-версия:** приложение находится в разработке, функциональность ещё не завершена, возможны ошибки.
+**Beta:** the app is still in development. Features are not yet complete, and bugs may occur.
 
-## Запуск
+**English** · [Русский](QUICKSTART.ru.md)
 
-Скачай Windows ZIP со [страницы версий](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/releases), распакуй весь архив в отдельную папку и запусти `6rFlip.exe`. Дополнительно устанавливать Python или .NET не нужно.
+## Start
 
-В PoE2 выбери английский язык и оконный режим или окно без рамки.
+Download the Windows ZIP from [Releases](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/releases), extract the entire archive into its own folder, and run `6rFlip.exe`. No separate Python or .NET installation is needed.
 
-## Выбрать, что проверить
+Set PoE2 to English and use windowed or borderless mode. The current app interface is in Russian; the labels below include their on-screen names.
 
-История GGG загружается при запуске и проверяется каждые 30 минут. Во вкладке **«Проверить»** выбери свою лигу и подсказку, затем нажми **«Проверить выбранную связку»**. Панель покажет I Have и I Want для следующего снимка.
+## Choose what to scan
 
-Подсказки учитывают активность рынков, разброс часовых курсов и уже проверенные пары. Пара, замыкающая цепочку, получает дополнительный приоритет. Исторический разброс — не гарантированная прибыль.
+GGG history loads at startup and checks for new data every 30 minutes. In **Scan («Проверить»)**, choose your league and a suggestion, then select **Check selected route («Проверить выбранную связку»)**. The panel shows I Have and I Want for the next capture.
 
-После подтверждения снимка панель покажет следующий шаг. Один Alt-стакан закрывает оба направления: менять валюты местами для второго снимка не нужно. Проверенные пары на 10 минут уходят из очереди. Без сети используются сохранённые сводки; данные старше 6 часов не создают новых подсказок.
+Suggestions consider market activity, the spread of hourly rates and pairs already checked. A pair that completes a cycle receives extra priority. Historical price variation is not guaranteed profit.
 
-## Добавить пару
+After you confirm a capture, the panel shows the next step. One Alt order book covers both directions; you do not need to swap the currencies for a second capture. Checked pairs leave the queue for 10 minutes. Cached summaries are used offline; data older than six hours does not create new suggestions.
 
-1. Открой валютную пару на Currency Exchange.
-2. Наведи курсор на курс и удерживай **Alt**, чтобы раскрыть стакан.
-3. Не отпуская Alt, нажми **V** — физическая **М** в русской раскладке.
-4. Дождись результата во вкладке **«Проверка»**.
-5. Сверь валюты, цены и объёмы со снимком. При необходимости исправь поля и нажми **«Подтвердить пару»**.
+## Add a pair
 
-Кнопка **«Снимок»** открывает исходное изображение. Знак `?` обозначает поле, которое нужно исправить.
+1. Open a currency pair on Currency Exchange.
+2. Hover over the exchange rate and hold **Alt** to reveal the order book.
+3. While holding Alt, press **V** — the physical **М** key on a Russian keyboard layout.
+4. Wait for the result in **Review («Проверка»)**.
+5. Compare the currencies, prices and stock with the capture. Correct fields if needed, then select **Confirm pair («Подтвердить пару»)**.
 
-Для сохранённого изображения используй **«Распознать PNG»**, для ручного ввода — **«Ввести пару»**.
+**Capture («Снимок»)** opens the original image. A `?` marks a field that needs correction.
 
-## Посмотреть связки
+Use **Recognize PNG («Распознать PNG»)** for a saved image or **Enter pair («Ввести пару»)** for manual input.
 
-Маршруты пересчитываются автоматически после подтверждения снимка, импорта данных и изменения фильтров. Во вкладке **«Маршруты»** показаны начальная валюта, необходимая сумма и прибыль. Выбери связку и раскрой **«Шаги выбранной связки»**, чтобы увидеть порядок обменов.
+## Read routes
 
-По умолчанию поиск идёт по всем добавленным валютам. Для каждой связки подбирается минимальная целая сделка. Ограничения бюджета, золота, прибыли и свежести находятся в **«Фильтрах»** и включаются отдельно.
+Routes recalculate automatically after a confirmed capture, data import or filter change. **Routes («Маршруты»)** shows the starting currency, required amount and profit. Select a route and expand **Selected route steps («Шаги выбранной связки»)** to see the exchanges in order.
 
-В режиме **«Свои заявки»** нужно выставлять лимитные заявки и ждать исполнения. Встречные заявки рассчитываются по доступным предложениям. Перед обменом обнови старые снимки.
+By default, the search covers all added currencies and chooses the smallest complete trade for each route. Budget, gold, profit and freshness limits are optional controls in **Filters («Фильтры»)**.
 
-## Проверить цену предмета
+**Own orders («Свои заявки»)** requires placing limit orders and waiting for them to fill. Existing orders use currently available offers. Refresh old captures before trading.
 
-Наведи курсор на предмет в игре, нажми **Ctrl+D**. Отпускать Ctrl не нужно. Приложение выполнит одно копирование текста предмета и откроет карточку поверх игры.
+## Check an item’s price
 
-Включай нужные свойства, моды и псевдосуммы кликом по строке. Вынесенная панель справа меняет минимум и максимум каждой строки. «По базе» отключает моды, «От значения» задаёт нижнюю границу выбранных модов по предмету, «−10%» уменьшает нижнюю границу выбранных модов на 10% от значения на предмете. Максимум по умолчанию пустой; заданный вручную максимум сохраняется. Поиск обновляется автоматически.
+Hover over an item in the game and press **Ctrl+D**. You do not need to release Ctrl first. The app copies the item text once and opens its card over the game.
 
-Для первого поиска по умолчанию выбираются важные моды. В общих настройках доступны также режимы «Все» и «Вручную». У оружия отдельными строками показаны общий, физический и элементальный DPS, шанс критического удара и скорость атак — их тоже можно включать в поиск.
+Click properties, modifiers and pseudo stats to toggle them. The separate right-hand panel edits each row’s minimum and maximum. **Base only («По базе»)** disables modifier filters. **From value («От значения»)** uses the item’s value as the minimum of selected modifiers. **−10%** lowers that minimum by 10% of the item’s value. Maximums are blank by default; manually entered maximums are preserved. Search updates automatically.
 
-Название уникального предмета, база и редкость переключаются прямо в заголовке. Редкость можно отключить, но нельзя заменить другой. Локальные и глобальные свойства определяются автоматически.
+The first search selects important modifiers by default. Global settings also offer **All («Все»)** and **Manual («Вручную»)** modes. Weapons show total, physical and elemental DPS, critical hit chance and attack speed as separate filters.
 
-Снизу показаны первые 10 дешёвых объявлений. Оценка — их медиана по отдельной валюте и разным продавцам; при менее чем трёх продавцах показывается только минимум. Это цены предложений, не подтверждённых продаж. Наведи курсор на лот для просмотра свойств или открой поиск на официальном трейде.
+Toggle a unique item’s name, base type and rarity in the header. Rarity can be disabled but cannot be changed to another rarity. Local and global properties are resolved automatically.
 
-Лига, доступность лотов и валюта ориентировочной оценки выбираются в общих настройках. Оценка переводится по свежим снимкам или истории GGG текущей лиги; если курса нет, остаётся в исходной валюте с пояснением. По умолчанию включён мгновенный выкуп. Цена каждого лота — число и иконка валюты продавца.
+The table shows the first 10 inexpensive listings. The estimate uses the median by currency and distinct sellers; with fewer than three sellers, it shows only the minimum. These are asking prices, not confirmed sales. Hover over a listing to inspect the item, or open the search on the official trade site.
 
-Клик в игру или **Esc** закрывает прайсчек. Шестерёнка открывает отдельное окно общих настроек. **Alt+V** по-прежнему снимает стакан. Если Ctrl+D занят другим оверлеем, освободи это сочетание.
+League, listing availability and estimate currency are global settings. Conversion uses fresh captures or GGG history for the current league; if a rate is unavailable, the estimate keeps the original currencies and explains why. Instant buyout is selected by default. Every listing shows the seller’s amount and currency icon.
 
-## Управление панелью
+Click the game or press **Esc** to close the price check. The gear opens a separate global settings window. **Alt+V** still captures the currency order book. If another overlay uses Ctrl+D, free that shortcut first.
 
-- Перетаскивай панель за заголовок; во время движения она становится полупрозрачной.
-- Меняй размер за нижний правый угол.
-- Кнопка **«−»** сворачивает и разворачивает панель.
-- Шестерёнка открывает настройки.
-- **Esc** закрывает настройки или сворачивает панель.
+## Move and resize
 
-## Обновление и сохранения
+- Drag a panel by its header; it becomes translucent while moving.
+- Resize from the bottom-right corner.
+- **−** collapses or expands the currency panel.
+- The gear opens settings.
+- **Esc** closes settings or collapses the currency panel.
 
-В настройках нажми **«Проверить обновления» → «Скачать обновление» → «Установить и перезапустить»**.
+## Updates and saved data
 
-Другой вариант: скачай Windows ZIP со страницы версий и выбери **«Установить ZIP»**. Архивы GitHub с названием `Source code` для установки не подходят.
+In settings, select **Check for updates («Проверить обновления»)**, **Download update («Скачать обновление»)**, then **Install and restart («Установить и перезапустить»)**.
 
-Пары и снимки хранятся в `%LOCALAPPDATA%\6rFlip`. Открыть эту папку можно из настроек. Снимки не удаляются автоматически; предыдущие сохранения пар находятся в `backups`.
+You can also download the Windows ZIP from Releases and choose **Install ZIP («Установить ZIP»)**. GitHub’s `Source code` archives are not installation packages.
 
-## Если что-то не работает
+Pairs and captures are stored in `%LOCALAPPDATA%\6rFlip`. Open this folder from settings. Captures are not deleted automatically; earlier pair saves are kept in `backups`.
 
-| Проблема | Что сделать |
+## Troubleshooting
+
+| Problem | What to try |
 | --- | --- |
-| Alt+V не срабатывает | Сделай окно игры активным. Если сочетание занято другим приложением, освободи его. |
-| Получился чёрный снимок | Переключи игру в оконный режим или окно без рамки. |
-| Не найдены валюты или стакан | Удерживай Alt над курсом. Если не помогло, выбери «Калибровка следующего снимка» в настройках. |
-| Не прочитано название | Введи английское название из игры в поле I Have или I Want. |
-| Не прочитаны цифры | Открой «Снимок» и исправь отмеченные поля. Сохрани знаки `<` и `>`. |
-| Нет маршрутов | Проверь включённые ограничения и наличие всех пар для полного цикла. Причина указана в «Подробностях расчёта». |
-| Не работает обновление | Скачай Windows ZIP со страницы версий и выбери «Установить ZIP». |
+| Alt+V does nothing | Focus the game. Free the shortcut if another app uses it. |
+| The capture is black | Switch the game to windowed or borderless mode. |
+| Currencies or order book not found | Hold Alt over the rate. If needed, use **Calibrate next capture («Калибровка следующего снимка»)** in settings. |
+| An item name was not read | Enter its English in-game name in I Have or I Want. |
+| Numbers were not read | Open **Capture («Снимок»)** and correct marked fields. Preserve `<` and `>` signs. |
+| No routes | Check enabled limits and whether every pair needed for a cycle is present. See **Calculation details («Подробности расчёта»)** for the reason. |
+| Updating fails | Download the Windows ZIP from Releases and choose **Install ZIP («Установить ZIP»)**. |
 
-Если проблема осталась, [создай обращение](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/issues): укажи версию приложения, опиши действие и приложи снимок ошибки.
+If the issue persists, [open an issue](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/issues) with your app version, steps to reproduce and a screenshot of the error.
 
-Панели отображаются только поверх активной PoE 2, скрываются при сворачивании игры и переходе в другие приложения. Значок 6rFlip остаётся в трее: через него можно вернуться к игре, открыть настройки или выйти.
+Panels appear only over active PoE2 and hide when the game is minimized or another app is selected. The tray icon can return to the game, open settings or exit 6rFlip.

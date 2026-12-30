@@ -1,46 +1,48 @@
-# Расчёт сделок
+# Trade calculations
 
-## Два независимых измерения
+**English** · [Русский](CALCULATIONS.ru.md)
 
-Тип маршрута: двухшаговый спред A→B→A, треугольник A→B→C→A, цикл из 4–5 обменов. Открытая конвертация A→…→B — отдельная будущая функция: сравнение с прямой конвертацией, а не прибыль замкнутого цикла.
+## Route type and execution
 
-Исполнение: встречные заявки / свои заявки / смешанное. Каждое колено хранит свой способ исполнения. В режиме «смешанное» поиск допускает оба типа колен, включая маршруты только одного типа; число колен с ожиданием ограничено фильтром.
+Route types are a two-step spread A→B→A, a triangle A→B→C→A, and cycles of four or five exchanges. Open conversion A→…→B is a future feature: it would compare against a direct conversion rather than measure closed-cycle profit.
 
-## Нормализация Alt-стакана
+Execution can use existing orders, your own orders, or a mixture. Each leg retains its execution method. Mixed mode permits both methods, including routes that use only one; an optional filter limits the number of legs that require waiting.
 
-Отношение r всегда `I Want / I Have`. Available образует направление Have→Want с курсом r, запасом в Want. Competing образует обратное направление Want→Have с курсом 1/r, запасом в Have. Обратный курс нельзя получать инверсией Available.
+## Normalizing the Alt order book
 
-Последний `<`/`>` — агрегат по неизвестным ценам. Его нельзя считать одним ценовым уровнем. Неизвестный Stock также не исполняется.
+The ratio r always means `I Want / I Have`. Available creates the Have→Want direction at rate r, with stock measured in Want. Competing creates the reverse Want→Have direction at rate 1/r, with stock measured in Have. The reverse market rate must not be derived by inverting Available.
 
-Снимки хранят лигу, обе валюты, время, источник, уверенность распознавания. Для пары выбирается только новейший снимок независимо от ориентации. Если новейший невалиден по фильтрам, молчаливого отката к устаревшему нет. Учебные и реальные данные не смешиваются. История API вообще имеет другой тип модели.
+The final `<`/`>` row aggregates unknown prices and cannot be treated as one price level. Rows with unknown stock are also excluded from execution.
 
-## Округление и расходы
+Snapshots retain the league, both currencies, timestamp, source and recognition confidence. Only the newest snapshot of a pair is selected, regardless of orientation. If it fails the enabled filters, the app does not silently fall back to an older snapshot. Demonstration and real data are kept separate. API history uses a separate model entirely.
 
-Получение на уровне округляется вниз до целых единиц. Необходимая оплата — вверх. Исполнение последовательно расходует уровни от лучшего к худшему. Это консервативная модель, не точная копия серверного матчинга GGG: размер отдельных заявок и их точные дробные отношения из агрегированного интерфейса неизвестны.
+## Rounding and costs
 
-Текстовый импорт закладывает абсолютную погрешность в одну последнюю отображённую десятичную цифру каждого нецелого числа. Целый якорь отношения считается точным; если интерфейс скрывает дробь полностью, нужна отдельная проверка. В JSON погрешность задаётся явно полем `ratioUncertainty`. Дополнительно к встречным курсам применяется пользовательский запас на каждом колене.
+The amount received at each level is rounded down to whole units; the required payment is rounded up. Execution consumes levels from best to worst. This is a conservative model, not an exact reproduction of GGG server matching: the aggregated interface does not expose individual order sizes or exact fractional ratios.
 
-Валютная прибыль = конечная исходная валюта + неистраченный исходный остаток − начальный капитал. Промежуточные остатки показаны отдельно без рыночной переоценки. Золото = сумма «полученное количество × тариф получаемой валюты» по всем коленам. Неизвестный тариф остаётся неизвестным. Расход золота на отмены/перестановку в preview не моделируется.
+Text imports allow an absolute error of one unit in the last displayed decimal place of each non-integer value. The integer anchor of a ratio is treated as exact; a fraction hidden entirely by the game needs separate verification. JSON imports specify uncertainty explicitly with `ratioUncertainty`. A user-selected rate buffer can also apply to each leg using existing orders.
 
-## Свои заявки
+Currency profit = final starting currency + unspent starting-currency balance − starting capital. Intermediate balances are shown separately without market revaluation. Gold cost is the sum of “amount received × fee for the received currency” across all legs. Unknown fees remain unknown. The preview does not model gold spent on cancelling or replacing orders.
 
-Для двухстороннего стакана с положительным спредом свои заявки по умолчанию ставятся по лучшим отображённым ценам без скрытого улучшения. Исторический пример пользователя: купить 1 Mirror за 2962 Divine, продать за 2988 Divine, получить 26 Divine при исполнении обеих заявок. Объём конкурентов не считается гарантированным спросом; ожидание не прогнозируется. Максимальное количество получения по своей заявке задаётся техническим пределом. «Перед стенкой» и оценка очереди — следующие этапы.
+## Your own orders
 
-## Поиск и подбор суммы
+For a two-sided book with a positive spread, own orders use the best displayed prices by default, without an implicit price improvement. A historical example: buy one Mirror for 2,962 Divine, sell it for 2,988 Divine, and gain 26 Divine if both orders fill. Competing stock is not guaranteed demand, and wait time is not predicted. A technical cap limits the amount received through an own order. Queue estimates and placing orders ahead of a price wall are future work.
 
-Перебор простых циклов без повторных валют, кроме возвращения в начальную, по всем валютам графа. До 5 колен. Исходная валюта, бюджет, золото, минимум прибыли, свежесть, разрыв снимков и запас курса по умолчанию не ограничивают поиск. Отрицательные и нулевые результаты также показаны; прибыльные идут выше.
+## Search and trade size
 
-Без бюджета объём увеличивается по изменениям целого результата до первой прибыльной сделки, чтобы округление небольших сумм не скрывало флип. Если прибыльный размер не найден, остаётся минимальная полная сделка, прошедшая включённые фильтры. Вычислительные пределы явно отмечают неполный поиск. При включённом бюджете выбирается максимальная прибыль среди проверенных размеров; при равной прибыли — меньший капитал. До 1000 единиц перебор полный. Выше проверяются 1–128, 256 равномерных точек, минимальный полный объём и его первые 512 кратных; глобальный оптимум не гарантируется.
+The search enumerates simple cycles over all currencies in the graph, with no repeated currency except the return to the start, and up to five legs. Starting currency, budget, gold, minimum profit, freshness, snapshot time gap and rate buffer do not restrict the search by default. Zero and negative results are also shown, with profitable routes ranked first.
 
-Исходные операнды отношения сохраняются: 2962 × (1 : 2962) дают ровно одну единицу, без потери на decimal-округлении. Для старых JSON точная целая обратная цена восстанавливается лишь при совпадении её decimal-представления с сохранённым курсом.
+Without a budget, trade size grows at whole-unit output changes until the first profitable complete trade is found, so small-trade rounding does not hide a flip. If no profitable size is found, the result is the smallest complete trade that passes the enabled filters. Computational limits explicitly mark an incomplete search. With a budget, the search selects the highest profit among tested sizes, breaking ties in favour of less capital. Sizes up to 1,000 are checked exhaustively. Above that, it checks 1–128, 256 evenly spaced points, the smallest complete size and its first 512 multiples; a global optimum is not guaranteed.
 
-Одна валютная цепочка занимает одну карточку: выбор начальной валюты и способов исполнения находится в её шагах. Обратные направления треугольников и более длинных циклов остаются отдельными цепочками. Разные исходные валюты сортируются по доходности в процентах. Капитал, прибыль и шаги подписаны валютами; золото не переводится в валютную прибыль. История GGG обновляется автоматически и помогает ранжировать пары для сканирования. Она не заменяет подтверждённые стаканы в расчёте прибыли.
+Original ratio operands are retained: 2,962 × (1 : 2,962) produces exactly one unit, without decimal rounding loss. For older JSON data, an exact integer reverse price is recovered only when its decimal representation matches the stored rate.
 
-Результаты — альтернативы, не портфель для одновременного исполнения: общий стакан может участвовать в нескольких маршрутах. Резервирование ликвидности и капитала для набора сделок запланировано отдельно.
+Each currency cycle has one card. Starting currency and execution variants are selected within its steps. Reverse directions of triangles and longer cycles remain separate routes. Routes starting in different currencies are ranked by percentage return. Capital, profit and steps show their currencies; gold is not converted into currency profit. GGG history refreshes automatically and helps rank pairs to scan. It does not replace confirmed order books in profit calculations.
 
-## Источники механик
+Results are alternatives, not a portfolio to execute simultaneously: several routes may share the same order book. Reserving liquidity and capital across a set of trades is planned separately.
 
-- [GGG Currency Exchange API](https://www.pathofexile.com/developer/docs/reference#currencyexchange): почасовые агрегаты; текущий час недоступен. Low/high за час не являются bid/ask одного момента.
-- [GGG third-party policy](https://www.pathofexile.com/developer/docs#policy): захват только по ручному нажатию.
-- [PoE2DB Currency Exchange](https://poe2db.tw/us/Currency_Exchange): тарифы золота, сверять с текущей игрой.
-- [Разбор Competing Trades](https://www.answersforgamers.com/competing-trades-path-of-exile/): единицы Stock; при интеграции сверить на Windows с обратной ориентацией пары.
+## Mechanics references
+
+- [GGG Currency Exchange API](https://www.pathofexile.com/developer/docs/reference#currencyexchange): hourly aggregates; the current hour is unavailable. An hour’s low/high are not simultaneous bid/ask prices.
+- [GGG third-party policy](https://www.pathofexile.com/developer/docs#policy): capture follows a manual key press.
+- [PoE2DB Currency Exchange](https://poe2db.tw/us/Currency_Exchange): gold fees, to be checked against the current game.
+- [Competing Trades explanation](https://www.answersforgamers.com/competing-trades-path-of-exile/): stock units; verify reverse pair orientation on Windows when integrating changes.

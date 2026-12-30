@@ -1,57 +1,59 @@
 # 6rFlip
 
-**Бета:** приложение дорабатывается, функциональность ещё не завершена, возможны ошибки.
+**Beta:** the app is still in development. Features are not yet complete, and bugs may occur.
 
-**Русский** · [English](README.en.md)
+**English** · [Русский](README.ru.md)
 
-Прайсчек предметов и поиск валютных связок в **Path of Exile 2** — в оверлее поверх игры.
+Item price checks and currency exchange routes for **Path of Exile 2**, in an overlay above the game.
 
-<a href="https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/releases"><img src="docs/images/download-ru.svg" width="336" height="72" alt="Скачать для Windows" /></a>
+<a href="https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/releases"><img src="docs/images/download-en.svg" width="336" height="72" alt="Download for Windows" /></a>
 
-[Сайт](https://cruiserrrrrr.github.io/6rPoE2CurrecnyFlip/) · [Инструкция](docs/QUICKSTART.md) · [Что нового](CHANGELOG.md)
+[Website](https://cruiserrrrrr.github.io/6rPoE2CurrecnyFlip/) · [Guide](docs/QUICKSTART.md) · [Changelog](CHANGELOG.md)
 
-## Цена предмета — Ctrl+D
+## Item prices — Ctrl+D
 
-Наведи курсор на предмет и нажми **Ctrl+D**. Появятся оценка цены и лоты с официального трейда.
+Hover over an item and press **Ctrl+D** to see a price estimate and listings from the official trade site.
 
-- Включай и выключай моды, псевдосуммы, базу и редкость кликом по строке.
-- Меняй значения в панели справа. По умолчанию задан только минимум; максимум — по желанию.
-- Для оружия доступны фильтры по DPS, физическому и элементальному DPS, криту и скорости атак.
-- Смотри свойства лота при наведении. Цена лота остаётся в валюте продавца.
-- Выбери валюту оценки в общих настройках: Divine, Chaos или Exalted.
+- Click to toggle modifiers, pseudo stats, base type and rarity.
+- Adjust values in the panel on the right. Only the minimum is set by default; the maximum is optional.
+- Filter weapons by total, physical and elemental DPS, critical hit chance and attack speed.
+- Hover over a listing to inspect the item. Listing prices keep the seller’s currency.
+- Choose the estimate currency in global settings: Divine, Chaos or Exalted.
 
-Для первого поиска приложение выбирает важные моды. В настройках можно выбрать все моды или ручной выбор. Клик в игру закрывает прайсчек.
+The first search uses a selection of important modifiers. Settings also offer all modifiers or manual selection. Click back into the game to close the price check.
 
-## Валютные связки — Alt+V
+## Currency routes — Alt+V
 
-Открой пару на Currency Exchange, наведи курсор на курс, удерживай **Alt** и нажми **V**. Проверь распознанный стакан и подтверди пару.
+Open a pair on Currency Exchange, hover over the exchange rate, hold **Alt** and press **V**. Review the captured order book and confirm the pair.
 
-- История GGG загружается автоматически и подсказывает, какие пары проверить дальше.
-- Флипы и цепочки из 2–5 обменов пересчитываются после подтверждения снимка.
-- В каждой связке видны нужная сумма, прибыль и шаги обмена.
-- Поиск идёт по всем добавленным валютам. Бюджет, золото и другие ограничения включаются отдельно.
+- GGG history loads automatically and suggests which pairs to check next.
+- Flips and routes of 2–5 exchanges recalculate after you confirm a capture.
+- Each route shows the required amount, potential profit and exchange steps.
+- Search covers all added currencies. Budget, gold and other limits are optional.
 
 <p>
-  <img src="docs/images/price-check.png" width="375" alt="Прайсчек: моды кольца, панель значений и лоты" />
-  <img src="docs/images/interface.png" width="332" alt="Валютная связка Divine → Mirror → Divine с шагами обмена" />
+  <img src="docs/images/price-check.png" width="375" alt="Item price check: ring modifiers, value sidebar and trade listings" />
+  <img src="docs/images/interface.png" width="332" alt="Divine → Mirror → Divine currency route with exchange steps" />
 </p>
 
-*Примеры интерфейса с демонстрационными данными, не текущие цены.*
+*Interface examples with demonstration data, not current prices.*
 
-## Начать
+## Get started
 
-1. Скачай `6rFlip-<версия>-win-x64.zip`, распакуй весь архив и запусти `6rFlip.exe`.
-2. В PoE2 включи английский интерфейс и оконный режим или окно без рамки.
-3. Выбери свою лигу в настройках 6rFlip и используй **Ctrl+D** для предметов или **Alt+V** для стаканов.
+1. Download `6rFlip-<version>-win-x64.zip`, extract the entire archive and run `6rFlip.exe`.
+2. Set PoE2 to English and use windowed or borderless mode.
+3. Select your league in 6rFlip settings. Use **Ctrl+D** for items and **Alt+V** for order books.
 
-Нужны **Windows 10/11 x64**. Дополнительно устанавливать .NET или Python не требуется. В русской раскладке для Alt+V используется физическая клавиша **М**.
+Requires **Windows 10/11 x64**. No separate .NET or Python installation is needed. The app interface is currently in Russian.
 
-## Обновление
+For currency captures, open **«Проверка»** (Review) and click **«Подтвердить пару»** (Confirm pair). The **«Маршруты»** (Routes) tab updates automatically. The gear button opens settings.
 
-В настройках нажми **«Проверить обновления»** и установи доступную версию. Можно также скачать новый архив и выбрать **«Установить ZIP»**. Пары и снимки сохранятся.
+## Updates
 
-Оценка предмета опирается на объявления, а не завершённые продажи. Валютные расчёты используют цены на момент снимка; прибыль по своим заявкам зависит от их исполнения.
+In settings, click **«Проверить обновления»** (Check for updates) and install the available version. You can also download a new archive and choose **«Установить ZIP»** (Install ZIP). Your pairs and captures are preserved.
 
-[Сообщить об ошибке](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/issues)
+Item estimates reflect asking prices, not completed sales. Currency calculations use prices at capture time; profit from your own orders depends on those orders filling.
 
-Если 6rFlip полезен, поставь **★ [на GitHub](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip)** — это поддержит проект <3
+[Report a bug](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/issues)
+
+If 6rFlip helps you, **[give it a ★ on GitHub](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip)** to support the project <3

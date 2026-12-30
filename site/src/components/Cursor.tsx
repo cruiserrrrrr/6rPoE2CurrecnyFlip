@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+const buttonTarget = 'button:not(:disabled), [data-cursor-button="true"]'
+
 export function Cursor() {
   const cursorRef = useRef<HTMLDivElement>(null)
 
@@ -55,7 +57,7 @@ export function Cursor() {
       if (!allowed() || event.pointerType === 'touch') { hide(); return }
       mx = event.clientX
       my = event.clientY
-      target = event.target instanceof Element ? event.target.closest<HTMLElement>('a, button, [data-cursor-target]') : null
+      target = event.target instanceof Element ? event.target.closest<HTMLElement>(buttonTarget) : null
       if (!active) {
         state.x = mx
         state.y = my
@@ -67,7 +69,7 @@ export function Cursor() {
     }
     const bounds = () => {
       if (!active) return
-      target = document.elementFromPoint(mx, my)?.closest<HTMLElement>('a, button, [data-cursor-target]') ?? null
+      target = document.elementFromPoint(mx, my)?.closest<HTMLElement>(buttonTarget) ?? null
       schedule()
     }
     const keyboard = (event: KeyboardEvent) => { if (event.key === 'Tab') hide() }

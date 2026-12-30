@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
-const phrases = ['цену предметов', 'флипы валют', 'цепочки обмена']
+import type { Content } from '@/content'
 
-export function AnimatedHeadline() {
+export function AnimatedHeadline({ copy }: { copy: Content['hero']['headline'] }) {
+  const { phrases } = copy
   const [text, setText] = useState(phrases[0])
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -50,14 +51,14 @@ export function AnimatedHeadline() {
       reduced.removeEventListener('change', preference)
       document.removeEventListener('visibilitychange', visibility)
     }
-  }, [])
+  }, [phrases])
 
   return <h1 id="hero-title" ref={headingRef}>
-    <span className="sr-only">Проверяй цену предметов, флипы валют и цепочки обмена прямо в PoE2</span>
+    <span className="sr-only">{copy.accessible}</span>
     <span className="headline-visual" aria-hidden="true">
-      <span className="headline-line">Проверяй</span>
+      <span className="headline-line">{copy.verb}</span>
       <span className="headline-line headline-live"><span>{text}</span><span className="type-caret" /></span>
-      <span className="headline-line headline-muted">прямо в PoE2</span>
+      <span className="headline-line headline-muted">{copy.ending}</span>
     </span>
   </h1>
 }

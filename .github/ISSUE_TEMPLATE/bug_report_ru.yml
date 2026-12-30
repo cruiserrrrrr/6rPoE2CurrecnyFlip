@@ -1,0 +1,20 @@
+name: Ошибка · Русский
+description: Ошибка OCR, расчёта или запуска
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Версия 6rFlip и Windows
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Что сделали и что получилось
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Данные для проверки
+      description: Разрешение, масштаб UI, текст ошибки, строки стакана. Не прикладывайте токены или личные данные.

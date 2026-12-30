@@ -1,123 +1,124 @@
-# Что нового
+# Changelog
+
+**English** · [Русский](CHANGELOG.ru.md)
 
 ## 0.1.20
 
-- Новый дизайн оверлеев: компактные шапки, лёгкие кнопки, Inter и отдельное окно общих настроек.
-- Валютная панель сворачивается до 124×34; прайсчек сохраняет свои фильтры при открытии настроек.
-- База вместо случайного имени редкого предмета. Фрактурные моды выделены золотым и переходят в обычные после отключения.
-- Выбор валюты оценки, сокращение сумм K/M и необязательные подписи рядом с иконками валют.
+- Redesigned overlays with compact headers, lighter buttons, Inter, and a separate global settings window.
+- The currency panel collapses to 124×34; opening settings preserves price-check filters.
+- Rare items show their base type instead of a random name. Fractured modifiers appear in gold and become ordinary modifiers after being disabled.
+- Choose an estimate currency, use K/M amount formatting, and optionally show names beside currency icons.
 
 ## 0.1.19
 
-- Начальный выбор важных модов с режимами «Все» и «Вручную».
-- Фильтры оружия: общий, физический и элементальный DPS, крит и скорость атак.
-
-- Прайсчек заполняет только нижнюю границу числовых фильтров. Верхняя граница задаётся вручную.
-- Быстрые режимы меняют только нижнюю границу и сохраняют введённый вручную максимум.
+- Important modifiers are selected for the initial search, with All and Manual alternatives.
+- Weapon filters for total, physical and elemental DPS, critical hit chance and attack speed.
+- Numeric price-check filters set only a minimum by default. Maximums are entered manually.
+- Quick search modes change only the minimum and preserve a manually entered maximum.
 
 ## 0.1.18
 
-- Компактный прайсчек: фильтры переключаются по клику на название, редкость, свойства и моды; значения остаются в боковой панели.
-- Локальные и глобальные свойства определяются по типу предмета. Селекты вариантов убраны.
-- Таблица лотов с иконками валют и предпросмотром предмета при наведении.
-- Клик в игру закрывает прайсчек. Мгновенный выкуп включён по умолчанию; доступность лотов меняется в общих настройках.
+- Compact price check: click the name, rarity, properties and modifiers to toggle filters; edit values in the sidebar.
+- Local and global properties are resolved from the item type; variant selectors were removed.
+- Listings use currency icons and show an item preview on hover.
+- Clicking the game closes the price check. Instant buyout is the default; availability is a global setting.
 
 ## 0.1.17
 
-- Ctrl+D копирует предмет сразу, без ожидания отпускания Ctrl. Исправлен ложный отказ «буфер изменило другое окно».
-- Оверлей скрывается вместе с игрой и при переходе в другие приложения. В панели задач и Alt+Tab его нет; управление — через трей.
-- Лига перенесена в общие настройки, режимы поиска — вниз. Выбор валюты цены убран: каждый лот показывает цену продавца.
+- Ctrl+D copies the item immediately, without waiting for Ctrl release. Fixed false “another window changed the clipboard” errors.
+- The overlay hides with the game and when switching apps. It stays out of the taskbar and Alt+Tab; controls are available in the tray.
+- League moved to global settings and search modes to the bottom. Removed the price-currency selector: listings use each seller’s currency.
 
 ## 0.1.16
 
-- Прайсчек предмета по Ctrl+D: моды и псевдосуммы с отдельными переключателями.
-- Min/max вынесены в боковую панель за рамкой карточки.
-- Поиск объявлений обновляется при изменении фильтров; оценка показывает медиану выбранной нижней части рынка.
+- Ctrl+D item price checks with individual modifier and pseudo-stat toggles.
+- Minimum/maximum fields moved into a sidebar outside the item card.
+- Searches update when filters change; estimates show the median of the selected lower-price sample.
 
 ## 0.1.15
 
-- История GGG загружается при запуске и проверяется каждые 30 минут.
-- Вкладка «Проверить» предлагает пары и показывает, какие снимки нужны для проверки связки.
-- Маршруты пересчитываются автоматически после снимка, импорта и изменения фильтров.
-- Игровые иконки рядом с названиями валют, включая уровни камней.
+- GGG history loads at startup and checks for updates every 30 minutes.
+- The Scan tab suggests pairs and shows which captures are needed to check a route.
+- Routes recalculate after captures, imports and filter changes.
+- In-game icons beside currency names, including gem levels.
 
 ## 0.1.14
 
-- Повторяющиеся цепочки объединены: начальная валюта и исполнение выбираются в шагах связки.
-- Подбор объёма учитывает флипы, которые становятся прибыльными после округления более крупной сделки.
-- Исходный код опубликован под MIT.
+- Duplicate cycles are grouped; starting currency and execution variants are selected within route steps.
+- Trade-size selection accounts for flips that become profitable after rounding a larger trade.
+- Source code published under MIT.
 
 ## 0.1.13
 
-- Из Windows ZIP убраны README, журнал изменений и инструкция.
+- Removed the README, changelog and guide from the Windows ZIP.
 
 ## 0.1.12
 
-- Обновления из приложения без входа в GitHub.
-- Убраны поле токена и лишние пояснения в настройках.
-- Сокращены README и инструкция.
+- In-app updates without signing in to GitHub.
+- Removed the token field and unnecessary settings explanations.
+- Shortened the README and guide.
 
 ## 0.1.11
 
-- Поиск по всем добавленным валютам. Бюджет, золото, прибыль и свежесть стали необязательными ограничениями.
-- Исправлен расчёт флипа Mirror и ошибки больших значений в фильтрах.
-- Добавлены обновление приложения и установка ZIP с сохранением данных.
-- Убран лимит хранения 20 снимков.
-- Новая палитра, единые скругления и плавные переходы вкладок.
+- Search across all added currencies. Budget, gold, profit and freshness became optional limits.
+- Fixed Mirror flip calculations and large-value filter errors.
+- Added in-app updates and ZIP installation with data preservation.
+- Removed the 20-capture storage limit.
+- New palette, consistent corner radii and smooth tab transitions.
 
 ## 0.1.10
 
-- Компактный оверлей с вкладками «Пары», «Проверка» и «Маршруты».
-- Статус сканирования показывается поверх игры.
-- Перетаскивание, изменение размера и сворачивание панели.
-- Улучшено чтение названий камней и склеенных строк стакана.
+- Compact overlay with Pairs, Review and Routes tabs.
+- Scan status appears over the game.
+- Draggable, resizable and collapsible panel.
+- Better recognition of gem names and merged order-book rows.
 
 ## 0.1.9
 
-- Улучшено распознавание валют и чисел.
-- Поддержаны односторонние стаканы, названия в две строки и уровни камней.
-- Горячая клавиша изменена на **Alt+V**.
+- Improved currency and number recognition.
+- Support for one-sided order books, two-line names and gem levels.
+- Changed the capture shortcut to **Alt+V**.
 
 ## 0.1.8
 
-- Исправлены ошибки с потерянной десятичной точкой и лишними цифрами.
-- Улучшено чтение суммарных строк со знаками `<` и `>`.
+- Fixed missing decimal points and extra digits.
+- Improved recognition of aggregate rows with `<` and `>` signs.
 
 ## 0.1.7
 
-- Исправлены пропуски видимых строк и повторяющихся цифр в объёмах.
+- Fixed skipped visible rows and repeated digits in stock amounts.
 
 ## 0.1.6
 
-- Частично распознанные строки сохраняются для исправления.
-- Версия приложения отображается в интерфейсе.
+- Partially recognized rows are preserved for correction.
+- App version shown in the interface.
 
 ## 0.1.5
 
-- Улучшено чтение коротких курсов и мелких чисел.
+- Improved recognition of short rates and small numbers.
 
 ## 0.1.4
 
-- Улучшено распознавание при разном масштабе интерфейса.
-- Исправлено определение разбитых заголовков I Have и I Want.
+- Improved recognition at different interface scales.
+- Fixed detection of split I Have and I Want headers.
 
 ## 0.1.3
 
-- Тёмная тема, закреплённые кнопки и сворачиваемые фильтры.
-- Ошибки распознавания остаются видимыми при прокрутке.
+- Dark theme, fixed action buttons and collapsible filters.
+- Recognition errors remain visible while scrolling.
 
 ## 0.1.2
 
-- Улучшено чтение названий валют.
-- Добавлена возможность исправить название вручную, сохранив распознанные строки.
+- Improved currency-name recognition.
+- Names can be corrected manually while preserving recognized rows.
 
 ## 0.1.1
 
-- Автоматический поиск валют и стакана на снимке.
-- Калибровка областей для нестандартного расположения интерфейса.
+- Automatic detection of currencies and the order book in captures.
+- Region calibration for nonstandard interface layouts.
 
 ## 0.1.0
 
-- Флипы, треугольники и цепочки до пяти обменов.
-- Ручной ввод пар, импорт снимков и подтверждение распознавания.
-- Сохранение данных и загрузка истории GGG.
+- Flips, triangles and routes of up to five exchanges.
+- Manual pair entry, image imports and recognition review.
+- Saved workspaces and GGG history loading.

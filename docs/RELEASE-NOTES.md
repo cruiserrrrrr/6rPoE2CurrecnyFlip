@@ -1,6 +1,8 @@
-# 0.1.20 · новый интерфейс
+# 0.1.20 · redesigned interface
 
-- Компактные окна и шапки, лёгкие кнопки, штриховые маркеры режимов и шрифт Inter.
-- Общие настройки открываются отдельно от прайсчека и валютной панели. Флипы сворачиваются до маленькой панели.
-- В заголовке редких предметов показана база. Фрактурные моды выделены золотым; после отключения их можно включить как обычные.
-- Валюта оценки выбирается в настройках. Суммы сокращаются до K/M, цены лотов остаются в валюте продавца.
+**English** · [Русский](RELEASE-NOTES.ru.md)
+
+- Compact panels and headers, lighter buttons, dash markers for search modes, and Inter typography.
+- Global settings open independently of the price check and currency panel. The currency panel collapses to a small toolbar.
+- Rare items show their base type. Fractured modifiers appear in gold; after disabling them, they can be enabled as ordinary modifiers.
+- Choose an estimate currency in settings. Amounts use K/M notation; listings keep the seller’s currency.
