@@ -30,9 +30,10 @@ export function Navigation({ repository }: { repository: string }) {
       <span ref={highlightRef} className="nav-highlight" aria-hidden="true" />
       <a className="wordmark" href="#top" aria-label="6rFlip — в начало">6rFlip<span className="brand-dot" /></a>
       <div className="nav-links">
-        <a href="#app">Приложение</a>
+        <a href="#app">Прайсчек</a>
+        <a href="#exchange">Обмен</a>
         <a href="#start">Как начать</a>
-        <a href={repository}>GitHub <ArrowUpRight aria-hidden="true" /></a>
+        <a className="nav-github" href={repository}>GitHub <ArrowUpRight aria-hidden="true" /></a>
       </div>
     </nav>
   </header>

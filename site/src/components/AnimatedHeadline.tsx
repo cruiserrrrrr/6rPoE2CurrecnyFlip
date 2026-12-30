@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const phrases = ['флипы валют', 'цепочки обмена', 'выгодные связки']
+const phrases = ['цену предметов', 'флипы валют', 'цепочки обмена']
 
 export function AnimatedHeadline() {
   const [text, setText] = useState(phrases[0])
@@ -53,9 +53,9 @@ export function AnimatedHeadline() {
   }, [])
 
   return <h1 id="hero-title" ref={headingRef}>
-    <span className="sr-only">Находи флипы валют и цепочки обмена прямо в PoE2</span>
+    <span className="sr-only">Проверяй цену предметов, флипы валют и цепочки обмена прямо в PoE2</span>
     <span className="headline-visual" aria-hidden="true">
-      <span className="headline-line">Находи</span>
+      <span className="headline-line">Проверяй</span>
       <span className="headline-line headline-live"><span>{text}</span><span className="type-caret" /></span>
       <span className="headline-line headline-muted">прямо в PoE2</span>
     </span>
