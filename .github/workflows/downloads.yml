@@ -1,0 +1,42 @@
+name: Update download count
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-count
+  cancel-in-progress: false
+
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Update README badges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stats="$RUNNER_TEMP/6rflip-download-stats"
+          if git ls-remote --exit-code origin refs/heads/download-stats >/dev/null; then
+            git fetch --depth=1 origin download-stats
+            git worktree add -B download-stats "$stats" FETCH_HEAD
+          else
+            git worktree add --detach "$stats" HEAD
+            git -C "$stats" switch --orphan download-stats
+          fi
+          python3 scripts/update-download-badges.py "$GITHUB_REPOSITORY" "$stats"
+          git -C "$stats" config user.name 'github-actions[bot]'
+          git -C "$stats" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$stats" add downloads.svg downloads-ru.svg
+          if git -C "$stats" diff --cached --quiet; then exit 0; fi
+          git -C "$stats" commit -m 'Update download count'
+          git -C "$stats" push origin HEAD:download-stats

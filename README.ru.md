@@ -8,6 +8,8 @@
 
 <a href="https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/releases"><img src="docs/images/download-ru.svg" width="336" height="72" alt="Скачать для Windows" /></a>
 
+[![Всего скачиваний приложения](https://raw.githubusercontent.com/cruiserrrrrr/6rPoE2CurrecnyFlip/download-stats/downloads-ru.svg)](https://github.com/cruiserrrrrr/6rPoE2CurrecnyFlip/releases)
+
 [Сайт](https://cruiserrrrrr.github.io/6rPoE2CurrecnyFlip/?lang=ru) · [Инструкция](docs/QUICKSTART.ru.md) · [Что нового](CHANGELOG.ru.md)
 
 ## Цена предмета — Ctrl+D
