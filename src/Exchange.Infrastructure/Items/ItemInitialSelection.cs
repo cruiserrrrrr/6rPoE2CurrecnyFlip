@@ -69,7 +69,8 @@ public static class ItemInitialSelection
             // total DPS, physical DPS and every component of local damage.
             var pdps = item.Properties.FirstOrDefault(p => p.Id == "pdps")?.Value ?? 0;
             var edps = item.Properties.FirstOrDefault(p => p.Id == "edps")?.Value ?? 0;
-            Property(pdps > 0 && pdps >= edps * 2 ? "pdps" : edps > 0 && edps >= pdps * 2 ? "edps" : "dps");
+            var total = item.Properties.FirstOrDefault(p => p.Id == "dps")?.Value ?? pdps + edps;
+            Property(pdps > 0 && pdps >= (total - pdps) * 2 ? "pdps" : edps > 0 && edps >= (total - edps) * 2 ? "edps" : "dps");
         }
         if (slot is "body" or "helmet" or "shield" || item.ItemClass is "Foci" or "Focuses")
         {

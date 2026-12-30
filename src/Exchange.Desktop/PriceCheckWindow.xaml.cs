@@ -78,8 +78,16 @@ public partial class PriceCheckWindow : Window
         else HeaderHost.Children.Add(new TextBlock { Text = value.Name, TextAlignment = TextAlignment.Center, FontSize = 16, Foreground = (Brush)FindResource("Accent") });
         Header("base", value.BaseType, value.BaseType, 14);
         Header("rarity", CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value.Rarity), value.Rarity, 11);
-        foreach (var property in value.Properties.Where(p => data.PropertyKeys.Contains(p.Group + "." + p.Id)))
-            Add("property", property.Id, property.Group, property.Label + ": " + Format(property.Value), property.Value, selection.Properties.Contains(property.Group + "." + property.Id));
+        var properties = value.Properties.Where(p => data.PropertyKeys.Contains(p.Group + "." + p.Id)).ToArray();
+        void Property(ItemProperty property) => Add("property", property.Id, property.Group, PropertyLabel(property), property.Value,
+            selection.Properties.Contains(property.Group + "." + property.Id));
+        foreach (var property in properties.Where(p => WeaponPropertyOrder(p.Id) < 0)) Property(property);
+        var weaponProperties = properties.Where(p => WeaponPropertyOrder(p.Id) >= 0).OrderBy(p => WeaponPropertyOrder(p.Id)).ToArray();
+        if (weaponProperties.Length > 0)
+        {
+            Heading();
+            foreach (var property in weaponProperties) Property(property);
+        }
         Heading();
         for (var index = 0; index < value.Modifiers.Count; index++)
         {
@@ -262,6 +270,14 @@ public partial class PriceCheckWindow : Window
     private void ResizePanel(object sender, DragDeltaEventArgs e)
     { Width = Math.Max(MinWidth, Width + e.HorizontalChange); Height = Math.Max(MinHeight, Height + e.VerticalChange); Dispatcher.BeginInvoke(FitContents); overlay?.KeepOnScreen(); }
     private static string FlagLabel(string key) => key switch { "corrupted" => "Corrupted", "sanctified" => "Sanctified", "identified" => "Identified", "mirrored" => "Mirrored", "fractured_item" => "Fractured item", _ => key };
+    private static int WeaponPropertyOrder(string id) => id switch { "dps" => 0, "pdps" => 1, "edps" => 2, "crit" => 3, "aps" => 4, _ => -1 };
+    private static string PropertyLabel(ItemProperty property) => property.Label + ": " + (property.Id switch
+    {
+        "crit" => property.Value.ToString("0.00", CultureInfo.InvariantCulture) + "%",
+        "aps" => property.Value.ToString("0.00", CultureInfo.InvariantCulture),
+        "quality" => Format(property.Value) + "%",
+        _ => Format(property.Value)
+    });
     private static string Format(decimal? number) => number?.ToString("0.########", CultureInfo.InvariantCulture) ?? "";
     private void ListingEnter(object sender, MouseEventArgs e)
     { if (sender is FrameworkElement { DataContext: ListingRow row }) ShowListing(row.Listing); }

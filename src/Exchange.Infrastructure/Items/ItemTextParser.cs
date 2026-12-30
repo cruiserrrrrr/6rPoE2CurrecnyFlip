@@ -90,7 +90,7 @@ public static class ItemTextParser
                     if (level.Success) props.Add(new("req_filters", "lvl", "Требуемый уровень", decimal.Parse(level.Groups[1].Value, CultureInfo.InvariantCulture)));
                     continue;
                 }
-                if (header is null && (line.StartsWith("Physical Damage:", StringComparison.Ordinal) || line.StartsWith("Fire Damage:", StringComparison.Ordinal) || line.StartsWith("Cold Damage:", StringComparison.Ordinal) || line.StartsWith("Lightning Damage:", StringComparison.Ordinal)))
+                if (header is null && DamageKind(line) is not null)
                 { other.Add(line); continue; }
                 pending.Add(line);
             }
@@ -99,20 +99,39 @@ public static class ItemTextParser
         var attackSpeed = props.FirstOrDefault(p => p.Id == "aps")?.Value;
         if (attackSpeed is { } aps)
         {
-            decimal dps = 0, pdps = 0;
-            foreach (var line in other.Where(l => l.Contains("Damage:", StringComparison.Ordinal)))
+            decimal dps = 0, pdps = 0, edps = 0;
+            var hasDamage = false;
+            foreach (var line in other.Where(l => DamageKind(l) is not null))
             {
-                var numbers = Regex.Matches(line[(line.IndexOf(':') + 1)..], @"\d+(?:\.\d+)?").Select(m => decimal.Parse(m.Value, CultureInfo.InvariantCulture)).ToArray();
-                if (numbers.Length < 2) continue;
-                var amount = (numbers[0] + numbers[1]) / 2 * aps;
-                dps += amount; if (line.StartsWith("Physical", StringComparison.Ordinal)) pdps += amount;
+                // Use the weapon's final damage lines, which already include its
+                // quality, runes and local affixes. A combined elemental line may
+                // contain several ranges; chaos contributes only to total DPS.
+                foreach (Match range in Regex.Matches(line[(line.IndexOf(':') + 1)..], @"(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)"))
+                {
+                    var minimum = decimal.Parse(range.Groups[1].Value, CultureInfo.InvariantCulture);
+                    var maximum = decimal.Parse(range.Groups[2].Value, CultureInfo.InvariantCulture);
+                    var amount = (minimum + maximum) / 2 * aps;
+                    hasDamage = true; dps += amount;
+                    if (DamageKind(line) == "physical") pdps += amount;
+                    if (DamageKind(line) == "elemental") edps += amount;
+                }
             }
-            if (dps > 0) props.Add(new("equipment_filters", "dps", "DPS", decimal.Round(dps, 2)));
-            if (pdps > 0) props.Add(new("equipment_filters", "pdps", "Physical DPS", decimal.Round(pdps, 2)));
-            if (dps > pdps) props.Add(new("equipment_filters", "edps", "Elemental DPS", decimal.Round(dps - pdps, 2)));
+            if (hasDamage)
+            {
+                props.Add(new("equipment_filters", "dps", "DPS", decimal.Round(dps, 2)));
+                props.Add(new("equipment_filters", "pdps", "Physical DPS", decimal.Round(pdps, 2)));
+                props.Add(new("equipment_filters", "edps", "Elemental DPS", decimal.Round(edps, 2)));
+            }
         }
         return new(raw, itemClass, rarity, name, baseType, props.DistinctBy(p => (p.Group, p.Id)).ToArray(), mods.Select(m => m with { Matches = ItemStatContext.Resolve(m.Matches, itemClass, props) }).ToArray(), flags, other);
     }
+
+    private static string? DamageKind(string line) => line.Split(':', 2)[0] switch
+    {
+        "Physical Damage" => "physical",
+        "Fire Damage" or "Cold Damage" or "Lightning Damage" or "Elemental Damage" => "elemental",
+        "Chaos Damage" => "chaos", _ => null
+    };
 
     private static decimal? Number(string text)
     {

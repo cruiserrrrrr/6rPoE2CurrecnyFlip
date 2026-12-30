@@ -152,7 +152,7 @@ internal static class UiDiagnostics
             main.Close(); game.Close();
             await File.WriteAllTextAsync(Path.Combine(directory, "result.json"), JsonSerializer.Serialize(new
             {
-                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles" }
+                status = "passed", checks = new[] { "nonactivating-show", "overlay-chrome", "compact-controls", "inline-validation", "draft-preservation", "collapse", "capture-focus", "inline-preview", "inline-confirmation", "minimized-restore", "capture-error-restore", "settings-position-restore", "optional-filter-defaults", "disabled-filter-values-ignored", "mirror-profit-26", "one-card-per-cycle", "execution-variant-details", "budget-9999-hops-2", "specific-filter-validation", "update-controls", "sliding-active-tab", "smooth-collapse", "interrupted-transition", "tab-content-contrast", "automatic-filter-recalculation", "background-validation-no-focus", "history-diagnostics-offline", "guided-scan-progression", "local-currency-icons", "price-external-sidebar", "price-row-alignment", "price-filter-query", "price-pseudo-toggles", "price-stale-response", "price-held-left-control", "price-held-right-control", "price-ownerless-clipboard", "game-only-visibility", "game-minimize-restore", "overlay-toolwindow", "tray-lifecycle", "global-item-league", "original-listing-currency", "price-item-fixtures", "price-rarity-toggle", "price-global-availability", "price-no-selectors", "price-hover-preview", "price-game-click-dismissal", "price-minimum-only-defaults", "price-manual-maximum", "price-minimum-profiles", "price-initial-selection", "price-selection-modes", "price-manual-selection-preserved", "price-weapon-summary", "price-weapon-property-filters" }
             }));
             return 0;
         }
@@ -324,6 +324,7 @@ internal static class UiDiagnostics
                 throw new InvalidOperationException("Initial ring search duplicates resistance and life totals.");
             if (name == "khanda" && (request.Properties.SingleOrDefault()?.Id != "pdps" || request.Stats.Count(s => s.Id.StartsWith("fractured.")) != 2))
                 throw new InvalidOperationException("Initial weapon search lost its DPS or fractured affix.");
+            if (name is "khanda" or "shyaba") CheckWeaponProperties(price, name);
             foreach (var row in price.FilterRows.Where(r => r.Original is not null))
             {
                 if (row.Maximum.Text.Length != 0 || row.Range() != new TradeRange(row.Original))
@@ -445,6 +446,7 @@ internal static class UiDiagnostics
 
     private static void CheckManualPriceMaximum(PriceCheckWindow price, TradeCatalog catalog)
     {
+        var originalSelection = price.FilterRows.Select(r => (Row: r, Enabled: r.Enabled)).ToArray();
         var armour = price.FilterRows.Single(r => Equals(r.Toggle.Content, "+35% of Armour also applies to Elemental Damage"));
         void Check(decimal min, decimal? max)
         {
@@ -470,6 +472,30 @@ internal static class UiDiagnostics
         armour.Maximum.Text = ""; Check(35, null);
         using var defaults = JsonDocument.Parse(TradeQuery.Build(price.ReadSearch(), catalog));
         AssertNoMaximum(defaults.RootElement);
+        foreach (var state in originalSelection) state.Row.Toggle.IsChecked = state.Enabled;
+    }
+
+    private static void CheckWeaponProperties(PriceCheckWindow price, string fixture)
+    {
+        var ids = new[] { "dps", "pdps", "edps", "crit", "aps" };
+        var rows = price.FilterRows.Where(r => r.Kind == "property" && ids.Contains(r.Id)).ToArray();
+        if (!rows.Select(r => r.Id).SequenceEqual(ids))
+            throw new InvalidOperationException("Weapon summary does not contain all five properties in order.");
+        if (!Equals(rows[3].Toggle.Content, "Critical Hit Chance: 5.00%") ||
+            !Equals(rows[4].Toggle.Content, "Attacks per Second: " + (fixture == "khanda" ? "1.20" : "1.80")))
+            throw new InvalidOperationException("Weapon critical chance or speed is incorrectly formatted.");
+        foreach (var row in rows)
+        {
+            var original = row.Enabled;
+            row.Toggle.IsChecked = true;
+            var filter = price.ReadSearch().Properties.Single(p => p.Id == row.Id);
+            if (filter.Group != "equipment_filters" || filter.Range != new TradeRange(row.Original))
+                throw new InvalidOperationException("Weapon property does not use a minimum-only trade filter.");
+            row.Toggle.IsChecked = false;
+            if (price.ReadSearch().Properties.Any(p => p.Id == row.Id))
+                throw new InvalidOperationException("Disabled weapon property still filters listings.");
+            row.Toggle.IsChecked = original;
+        }
     }
 
     private static void CheckPriceSelectionModes(PriceCheckWindow price, ParsedItem ring, TradeCatalog catalog)
