@@ -1,0 +1,27 @@
+name: Clean build artifacts
+
+on:
+  workflow_run:
+    workflows: ['Build and test', 'Publish landing']
+    types: [completed]
+  schedule:
+    - cron: '43 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: artifact-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Keep the latest build and diagnostics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/github_maintenance.py "$GITHUB_REPOSITORY" artifacts --apply

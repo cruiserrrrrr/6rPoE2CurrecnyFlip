@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Render README badges from release ZIP download counts."""
 import json
-import os
 from pathlib import Path
-import subprocess
 import sys
+from github_maintenance import download_counts, pages
 
 repository, output = sys.argv[1:]
-counts = subprocess.check_output([
-    os.environ.get("SIXRFLIP_GH", "gh"), "api", "--paginate", f"repos/{repository}/releases?per_page=100",
-    "--jq", '.[] | select(.draft == false) | .assets[] | select(.name | endswith(".zip")) | .download_count',
-], text=True)
-total = sum(int(line) for line in counts.splitlines())
 folder = Path(output)
 folder.mkdir(parents=True, exist_ok=True)
+ledger_path = folder / "download-counts.json"
+ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"repository": repository, "assets": {}}
+if ledger["repository"] != repository:
+    raise ValueError("Download counts belong to another repository")
+ledger["assets"] = download_counts(pages(repository, "releases?per_page=100"), ledger["assets"])
+ledger_path.write_text(json.dumps(ledger, indent=2, sort_keys=True) + "\n")
+total = sum(ledger["assets"].values())
 for name, label, label_width in (("downloads.svg", "downloads", 76), ("downloads-ru.svg", "скачиваний", 85)):
     value = f"{total:,}".replace(",", " ")
     value_width = max(34, 16 + 7 * len(value))

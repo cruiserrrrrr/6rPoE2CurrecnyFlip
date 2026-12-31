@@ -39,6 +39,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
+          retention-days: 1
           name: tests-${{ matrix.os }}
           path: TestResults
 
@@ -78,6 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
+          retention-days: 1
           name: windows-ui-check
           path: artifacts/ui-check/**
       - name: Build offline RapidOCR worker
@@ -159,6 +161,7 @@ jobs:
         if: steps.signing.outcome == 'success'
         uses: actions/upload-artifact@v7.0.2
         with:
+          retention-days: 1
           name: unsigned-executables
           if-no-files-found: error
           path: |
@@ -211,6 +214,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
+          retention-days: 1
           name: windows-update-check
           path: artifacts/update-check/result.json
       - name: Package
@@ -226,12 +230,13 @@ jobs:
           "$hash  $name" | Set-Content artifacts/release/SHA256SUMS.txt -Encoding utf8
       - uses: actions/upload-artifact@v7.0.2
         with:
+          retention-days: 1
           name: 6rFlip-win-x64
           path: artifacts/release/*
-          retention-days: 14
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
+          retention-days: 1
           name: windows-ocr-check
           path: |
             artifacts/ocr-*.json
